@@ -102,7 +102,7 @@ export function contingencyTest(counts:number[][]) {
 }
 
 /** Cuantil normal por búsqueda sobre la CDF, aproximación de erf (< 1.5e-7). */
-function normalCDF(x: number) {
+export function normalCDF(x: number) {
   const z = Math.abs(x)/Math.SQRT2, t = 1/(1+.3275911*z);
   const erf = 1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-z*z);
   return .5*(1+(x<0?-erf:erf));

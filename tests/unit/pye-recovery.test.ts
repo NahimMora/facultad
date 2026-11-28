@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_RECOVERY_TASKS, EXAM_SKILLS, ORIGINAL_TASKS, SKILLS, VARIANT_TASKS } from '../../src/content/recovery/pyeTasks';
+import { ALL_RECOVERY_TASKS, EXAM_SKILLS, ORIGINAL_TASKS, RECU_ORIGINAL_TASKS, RECU_SKILLS, SKILLS, VARIANT_TASKS } from '../../src/content/recovery/pyeTasks';
 import { RECOVERY_LESSONS } from '../../src/content/recovery/pyeLessons';
 import { contradictions, gradeTask, normalize, type WrittenAnswers } from '../../src/lib/recoveryGrading';
 import { finishRecovery, hasMastery, readRecovery, recoveryKey, recoveryResult, startRecovery, validRecoverySession } from '../../src/lib/recoveryState';
@@ -61,8 +61,8 @@ describe('cálculos independientes del recuperatorio',()=>{
 
 describe('rúbrica estricta por desarrollo',()=>{
   it('hay 4 variantes por habilidad, pesos correctos, ids únicos y modelos completos',()=>{
-    expect(VARIANT_TASKS).toHaveLength(24);
-    expect(new Set(ALL_RECOVERY_TASKS.map(t=>t.id)).size).toBe(29);
+    expect(VARIANT_TASKS).toHaveLength(36);
+    expect(new Set(ALL_RECOVERY_TASKS.map(t=>t.id)).size).toBe(45);
     const failures:string[]=[];
     for(const skill of SKILLS){
       expect(VARIANT_TASKS.filter(t=>t.skill===skill.id)).toHaveLength(4);
@@ -171,5 +171,57 @@ describe('sesiones y dominio',()=>{
     const seen=VARIANT_TASKS.map(t=>t.id);
     const session=startRecovery('exam',[],undefined,undefined,seen);
     expect(session.fresh).toBe(false);
+  });
+});
+
+describe('formato del recu del 16/11',()=>{
+  const recuModels=(task:typeof RECU_ORIGINAL_TASKS[number]):WrittenAnswers=>Object.fromEntries(task.parts.map(p=>[`${task.id}:${p.id}`,p.model]));
+  it('el simulacro formato recu suma 100 con los pesos del examen y rehacer el recu trae sus cuatro consignas',()=>{
+    expect(RECU_SKILLS.map(s=>s.max)).toEqual([20,25,27,28]);
+    const s=startRecovery('recu',[],undefined);
+    expect(validRecoverySession(s)).toBe(true);
+    expect(s.taskIds.map(id=>ALL_RECOVERY_TASKS.find(t=>t.id===id)!.skill)).toEqual(RECU_SKILLS.map(k=>k.id));
+    s.answers=Object.assign({},...s.taskIds.map(id=>models(ALL_RECOVERY_TASKS.find(t=>t.id===id)!)));
+    expect(recoveryResult(s).score).toBe(100);
+    const o=startRecovery('recu-original',[],undefined);
+    expect(o.taskIds).toEqual(RECU_ORIGINAL_TASKS.map(t=>t.id));
+    expect(startRecovery('original',[],undefined).taskIds).toEqual(ORIGINAL_TASKS.map(t=>t.id));
+  });
+  it('IC: «EM = 0,08» anula a) aunque p̂ y LI sean correctos, y sin cuentas no hay puntos',()=>{
+    const t=RECU_ORIGINAL_TASKS[0],a=recuModels(t);
+    expect(t.parts[0].model).toContain('0,37');expect(t.parts[0].model).toContain('0,33');
+    a[`${t.id}:a`]='p̂ = 0,37 y LI = 0,33, dado que la amplitud es 0,08 (A = 2*EM), por lo cual EM = 0,08.';
+    expect(gradeTask(t,a).parts[0].score).toBe(0);
+    a[`${t.id}:a`]='El valor muestral es 0,37 y el límite inferior es 0,33 porque la amplitud es 0,08.';
+    expect(gradeTask(t,a).parts[0].score).toBeLessThan(5);
+    a[`${t.id}:b`]='El error muestral es menor a 0,04 porque EM = z·√(p̂(1−p̂)/n) y n baja.';
+    expect(gradeTask(t,a).parts[1].checks.find(c=>c.id==='sentido')!.passed).toBe(false);
+  });
+  it('regresión: el texto sin números de opción y X/Y invertidos no suman',()=>{
+    const t=RECU_ORIGINAL_TASKS[1],a=recuModels(t);
+    expect(gradeTask(t,a).score).toBe(25);
+    a[`${t.id}:a`]='r = -0,9055 entonces intensa asociación lineal inversa';
+    expect(gradeTask(t,a).parts[0].checks.filter(c=>c.id!=='calc').every(c=>!c.passed)).toBe(true);
+    a[`${t.id}:c`]='1, 6 y 5';
+    const c=gradeTask(t,a).parts[2];
+    expect(c.checks.find(x=>x.id==='pct')!.passed).toBe(true);
+    expect(c.checks.find(x=>x.id==='y')!.passed).toBe(false);
+  });
+  it('α y β: μ1/μ0 pierde las hipótesis; la decisión y el consejo siguen la p de t con gl = 6',()=>{
+    const t=RECU_ORIGINAL_TASKS[2],a=recuModels(t);
+    expect(t.parts[1].model).toContain('0,059');
+    expect(gradeTask(t,a).score).toBe(27);
+    a[`${t.id}:a`]=a[`${t.id}:a`].replace('H0: μ ≥ 45 · H1: μ < 45','H0: μ1 ≥ μ0 · H1: μ1 < μ0');
+    expect(gradeTask(t,a).parts[0].checks.find(c=>c.id==='hip')!.passed).toBe(false);
+    const b=recuModels(t);b[`${t.id}:b`]='Uso t de Student porque σ es desconocido, gl = 6. p = 0,059 > alfa = 0,04, no rechazo H0. Le aconsejo implementar el sistema.';
+    expect(gradeTask(t,b).parts[1].checks.find(c=>c.id==='consejo')!.passed).toBe(false);
+  });
+  it('elegir: el punto 4 original exige diferencia de proporciones, apareadas y bondad de ajuste',()=>{
+    const t=RECU_ORIGINAL_TASKS[3],a=recuModels(t);
+    expect(gradeTask(t,a).score).toBe(28);
+    a[`${t.id}:b`]='Prueba de muestras independientes con Levene y Student o Welch, porque son grupos distintos. H0: μN ≥ μH · H1: μN < μH.';
+    expect(gradeTask(t,a).parts[1].checks.find(c=>c.id==='prueba')!.passed).toBe(false);
+    a[`${t.id}:c`]='χ² de homogeneidad, una sola variable comparada con el patrón esperado; gl = k − 1 = 3.';
+    expect(gradeTask(t,a).parts[2].checks.find(c=>c.id==='prueba')!.passed).toBe(false);
   });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ORIGINAL_TASKS, SKILLS, TASK_BY_ID, VARIANT_TASKS, fmt, type Skill } from '../content/recovery/pyeTasks';
+import { ORIGINAL_TASKS, RECU_ORIGINAL_TASKS, SKILLS, TASK_BY_ID, VARIANT_TASKS, fmt, type Skill } from '../content/recovery/pyeTasks';
 import { RECOVERY_LESSONS } from '../content/recovery/pyeLessons';
 import { gradeTask, type RecoveryTask } from '../lib/recoveryGrading';
 import { finishRecovery, hasMastery, readRecovery, recoveryResult, startRecovery, writeRecovery, type RecoverySession, type RecoveryState } from '../lib/recoveryState';
@@ -20,6 +20,8 @@ const VIEWS=[['inicio','Empezar'],['errores','1 · Mis errores'],['practica','2 
 const LEGACY:Record<string,string>={resueltos:'errores',parcial:'errores',tutor:'practica',historial:'progreso'};
 const TOPICS='/m/pye?examen=recu';
 const examName=(s:Skill)=>s.from==='recu'?'recu del 16/11':'2º parcial';
+const MODE_TITLE:Record<RecoverySession['mode'],string>={exam:'Simulacro formato 2º parcial',recu:'Simulacro formato recu',original:'Rehacer el 2º parcial','recu-original':'Rehacer el recu del 16/11',guided:'Práctica escrita'};
+const isSimulacro=(m:RecoverySession['mode'])=>m==='exam'||m==='recu';
 const clockText=(seconds:number)=>`${Math.floor(seconds/60)}:${String(Math.max(0,seconds)%60).padStart(2,'0')}`;
 const dateText=(ms:number)=>new Date(ms).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'});
 const attemptsOf=(skill:string,history:RecoverySession[])=>history.flatMap(h=>h.taskIds.filter(id=>TASK_BY_ID.get(id)!.skill===skill).map(id=>gradeTask(TASK_BY_ID.get(id)!,h.answers)));
@@ -68,14 +70,14 @@ export function PyeRecoveryPage() {
   const activeSkill=active?TASK_BY_ID.get(active.taskIds[0])!.skill:skill.id;
   /** Sugerencia: la primera habilidad, en orden de puntos perdidos, que todavía no practicaste. */
   const next=SKILLS.find(s=>!attemptsOf(s.id,state.history).length);
-  const exams=state.history.filter(s=>s.mode==='exam');
+  const exams=state.history.filter(s=>isSimulacro(s.mode));
   return <div className="page recovery" style={{['--h' as string]:152}}>
     <header className="shead"><Link className="back" to={TOPICS}>← PyE · Recuperatorio</Link><h1>Entrenador de escritura</h1><p>Practicá cómo escribir cada respuesta del recu del 30/11 para que sume todos los puntos.</p></header>
     {!examLock&&<nav className="recovery-tabs" aria-label="Entrenador de escritura">{VIEWS.map(([id,label])=><button key={id} className={`pill ${view===id&&!hasDraft&&!review?'on':''}`} aria-current={view===id?'page':undefined} onClick={()=>go(id)}>{label}</button>)}</nav>}
     {storageFailed&&<p className="recovery-warning" role="status">Este navegador no pudo guardar el progreso. Podés practicar, pero copiá tus respuestas antes de salir o recargar.</p>}
     {active&&!hasDraft&&<button className="btn" onClick={resume}>Retomar borrador guardado</button>}
     {review?<div ref={resultRef} tabIndex={-1}><SessionResult session={review} onPractice={id=>{const task=TASK_BY_ID.get(id)!;start('guided',task.skill,task.id);}} onClose={()=>{setReviewId(null);go('progreso');}}/></div>:hasDraft?<section className="recovery-session">
-      <header className="card recovery-session-bar"><h2>{active.mode==='exam'?'Simulacro con desarrollo':active.mode==='original'?'Rehacer el 2º parcial':'Práctica escrita'}</h2><p>{active.mode==='exam'?(active.fresh?'Consignas nuevas para tu historial de práctica.':'Incluye consignas ya practicadas: este intento no acredita dos simulacros nuevos.'):active.mode==='original'?'Las cinco consignas de tu parcial; los modelos se muestran al entregar.':'Pistas opcionales; los intentos guiados no cuentan como simulacro.'}</p>
+      <header className="card recovery-session-bar"><h2>{MODE_TITLE[active.mode]}</h2><p>{isSimulacro(active.mode)?(active.fresh?'Consignas nuevas para tu historial de práctica.':'Incluye consignas ya practicadas: este intento no acredita dos simulacros nuevos.'):active.mode==='original'?'Las cinco consignas de tu parcial; los modelos se muestran al entregar.':active.mode==='recu-original'?'Las cuatro consignas de tu recu, con sus pesos (20, 25, 27 y 28); los modelos se muestran al entregar.':'Pistas opcionales; los intentos guiados no cuentan como simulacro.'}</p>
         <span role="timer" aria-label={active.limitSeconds?'Tiempo restante':'Tiempo transcurrido'}>{active.limitSeconds?'Restante':'Transcurrido'}: {clockText(Math.max(0,Math.floor(active.limitSeconds?active.limitSeconds-(now-active.startedAt)/1000:(now-active.startedAt)/1000)))}</span>
         <p className="hint">{active.taskIds.reduce((n,id)=>n+TASK_BY_ID.get(id)!.parts.filter(p=>active.answers[`${id}:${p.id}`]?.trim()).length,0)} de {active.taskIds.reduce((n,id)=>n+TASK_BY_ID.get(id)!.parts.length,0)} subítems escritos. Se conserva el borrador al recargar.</p>
       </header>
@@ -97,7 +99,7 @@ export function PyeRecoveryPage() {
           <ol className="recovery-steps">
             <li><button className="linklike" onClick={()=>go('errores')}><b>Mis errores</b></button> · cómo corrige la profe y cada punto de tus dos exámenes, con la respuesta que sumaba. Una vez, al principio.</li>
             <li><button className="linklike" onClick={()=>go('practica')}><b>Escribir</b></button> · una habilidad por vez: mirás cómo se arma la respuesta y escribís un ejercicio nuevo. Empezá por las que más puntos te costaron.</li>
-            <li><button className="linklike" onClick={()=>go('simulacro')}><b>Simulacro</b></button> · cinco consignas de 100 puntos, sin pistas. Ideal el 28 y el 29.</li>
+            <li><button className="linklike" onClick={()=>go('simulacro')}><b>Simulacro</b></button> · 100 puntos sin pistas, con el formato del recu (4 consignas) o del 2º parcial (5). Ideal el 28 y el 29.</li>
           </ol>
           {next?<button className="btn primary" onClick={()=>go('practica',next.id)}>Seguir con: {next.title} ({examName(next)}: {next.score}/{next.max})</button>
             :<button className="btn primary" onClick={()=>go('simulacro')}>Ya practicaste todas: hacé un simulacro</button>}
@@ -105,14 +107,19 @@ export function PyeRecoveryPage() {
       </>}
       {view==='errores'&&<>
         <PyeSolved go={go} start={params.get('punto')??undefined}/>
+        <section className="card"><h2>Rehacer tu recu del 16/11</h2><p>Las cuatro consignas del recu (IC, regresión por opciones, α y β, elegir la prueba), sin mirar las respuestas. Comprobá que ya escribís todas las cuentas.</p><button className="btn primary" disabled={!!active} onClick={()=>start('recu-original')}>Rehacer las cuatro consignas</button></section>
         <section className="card"><h2>Rehacer tu 2º parcial</h2><p>Las mismas cinco consignas, sin mirar las respuestas. Sirve para comprobar que ya no repetís los errores.</p><button className="btn" disabled={!!active} onClick={()=>start('original')}>Rehacer las cinco consignas</button></section>
       </>}
       {view==='practica'&&<>
         <SkillPicker selected={skill.id} history={state.history} onPick={id=>go('practica',id)}/>
-        <Guide key={skill.id} skill={skill} done={attemptsOf(skill.id,state.history).length} onPractice={()=>start('guided',skill.id)} onSolved={()=>{setParams({vista:'errores',punto:'r4'});window.scrollTo({top:0});}} disabled={!!active}/>
+        <Guide key={skill.id} skill={skill} done={attemptsOf(skill.id,state.history).length} onPractice={()=>start('guided',skill.id)} onSolved={()=>{setParams({vista:'errores',punto:`r${(skill.recuOriginal??3)+1}`});window.scrollTo({top:0});}} disabled={!!active}/>
       </>}
-      {view==='simulacro'&&<section className="card"><h2>Simulacro: cinco consignas, 100 puntos</h2><p>Una consigna de cada habilidad del 2º parcial, con sus pesos (24, 24, 10, 24 y 18). No hay modelos ni pistas hasta entregar, y se eligen consignas que todavía no hiciste.</p><p className="hint">«Elegir la prueba» se practica aparte, en Escribir: no se sabe cuánto pesa en el recu del 30/11.</p><label className="recovery-duration">Límite de práctica en minutos (opcional)<input inputMode="numeric" type="number" min={1} max={240} value={minutes} onChange={e=>setMinutes(e.target.value)}/></label><p className="hint">Vacío: cronómetro sin límite. No es la duración oficial. Con límite, al vencer se entrega el borrador y los subítems vacíos quedan en cero.</p><button className="btn primary" disabled={!!active||!!minutes&&(!Number.isInteger(Number(minutes))||Number(minutes)<1||Number(minutes)>240)} onClick={()=>start('exam')}>Empezar simulacro escrito</button><p className="hint">{exams.length} simulacros hechos. Meta: dos seguidos con 80 o más, sin subítems vacíos.</p></section>}
-      {view==='progreso'&&<section className="card"><h2>Mi progreso</h2><p>{hasMastery(state.history)?'Meta alcanzada: dos simulacros nuevos seguidos de al menos 80, sin omisiones ni fallos críticos.':'Meta: dos simulacros nuevos seguidos de al menos 80/100, sin omisiones ni fallos críticos.'}</p><p className="hint">Las notas de práctica son estimaciones por criterios, no una nota oficial.</p><SkillProgress history={state.history}/><h3>Intentos</h3>{state.history.length?<ol className="recovery-history">{[...state.history].reverse().map(s=>{const r=recoveryResult(s);return <li key={s.id}><button className="linklike" onClick={()=>setReviewId(s.id)}>{dateText(s.finishedAt!)} · {s.mode==='exam'?'Simulacro':s.mode==='original'?'Parcial rehecho':'Práctica'} · {r.score}/{r.max}</button><small>{r.omissions} omisiones · {s.mode==='exam'?(s.fresh?'nuevo':'repetido'):'guiado'}{s.assisted?' · usaste pistas':''}</small></li>;})}</ol>:<p>Todavía no completaste intentos. El borrador se guarda mientras escribís.</p>}</section>}
+      {view==='simulacro'&&<>
+        <section className="card"><h2>Simulacro formato recu: cuatro consignas, 100 puntos</h2><p>Igual que el recu del 16/11: IC con amplitud y límites (20), regresión por número de opción (25), α, β, potencia y consejo (27) y elegir la prueba (28). Sin modelos ni pistas hasta entregar.</p><p className="hint">No se sabe si el recu del 30/11 repite este formato: practicá también el del 2º parcial.</p><button className="btn primary" disabled={!!active||!!minutes&&(!Number.isInteger(Number(minutes))||Number(minutes)<1||Number(minutes)>240)} onClick={()=>start('recu')}>Empezar simulacro formato recu</button></section>
+        <section className="card"><h2>Simulacro formato 2º parcial: cinco consignas, 100 puntos</h2><p>Una consigna de cada habilidad del 2º parcial, con sus pesos (24, 24, 10, 24 y 18). No hay modelos ni pistas hasta entregar, y se eligen consignas que todavía no hiciste.</p><button className="btn" disabled={!!active||!!minutes&&(!Number.isInteger(Number(minutes))||Number(minutes)<1||Number(minutes)>240)} onClick={()=>start('exam')}>Empezar simulacro escrito</button></section>
+        <section className="card"><label className="recovery-duration">Límite de práctica en minutos (opcional)<input inputMode="numeric" type="number" min={1} max={240} value={minutes} onChange={e=>setMinutes(e.target.value)}/></label><p className="hint">Vacío: cronómetro sin límite. No es la duración oficial. Con límite, al vencer se entrega el borrador y los subítems vacíos quedan en cero.</p><p className="hint">{exams.length} simulacros hechos. Meta: dos seguidos con 80 o más, sin subítems vacíos.</p></section>
+      </>}
+      {view==='progreso'&&<section className="card"><h2>Mi progreso</h2><p>{hasMastery(state.history)?'Meta alcanzada: dos simulacros nuevos seguidos de al menos 80, sin omisiones ni fallos críticos.':'Meta: dos simulacros nuevos seguidos de al menos 80/100, sin omisiones ni fallos críticos.'}</p><p className="hint">Las notas de práctica son estimaciones por criterios, no una nota oficial.</p><SkillProgress history={state.history}/><h3>Intentos</h3>{state.history.length?<ol className="recovery-history">{[...state.history].reverse().map(s=>{const r=recoveryResult(s);return <li key={s.id}><button className="linklike" onClick={()=>setReviewId(s.id)}>{dateText(s.finishedAt!)} · {MODE_TITLE[s.mode]} · {r.score}/{r.max}</button><small>{r.omissions} omisiones · {isSimulacro(s.mode)?(s.fresh?'nuevo':'repetido'):s.mode==='guided'?'guiado':'original'}{s.assisted?' · usaste pistas':''}</small></li>;})}</ol>:<p>Todavía no completaste intentos. El borrador se guarda mientras escribís.</p>}</section>}
     </>}
   </div>;
 }
@@ -122,7 +129,7 @@ function SkillPicker({selected,history,onPick}:{selected:string;history:Recovery
 }
 /** Cómo se arma la respuesta de una habilidad: todo a la vista, sin teoría de más, y el botón para escribir. */
 function Guide({skill,done,onPractice,onSolved,disabled}:{skill:Skill;done:number;onPractice:()=>void;onSolved:()=>void;disabled:boolean}) {
-  const lesson=RECOVERY_LESSONS[skill.id], example=skill.original!==undefined?ORIGINAL_TASKS[skill.original]:undefined;
+  const lesson=RECOVERY_LESSONS[skill.id], example=skill.original!==undefined?ORIGINAL_TASKS[skill.original]:skill.recuOriginal!==undefined?RECU_ORIGINAL_TASKS[skill.recuOriginal]:undefined;
   const [model,setModel]=useState(false);
   const variants=VARIANT_TASKS.filter(t=>t.skill===skill.id).length;
   return <section className="recovery-tutor">
@@ -137,14 +144,14 @@ function Guide({skill,done,onPractice,onSolved,disabled}:{skill:Skill;done:numbe
     <Walkthrough key={skill.id} scene={lesson.scene} title={skill.title}/>
     <section className="card"><h3>Cómo armar la respuesta</h3><ol className="recovery-steps">{lesson.steps.map(s=><li key={s.title}><b>{s.title.replace(/^\d+\.\s*/,'').replace(/([^?!])$/,'$1.')}</b> {s.text}<small>Control: {s.check}</small></li>)}</ol></section>
     <section className="card"><h3>Plantilla para escribir</h3><p className="recovery-model">{lesson.conclusion}</p><h3>Errores que restan puntos</h3><ul>{lesson.traps.map(t=><li key={t}>{t}</li>)}</ul></section>
-    {example?<section className="card"><h3>Tu consigna del parcial, resuelta</h3><TaskStatement task={example}/><p>Antes de mirar, pensá cómo empezarías cada inciso.</p><button className="btn" aria-expanded={model} onClick={()=>setModel(v=>!v)}>{model?'Ocultar':'Ver'} respuesta modelo</button>{model&&example.parts.map(p=><p key={p.id} className="recovery-model"><b>{p.id}) </b><Rich text={p.model}/></p>)}</section>
+    {example?<section className="card"><h3>Tu consigna del {examName(skill)}, resuelta</h3><TaskStatement task={example}/><p>Antes de mirar, pensá cómo empezarías cada inciso.</p><button className="btn" aria-expanded={model} onClick={()=>setModel(v=>!v)}>{model?'Ocultar':'Ver'} respuesta modelo</button>{model&&example.parts.map(p=><p key={p.id} className="recovery-model"><b>{p.id}) </b><Rich text={p.model}/></p>)}{skill.from==='recu'&&<p>Qué respondiste y el comentario de la profe: <button className="btn" onClick={onSolved}>Verla en Mis errores</button></p>}</section>
       :<section className="card"><h3>Tu consigna del recu, resuelta</h3><p>Está en Mis errores, recu del 16/11, punto 4: qué respondiste, el comentario de la profe y la respuesta que sumaba.</p><button className="btn" onClick={onSolved}>Verla en Mis errores</button></section>}
     {skill.id==='intervalos'&&<IntervalExplorer/>}
     <button className="btn primary" disabled={disabled} onClick={onPractice}>Escribir un ejercicio nuevo</button>
   </section>;
 }
 function TaskStatement({task}:{task:RecoveryTask}) {
-  return <><p>{task.story}</p>{task.warning&&<p className="recovery-warning">{task.warning}</p>}{task.table&&<div className="recovery-table"><table><caption>Tabla de lectura · {task.original?'datos reconstruidos del parcial':'datos de práctica calculados'}</caption><thead><tr>{task.table.head.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{task.table.rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>}</>;
+  return <><p>{task.story}</p>{task.warning&&<p className="recovery-warning">{task.warning}</p>}{task.table&&<div className="recovery-table"><table><caption>Tabla de lectura · {task.original?'datos reconstruidos del examen':'datos de práctica calculados'}</caption><thead><tr>{task.table.head.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{task.table.rows.map((r,i)=><tr key={i}>{r.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>}</>;
 }
 function WrittenTask({task,index,session,onAnswer,onHint}:{task:RecoveryTask;index:number;session:RecoverySession;onAnswer:(key:string,text:string)=>void;onHint:()=>void}) {
   const [hints,setHints]=useState(false);

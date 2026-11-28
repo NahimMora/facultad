@@ -146,7 +146,7 @@ function one(id:string,variable:string,unit:string,n:number,mean:number,sd:numbe
     ]};
 }
 // Importación separada para que todas las probabilidades de distractores también se calculen.
-import { studentP } from '../../lib/statistics';
+import { studentP, normalCDF } from '../../lib/statistics';
 const studentAlternative=(t:number,df:number,tail:Tail)=>studentP(t,df,tail);
 
 function interval(id:string,variable:string,lo:number,hi:number,alpha:number,riskDown:boolean,original=false):RecoveryTask {
@@ -175,7 +175,7 @@ export const ORIGINAL_TASKS:RecoveryTask[]=[
 
 /** «Qué prueba usarías»: tres situaciones cortas por consigna, como el punto 4 del recu del 16/11. */
 type Kind='prop2'|'prop1'|'paired'|'indep2'|'one'|'gof'|'indep';
-interface Case { kind:Kind; story:string; ask:string; model:string; gl?:number; h1?:'<'|'>'|'!=' }
+interface Case { kind:Kind; story:string; ask:string; model:string; gl?:number; h1?:'<'|'>'|'!='; alt?:RegExp }
 const NAME:Record<Kind,[RegExp[],string]>={
   prop2:[[/(diferencia de|dos) proporciones/],'Z de diferencia de proporciones.'],
   prop1:[[/(una|la) proporcion/,/\bz\b/],'Z para una proporción.'],
@@ -202,7 +202,7 @@ function choose(id:string,cases:[Case,Case,Case]):RecoveryTask {
     const [w1,w2,w3]=weights[i], letter=String.fromCharCode(97+i);
     const last=c.gl!==undefined
       ?criterion('dato','Grados de libertad',w3,s=>has(s,/gl|grados de libertad/)&&numberIn(s,c.gl!),`Escribí la fórmula de los gl y su valor: ${c.gl}.`,false,'numérico')
-      :criterion('dato','H0 y H1 con la dirección correcta',w3,hyp(c.h1!),`Escribí H0 y H1; la H1 de esta situación lleva «${c.h1==='!='?'≠':c.h1}».`);
+      :criterion('dato','H0 y H1 con la dirección correcta',w3,s=>hyp(c.h1!)(s)||!!c.alt&&has(s,/h\s*0/,c.alt),`Escribí H0 y H1; la H1 de esta situación lleva «${c.h1==='!='?'≠':c.h1}».`);
     return {id:letter,prompt:`${letter}) ${c.story} ${c.ask}`,requiresWork:true,model:c.model,criteria:[
       criterion('prueba','Nombre exacto de la prueba',w1,s=>has(s,...NAME[c.kind][0]),`La prueba es: ${NAME[c.kind][1]}`,true),
       criterion('porque','Justificación por variable y diseño',w2,s=>has(s,...WHY[c.kind][0]),WHY[c.kind][1]),
@@ -234,6 +234,112 @@ const CHOOSE_TASKS:RecoveryTask[]=[
   ]),
 ];
 
+
+/* ───────────── Formato del recu del 16/11: IC por límites, regresión por opciones, α/β/potencia ───────────── */
+const r4=(x:number)=>Number(x.toFixed(4));
+/** Valores asignados directamente a una etiqueta («EM = 0,08»), sin contar los que siguen operando («EM = 0,08/2»). */
+const assigned=(s:string,label:string)=>[...normalize(s).matchAll(new RegExp(`(?<![-+*/·]\\s*)(?:${label})\\s*=\\s*(-?\\d*\\.?\\d+)(?!\\d|\\.\\d|\\s*[-+/*×·])`,'g'))].map(m=>Number(m[1]));
+const near=(s:string,anchor:RegExp,value:number,len=260)=>{const t=normalize(s),m=anchor.exec(t);return !!m&&numberIn(t.slice(m.index,m.index+len),value,.0011);};
+/** Números de opción sueltos (1 a 7), en el orden escrito. No cuenta decimales, porcentajes ni subíndices como h1. */
+const options=(s:string)=>[...normalize(s).matchAll(/(?<![\w-]|\d\.)([1-7])(?![\w%]|\.\d)/g)].map(m=>Number(m[1]));
+
+type IcChange='n-down'|'n-up'|'conf-up'|'conf-down';
+function icRecu(id:string,story:string,amp:number,known:'ls'|'li',value:number,change:IcChange,original=false):RecoveryTask {
+  const em=r4(amp/2), phat=r4(known==='ls'?value-em:value+em), other=r4(known==='ls'?phat-em:phat+em);
+  const bigger=change==='n-down'||change==='conf-up', word=bigger?'mayor':'menor', byN=change.startsWith('n');
+  const otherName=known==='ls'?'LI':'LS', otherLong=known==='ls'?'límite inferior':'límite superior';
+  const changeText={'n-down':'se mantiene el nivel de confianza y se disminuye el tamaño de la muestra','n-up':'se mantiene el nivel de confianza y se aumenta el tamaño de la muestra','conf-up':'se mantiene el tamaño de la muestra y se aumenta el nivel de confianza','conf-down':'se mantiene el tamaño de la muestra y se disminuye el nivel de confianza'}[change];
+  const [lo,hi]=known==='ls'?[other,value]:[value,other];
+  const coherent=(s:string)=>assigned(s,'\\bem\\b|error muestral').every(v=>Math.abs(v-em)<.0011);
+  return {id,skill:'ic-recu',title:'IC: amplitud, límites y error muestral',original,story:`${story} Todo lo que escribas debe ser coherente y tienen que figurar todos los cálculos: si no, el ítem vale 0.`,parts:[
+    {id:'a',prompt:`a) Si ${known==='ls'?'LS':'LI'} = ${fmt(value)}, ¿cuánto vale el valor muestral p̂ y cuánto el ${otherLong}? Mostrá cada cálculo.`,requiresWork:true,gate:coherent,
+      model:`A = 2·EM → EM = A/2 = ${fmt(amp)}/2 = ${fmt(em)}. Valor muestral: p̂ = ${known==='ls'?`LS − EM = ${fmt(value)} − ${fmt(em)}`:`LI + EM = ${fmt(value)} + ${fmt(em)}`} = ${fmt(phat)}. ${otherName} = ${known==='ls'?`p̂ − EM = ${fmt(phat)} − ${fmt(em)}`:`p̂ + EM = ${fmt(phat)} + ${fmt(em)}`} = ${fmt(other)}. IC = [${fmt(lo)}; ${fmt(hi)}].`,criteria:[
+        criterion('em','EM = A/2 con el cálculo escrito',4,s=>calc(s,amp,em)&&has(s,/\bem\b|error muestral/,/\/\s*2\b|2\s*[*·x]?\s*em|mitad/),`La amplitud es el doble del error muestral: EM = A/2 = ${fmt(amp)}/2 = ${fmt(em)}. Si escribís EM = ${fmt(amp)}, todo el inciso vale 0.`,true,'numérico'),
+        criterion('centro','Valor muestral desde el límite dado',5,s=>calc(s,value,em,phat)&&has(s,/phat|valor muestral|proporcion muestral|estimador/),`p̂ está en el centro: p̂ = ${known==='ls'?'LS − EM':'LI + EM'} = ${fmt(phat)}, con la cuenta escrita.`,true,'numérico'),
+        criterion('otro',`${otherName} calculado desde p̂`,5,s=>calc(s,phat,em,other)&&has(s,known==='ls'?/\bli\b|limite inferior/:/\bls\b|limite superior/),`${otherName} = ${known==='ls'?'p̂ − EM':'p̂ + EM'} = ${fmt(other)}, con la cuenta escrita.`,false,'numérico') ]},
+    {id:'b',prompt:`b) Si ${changeText}, ¿el error muestral es mayor o menor a ${fmt(em)}? Justificá con la fórmula del EM.`,requiresWork:true,
+      model:`El error muestral es ${word} a ${fmt(em)}. EM = z·√(p̂·(1−p̂)/n). ${byN?`Con la misma confianza, z queda fijo; si n ${change==='n-down'?'disminuye':'aumenta'}, √(p̂(1−p̂)/n) ${bigger?'aumenta':'disminuye'}`:`Con el mismo n, si la confianza ${change==='conf-up'?'aumenta':'disminuye'}, el valor crítico z ${bigger?'aumenta':'disminuye'}`}, por eso el error muestral ${bigger?'aumenta':'disminuye'}.`,criteria:[
+        criterion('sentido',`«${word}» que el EM actual`,3,s=>has(s,new RegExp(`(?:\\bem\\b|error muestral|error)[^.;]{0,40}\\b${word}`))&&numberIn(s,em),`Con este cambio el error muestral es ${word} a ${fmt(em)}.`,true),
+        criterion('formula','Justificación con la fórmula del EM',3,s=>has(s,/raiz|sqrt|√/,/\bz\b|valor critico/,byN?/\bn\b|tamano/:/confianza/),byN?'Escribí EM = z·√(p̂(1−p̂)/n): con z fijo, el EM depende de n.':'Escribí EM = z·√(p̂(1−p̂)/n): con n fijo, el EM depende del valor crítico z, que sube con la confianza.') ]},
+  ]};
+}
+
+function regRecu(id:string,intro:string,x:string,y:string,a:number,b:number,r2:number,intercept:3|4,why:string,original=false):RecoveryTask {
+  const rv=r4(Math.sign(b)*Math.sqrt(r2)), abs=Math.abs(rv), cr=b<0?2:4, ca=abs>=.8?(b>0?5:6):7;
+  const assoc=ca===5?'intensa asociación lineal positiva':ca===6?'intensa asociación lineal inversa':'moderada asociación lineal';
+  const pick=(n:number[])=>(s:string)=>{const o=options(s);return n.every((v,i)=>o[i]===v);};
+  const at=(i:number,v:number)=>(s:string)=>options(s)[i]===v;
+  return {id,skill:'reg-recu',title:'Regresión: completar con el número de opción',original,
+    story:`${intro} X: ${x}. Y: ${y}. Recta estimada: ŷ = ${fmt(a)} ${b<0?'−':'+'} ${fmt(Math.abs(b))}x; coeficiente de determinación R² = ${fmt(r2)}. Completá SOLO con el número de la opción correspondiente; en a) mostrá además el cálculo de r. Todo debe ser coherente.`,parts:[
+      {id:'a',prompt:`a) Como r = …… entonces la asociación lineal es …… · Opciones: 1) ${fmt(b)}  2) ${fmt(-Math.sqrt(r2))}  3) ${fmt(r2*r2)}  4) ${fmt(Math.sqrt(r2))} · 5) intensa asociación lineal positiva  6) intensa asociación lineal inversa  7) moderada asociación lineal`,
+        model:`${cr} y ${ca}. r = ${b<0?'−':''}√R² = ${b<0?'−':''}√${fmt(r2)} = ${fmt(rv)}: el signo de r es el de la pendiente (${fmt(b)}), así que es una ${assoc}.`,criteria:[
+          criterion('r','Opción de r con el signo de la pendiente',4,at(0,cr),`r = ${b<0?'−':'+'}√R²: lleva el signo de la pendiente. Era la opción ${cr}.`,true),
+          criterion('asoc','Opción del tipo de asociación',4,at(1,ca),`|r| = ${fmt(abs)} → ${assoc}: opción ${ca}. Poné los números en el orden de los huecos.`),
+          criterion('calc','Cálculo de r desde R²',3,s=>has(s,/raiz|sqrt|√/)&&numberIn(s,r2)&&numberIn(s,rv,.0006),`Escribí r = ${b<0?'−':''}√${fmt(r2)} = ${fmt(rv)}.`,false,'numérico') ]},
+      {id:'b',prompt:'b) El valor del intercepto es …… y en esta situación …… · Opciones: 1) '+fmt(a)+'  2) '+fmt(b)+'  3) no tiene sentido  4) no es un valor confiable',
+        model:`1 y ${intercept}. El intercepto es a = ${fmt(a)} (la constante, no la pendiente). ${why}`,criteria:[
+          criterion('a','Opción del intercepto (la constante)',3,at(0,1),'El intercepto es la constante de la recta: opción 1. La pendiente es el coeficiente de x.',true),
+          criterion('sentido','Sentido o confiabilidad en el contexto',4,at(1,intercept),intercept===3?'Con x = 0 la situación es absurda en el contexto: no tiene sentido (opción 3).':'x = 0 es posible pero queda fuera del rango observado: es extrapolación, no es confiable (opción 4).') ]},
+      {id:'c',prompt:`c) El ……% de las variaciones en …… se explican por las variaciones en …… · Opciones: 1) ${fmt(r2*100,2)}  2) ${fmt(Math.abs(b)*100,2)}  3) ${fmt(abs*100,2)}  4) ${fmt(r2*r2*100,2)} · 5) ${y}  6) ${x}`,
+        model:`1, 5 y 6. El ${fmt(r2*100,2)} % de las variaciones en ${y} se explica por las variaciones en ${x}.`,criteria:[
+          criterion('pct','R² × 100 como porcentaje',3,at(0,1),`El porcentaje es R² × 100 = ${fmt(r2*100,2)} %: opción 1. No es r ni la pendiente.`,false,'numérico'),
+          criterion('y','Lo explicado es Y',2,at(1,5),`Lo que varía y se explica es Y (${y}): opción 5 en el segundo hueco.`,true),
+          criterion('x','Lo que explica es X',2,s=>pick([1,5,6])(s)||at(2,6)(s),`Lo que explica es X (${x}): opción 6 en el tercer hueco.`) ]},
+    ]};
+}
+
+interface Ab { id:string; intro:string; action:string; variable:string; unit:string; mu0:number; tail:'left'|'right'; muAlt:number; alpha:number; beta:number; n:number; t:number; err:number; original?:boolean }
+function abRecu(d:Ab):RecoveryTask {
+  const df=d.n-1, left=d.tail==='left', h0=left?'>=':'<=', h1=left?'<':'>', sym0=left?'≥':'≤';
+  const p=r4(studentP(d.t,df,d.tail)), alpha=d.err/100, reject=p<=alpha, act=normalize(d.action.split(' ')[0]);
+  const pz=normalCDF(d.t), pt=studentP(d.t,df,'left'), f3=(v:number)=>fmt(v,3);
+  const neg=new RegExp(`no\\s+(?:se\\s+)?(?:le\\s+)?(?:aconseja|aconsejo|recomienda|recomiendo|conviene|debe|deberia)?\\s*${act}`);
+  return {id:d.id,skill:'ab-recu',title:'α, β, potencia y consejo con una t',original:d.original,
+    story:`${d.intro} Se decide ${d.action} si la media de ${d.variable} es ${left?'inferior':'superior'} a ${fmt(d.mu0)} ${d.unit}. Se fija en ${fmt(d.alpha)} la probabilidad de ${d.action} cuando la media es ${left?'de al menos':'de a lo sumo'} ${fmt(d.mu0)} ${d.unit}, y en ${fmt(d.beta)} la probabilidad de no ${d.action} cuando la media es de ${fmt(d.muAlt)} ${d.unit}. Se supone distribución normal; n = ${d.n} y σ desconocido. El valor muestral del estadístico es ${fmt(d.t)}. Trabajá con una probabilidad de error del ${d.err} % y justificá qué probabilidad de la tabla elegís.`,
+    table:{head:['Probabilidad dada','Valor'],rows:[[`P(z < ${fmt(d.t)})`,f3(pz)],[`P(z > ${fmt(d.t)})`,f3(1-pz)],[`P(t < ${fmt(d.t)}) · gl = ${df}`,f3(pt)],[`P(t > ${fmt(d.t)}) · gl = ${df}`,f3(1-pt)]]},parts:[
+    {id:'a',prompt:'a) Planteá H0 y H1 (una sola μ), indicá α y β, y escribí la potencia de la prueba en términos del problema.',requiresWork:true,
+      model:`μ: media poblacional de ${d.variable} (${d.unit}). H0: μ ${sym0} ${fmt(d.mu0)} · H1: μ ${h1} ${fmt(d.mu0)}. α = ${fmt(d.alpha)}: probabilidad de ${d.action} cuando μ ${sym0} ${fmt(d.mu0)} (error tipo I). β = ${fmt(d.beta)}: probabilidad de no ${d.action} cuando μ = ${fmt(d.muAlt)} (error tipo II). Potencia = 1 − β = 1 − ${fmt(d.beta)} = ${fmt(1-d.beta)}: probabilidad de ${d.action} cuando la media de ${d.variable} es ${fmt(d.muAlt)} ${d.unit}.`,criteria:[
+        criterion('hip','H0 y H1 con una sola μ y el valor de referencia',5,s=>populationHyp(s,'h0',h0,d.mu0)&&populationHyp(s,'h1',`${h1}(?![=])`,d.mu0)&&!has(s,/\bmu\s*_?1\b|\bu\s*_?[01]\b/),`Es una sola población: H0: μ ${sym0} ${fmt(d.mu0)} · H1: μ ${h1} ${fmt(d.mu0)}. Nada de μ1 y μ0.`,true),
+        criterion('alfa','α con su significado en el problema',4,s=>near(s,/alfa/,d.alpha,140)&&has(s,new RegExp(act)),`α = ${fmt(d.alpha)} es la probabilidad de ${d.action} cuando no corresponde (H0 verdadera).`),
+        criterion('beta','β con el valor de μ que corresponde',4,s=>near(s,/beta/,d.beta,140)&&numberIn(s,d.muAlt),`β = ${fmt(d.beta)} es la probabilidad de no ${d.action} cuando μ = ${fmt(d.muAlt)}.`),
+        criterion('potencia','Potencia = 1 − β, traducida con μ = '+fmt(d.muAlt),5,s=>has(s,/potencia/,/1\s*-\s*beta/)&&near(s,/potencia/,1-d.beta)&&near(s,/potencia/,d.muAlt),`Potencia = 1 − β = ${fmt(1-d.beta)}: probabilidad de ${d.action} cuando μ = ${fmt(d.muAlt)} (el valor puntual, no «${left?'menor':'mayor'} a ${fmt(d.mu0)}»).`,true,'redacción') ]},
+    {id:'b',prompt:`b) Con el valor muestral ${fmt(d.t)} y una probabilidad de error del ${d.err} %, ¿qué le aconsejás? Justificá la probabilidad elegida.`,requiresWork:true,
+      model:`Población normal, n = ${d.n} y σ desconocido → t de Student con gl = n − 1 = ${df} (por eso no uso z). H1 es «${h1}»: cola ${left?'izquierda':'derecha'}. p = P(t ${h1} ${fmt(d.t)}) = ${f3(p)}. Como p = ${f3(p)} ${reject?'≤':'>'} α = ${fmt(alpha)}, ${reject?'rechazo':'no rechazo'} H0: ${reject?'hay':'no hay'} evidencia suficiente de que la media de ${d.variable} sea ${left?'inferior':'superior'} a ${fmt(d.mu0)} ${d.unit}. Le aconsejo ${reject?'':'no '}${d.action}.`,criteria:[
+        criterion('dist','t (no z), gl y cola justificados',3,s=>has(s,/\bt\b|student/,/desconoc|sigma/,/gl|libertad/)&&numberIn(s,df),`σ desconocido y población normal → t con gl = ${df}; la cola la da H1.`),
+        criterion('p','p, comparación con α y decisión',3,s=>numberIn(s,p,.0011)&&comparison(s,p,alpha)&&decision(s,reject),`p = P(t ${h1} ${fmt(d.t)}) = ${f3(p)} ${reject?'≤':'>'} ${fmt(alpha)} → ${reject?'rechazo':'no rechazo'} H0.`,true,'numérico'),
+        criterion('consejo','Consejo concreto a la empresa',3,s=>reject?has(s,/aconsej|recomiend|recomend|conviene|debe/,new RegExp(act))&&!neg.test(normalize(s)):neg.test(normalize(s)),`Terminá con el consejo: ${reject?'':'no '}${d.action}.`,true,'redacción') ]},
+  ]};
+}
+
+const RECU_CHOOSE:RecoveryTask={...choose('original-recu-elegir',[
+  {kind:'prop2',story:'Una empresa toma 50 empleados de Informática y 50 de otras áreas y registra cuántos recibieron capacitación en prevención de ciberataques. Quiere saber si el porcentaje capacitado es mayor en Informática. El mínimo nivel de significación es 0,05 y se concluye con un nivel de significación del 3 %.',ask:'Escribí H0 y H1, la distribución y la conclusión.',h1:'>',model:'Z de diferencia de proporciones (distribución normal), porque comparo el porcentaje (proporción) de capacitados de dos grupos distintos e independientes. H0: pI ≤ pO · H1: pI > pO. El mínimo nivel de significación es el valor p = 0,05 > α = 0,03: no rechazo H0. Con un 3 % de significación no hay evidencia suficiente para concluir que el porcentaje de capacitados sea mayor en Informática.'},
+  {kind:'paired',story:'Se miden los mismos 10 servidores con la configuración de firewall habitual y con la nueva, con tráfico equivalente. Se quiere saber si el tiempo de respuesta es menor con la nueva. Se supone normalidad.',ask:'Nombrá la prueba, la variable, el factor con sus niveles y escribí H0 y H1.',h1:'<',alt:/h\s*1\s*:?\s*mu_?d\s*>\s*0/,model:'t para muestras apareadas, porque son los mismos 10 servidores medidos con las dos configuraciones. Variable: tiempo de respuesta (ms), dependiente de la configuración del firewall, con niveles habitual y nueva. H0: μN ≥ μH · H1: μN < μH (con D = habitual − nueva: H1: μD > 0).'},
+  {kind:'gof',story:'Una app agrupa las calificaciones en 4 categorías (mala, regular, buena, excelente) y toma 50 usuarios para ver si cambiaron respecto del patrón histórico.',ask:glAsk,gl:3,model:'χ² de bondad de ajuste, porque hay una sola variable categórica (calificación) comparada con una distribución esperada (el patrón histórico). Distribución χ² con gl = k − 1 = 4 − 1 = 3.'},
+]),original:true,title:'Elegir la prueba (tu punto 4 del recu)'};
+
+/** Las cuatro consignas del recu del 16/11, reconstruidas con redacción propia, en el orden y con los pesos del examen (20 + 25 + 27 + 28). */
+export const RECU_ORIGINAL_TASKS:RecoveryTask[]=[
+  icRecu('original-recu-ic','Una empresa de software estimó con un intervalo de confianza el porcentaje de usuarios que activan la autenticación en dos factores. Tomó una muestra aleatoria de 420 usuarios y, con un 96 % de confianza, obtuvo un intervalo de amplitud 0,08.',.08,'ls',.41,'n-down',true),
+  regRecu('original-recu-reg','Una empresa de ciberseguridad observó durante 10 jornadas entre 3 y 7 procesos de análisis simultáneos y midió el tiempo de detección de amenazas, en segundos.','la cantidad de procesos de análisis que se ejecutan simultáneamente','el tiempo de detección de amenazas',13.45,-.78,.82,3,'Con cero procesos de análisis no hay detección posible: en esta situación no tiene sentido (además, x = 0 queda fuera del rango observado).',true),
+  abRecu({id:'original-recu-ab',intro:'Una empresa prueba un sistema de copias de seguridad en la nube en 7 equipos y mide el tiempo de recuperación de los datos ante una falla simulada.',action:'implementar el sistema',variable:'el tiempo de recuperación',unit:'segundos',mu0:45,tail:'left',muAlt:40,alpha:.03,beta:.05,n:7,t:-1.824,err:4,original:true}),
+  RECU_CHOOSE,
+];
+
+const RECU_VARIANTS:RecoveryTask[]=[
+  icRecu('icr-1','Se estimó con un intervalo de confianza la proporción de usuarios que usan el modo oscuro de una app. Con una muestra aleatoria de 500 usuarios y un 95 % de confianza, el intervalo tiene amplitud 0,06.',.06,'li',.52,'n-up'),
+  icRecu('icr-2','Se estimó con un intervalo de confianza la proporción de equipos de una red con el antivirus actualizado. Con 300 equipos y un 90 % de confianza, el intervalo tiene amplitud 0,10.',.1,'ls',.78,'conf-up'),
+  icRecu('icr-3','Se estimó con un intervalo de confianza la proporción de tickets de soporte resueltos en el día. Con 600 tickets y un 98 % de confianza, el intervalo tiene amplitud 0,07.',.07,'li',.4,'conf-down'),
+  icRecu('icr-4','Se estimó con un intervalo de confianza la proporción de compras de una tienda online hechas desde el celular. Con 350 compras y un 95 % de confianza, el intervalo tiene amplitud 0,12.',.12,'ls',.66,'n-down'),
+  regRecu('regr-1','Se registró durante 12 días el consumo de ancho de banda de una oficina con entre 2 y 9 decenas de usuarios conectados.','la cantidad de usuarios conectados (decenas)','el consumo de ancho de banda (GB)',1.2,.85,.9025,4,'Con cero usuarios puede haber un consumo de fondo (actualizaciones), así que el valor es posible; pero x = 0 queda fuera del rango observado: es extrapolación y no es confiable.'),
+  regRecu('regr-2','Se midió el tiempo de carga de 20 páginas web con entre 5 y 40 imágenes cada una.','la cantidad de imágenes de la página','el tiempo de carga (s)',.8,.12,.4225,4,'Una página sin imágenes puede existir y tardar algo en cargar, pero x = 0 queda fuera del rango observado: es extrapolación y no es confiable.'),
+  regRecu('regr-3','Se registró la batería restante de un celular después de entre 1 y 10 horas de uso.','las horas de uso','el porcentaje de batería restante',98,-8.5,.9409,4,'A las cero horas de uso el celular puede tener batería, así que el valor es posible; pero x = 0 queda fuera del rango observado: no es confiable.'),
+  regRecu('regr-4','Se midieron las solicitudes por segundo que atiende un clúster con entre 2 y 8 servidores activos.','la cantidad de servidores activos','las solicitudes atendidas por segundo',35,48,.81,3,'Con cero servidores activos no se puede atender ninguna solicitud: en esta situación no tiene sentido.'),
+  abRecu({id:'abr-1',intro:'Un equipo de infraestructura prueba un servidor nuevo durante 10 jornadas y mide las solicitudes que atiende por segundo.',action:'adoptar el servidor',variable:'las solicitudes atendidas por segundo',unit:'solicitudes/s',mu0:120,tail:'right',muAlt:130,alpha:.05,beta:.1,n:10,t:2.1,err:5}),
+  abRecu({id:'abr-2',intro:'Un área de datos prueba un algoritmo de compresión con 12 archivos y mide el tiempo de compresión.',action:'adoptar el algoritmo',variable:'el tiempo de compresión',unit:'segundos',mu0:30,tail:'left',muAlt:26,alpha:.02,beta:.08,n:12,t:-2.5,err:1}),
+  abRecu({id:'abr-3',intro:'Un estudio prueba una versión nueva de una app en 9 celulares y mide el consumo de batería por hora.',action:'lanzar la versión',variable:'el consumo de batería por hora',unit:'mAh',mu0:200,tail:'left',muAlt:180,alpha:.04,beta:.1,n:9,t:-2.9,err:4}),
+  abRecu({id:'abr-4',intro:'Una empresa prueba un software de gestión de energía en 8 equipos y mide el ahorro mensual por equipo.',action:'contratar el software',variable:'el ahorro mensual por equipo',unit:'USD',mu0:50,tail:'right',muAlt:60,alpha:.05,beta:.2,n:8,t:1.6,err:5}),
+];
+
 export const VARIANT_TASKS:RecoveryTask[]=[
   regression('reg-1','Se estudia un servicio de impresión.','cantidad de páginas','tiempo de impresión','cientos de páginas','segundos',8,3.4,.9,[2,12]),
   regression('reg-2','Se estudia el mantenimiento preventivo.','horas de mantenimiento','cantidad media de fallas','horas','fallas',25,-1.8,-.8,[1,8]),
@@ -256,13 +362,17 @@ export const VARIANT_TASKS:RecoveryTask[]=[
   interval('ic-3','piezas sin defectos',.9,.96,.01,true),
   interval('ic-4','consultas resueltas',.45,.55,.05,false),
   ...CHOOSE_TASKS,
+  ...RECU_VARIANTS,
 ];
-export const ALL_RECOVERY_TASKS=[...ORIGINAL_TASKS,...VARIANT_TASKS];
+export const ALL_RECOVERY_TASKS=[...ORIGINAL_TASKS,...RECU_ORIGINAL_TASKS,...VARIANT_TASKS];
 export const TASK_BY_ID=new Map(ALL_RECOVERY_TASKS.map(t=>[t.id,t]));
 /** Habilidades del entrenador, de la que más puntos costó a la que menos. `from` dice en qué examen se perdieron; `exam: false` queda fuera del simulacro de 100. */
-export interface Skill { id:string; title:string; score:number; max:number; from:'parcial'|'recu'; original?:number; topic:string; tip:string; exam?:false }
+export interface Skill { id:string; title:string; score:number; max:number; from:'parcial'|'recu'; original?:number; recuOriginal?:number; topic:string; tip:string; exam?:false }
 export const SKILLS:Skill[]=[
-  {id:'elegir',title:'Elegir la prueba',score:5,max:28,from:'recu',topic:'p7',exam:false,tip:'Antes de nombrar la prueba preguntate tres cosas: ¿número, porcentaje o categorías? ¿Cuántos grupos? ¿Son las mismas unidades?'},
+  {id:'elegir',title:'Elegir la prueba',score:5,max:28,from:'recu',recuOriginal:3,topic:'p7',exam:false,tip:'Antes de nombrar la prueba preguntate tres cosas: ¿número, porcentaje o categorías? ¿Cuántos grupos? ¿Son las mismas unidades?'},
+  {id:'ic-recu',title:'IC: amplitud y límites',score:0,max:20,from:'recu',recuOriginal:0,topic:'p6p',exam:false,tip:'Los números estaban bien, pero sin cuentas y con «EM = 0,08» escrito valió 0. Escribí EM = A/2, p̂ = LS − EM y LI = p̂ − EM, cada uno con su cuenta.'},
+  {id:'reg-recu',title:'Regresión por opciones',score:15,max:25,from:'recu',recuOriginal:1,topic:'p9',exam:false,tip:'Si la consigna pide el número de opción, poné el número. R²: el % de variación de Y (lo que se predice) se explica por X.'},
+  {id:'ab-recu',title:'α, β, potencia y consejo',score:20,max:27,from:'recu',recuOriginal:2,topic:'p6t',exam:false,tip:'Una sola μ en las hipótesis. La potencia se dice con el valor puntual de μ que da el enunciado.'},
   {id:'chi',title:'Chi² y conclusión',score:2,max:10,from:'parcial',original:2,topic:'p8i',tip:'Faltó una conclusión completa y los nombres exactos de las variables.'},
   {id:'intervalos',title:'Intervalos y precisión',score:8,max:18,from:'parcial',original:4,topic:'p6p',tip:'Con n fijo, dibujá las cinco flechas: alfa, confianza, crítico, amplitud y precisión.'},
   {id:'regresion',title:'Regresión y Jamovi',score:12,max:24,from:'parcial',original:0,topic:'p9',tip:'Leé primero Constante y predictor. Después poné nombre y unidad a cada coeficiente.'},
@@ -271,3 +381,5 @@ export const SKILLS:Skill[]=[
 ];
 /** Las cinco habilidades del 2º parcial, en el orden y con los pesos del examen (24 + 24 + 10 + 24 + 18). */
 export const EXAM_SKILLS=['regresion','dos-medias','chi','una-media','intervalos'].map(id=>SKILLS.find(s=>s.id===id)!);
+/** Las cuatro habilidades del recu del 16/11, en su orden y con sus pesos (20 + 25 + 27 + 28). */
+export const RECU_SKILLS=['ic-recu','reg-recu','ab-recu','elegir'].map(id=>SKILLS.find(s=>s.id===id)!);
