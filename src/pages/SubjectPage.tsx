@@ -81,6 +81,7 @@ function SubjectView({ s }: { s: Subject }) {
     return <div className={`page subject guided-subject${params.get('modo')==='machete'?' pocket-page':''}`} style={{['--h' as string]:s.hue}}>
       <header className="shead"><Link className="back" to="/estudiar">← Estudiar</Link><h1><span aria-hidden>{s.icon}</span> {s.name}</h1></header>
       <details className="exam-switch"><summary>Preparando: {exam.kind==='final'?'Final':exam.name} <small>· cambiar</small></summary><div className="exam-pick" role="group" aria-label="Preparar para">{studyExams.map(e=><button className={`pill ${e.id===examId?'on':''}`} key={e.id} aria-pressed={e.id===examId} onClick={()=>go({examen:e.id})}>{e.kind==='final'?'Final':e.name}{e.state==='rendido'?' ✓':''}</button>)}</div></details>
+      {exam.kind==='final'&&params.get('modo')!=='machete'&&s.links?.some(l=>l.url.startsWith('guias/'))&&<p className="subject-guide-links">{s.links.filter(l=>l.url.startsWith('guias/')).map(l=><a key={l.url} className="btn primary" href={l.url}>{l.label} →</a>)}</p>}
       {blockers.length>0&&<p className="prerequisite-note">Podés preparar este final. Para rendirlo necesitás aprobar {blockers.map(courseName).join(' y ')}.</p>}
       {content.theory.length ? <StudyWorkspace key={exam.id} s={s} exam={exam} content={content} media={media}/> : <p className="empty" role="status">Abriendo tus diagramas y clases…</p>}
       <details className="quiet-details subject-options"><summary>Información del examen y más material</summary>
