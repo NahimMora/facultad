@@ -171,7 +171,10 @@ export const SUBJECTS: Subject[] = [
     focus: { examId: 'final', note: 'Final: teoría y preguntas de los 12 módulos, los 7 videos del 2º parcial y ejercicios tipo final (BPMN, lista de requerimientos, errores de CU, entidades).' },
     material: { apuntes: 7, parciales: 4, practica: 9, clases: 3, nota: 'Incluye teoría, práctica, autoevaluación y parciales viejos ya procesados. Además: 4 finales viejos del Drive de estudiantes.' },
     missing: [FINAL_FORMAT_MISSING, 'Módulos 7 a 12: falta ampliarlos tema por tema con el mismo criterio que 1 a 6'],
-    links: [{ label: 'Plataforma del 2º parcial (videos, práctica y modo urgente)', url: 'https://nahimmora.github.io/iisw-parcial2/' }],
+    links: [
+      { label: 'Guía visual del final: 12 módulos, práctica y simulacro', url: 'guias/iisw.html' },
+      { label: 'Plataforma del 2º parcial (videos, práctica y modo urgente)', url: 'https://nahimmora.github.io/iisw-parcial2/' },
+    ],
   },
   {
     id: 'fia',
@@ -365,6 +368,7 @@ export const SUBJECTS: Subject[] = [
       'Módulos 7 a 12: falta ampliarlos tema por tema con el mismo criterio que 1 a 6',
       'Un final 2023 pregunta por el producto "perro" (matriz BCG), que no está en los apuntes del Módulo 5: no se agregó para no inventar',
     ],
+    links: [{ label: 'Guía visual del final: 12 módulos, desarrollo y simulacro', url: 'guias/sym.html' }],
   },
   {
     id: 'sd1',

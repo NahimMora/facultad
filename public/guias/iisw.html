@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IISW en un día</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una columna de lectura con diagramas que se abren a dos columnas en pantallas anchas; nav de módulos fija arriba. */
+:root{
+  --bg:#f3f5f8; --paper:#ffffff; --ink:#15211d; --muted:#56635e; --line:#d6dce6;
+  --accent:#2453a6; --accent-soft:#e2e9f6; --warn:#a15c00; --warn-soft:#fbefd9;
+  --u1:#2453a6; --u2:#0d6b5c; --u3:#9a3b2e; --ok:#1d7a3a; --bad:#b3261e;
+  --display:"Archivo",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1218; --paper:#171c25; --ink:#e3ece8; --muted:#9aaaa3; --line:#2a3242;
+  --accent:#8fb2f5; --accent-soft:#1b2a45; --warn:#f0b35a; --warn-soft:#3a2a10;
+  --u1:#8fb2f5; --u2:#5fc7b1; --u3:#e8907f; --ok:#6fd58c; --bad:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1218; --paper:#171c25; --ink:#e3ece8; --muted:#9aaaa3; --line:#2a3242;
+  --accent:#8fb2f5; --accent-soft:#1b2a45; --warn:#f0b35a; --warn-soft:#3a2a10;
+  --u1:#8fb2f5; --u2:#5fc7b1; --u3:#e8907f; --ok:#6fd58c; --bad:#ff8a80; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+b,strong{font-weight:600}
+
+/* header */
+header.top{padding-block:28px 18px}
+header.top h1{font-size:clamp(30px,6vw,46px);font-weight:800;letter-spacing:-.02em}
+header.top p.sub{color:var(--muted);max-width:62ch;margin-top:8px}
+.route{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.route div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.route div .lbl{display:block;margin-bottom:4px}
+
+/* sticky nav */
+nav.mods{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.mods .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:thin}
+nav.mods a{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--ink);padding:5px 9px;border-radius:6px;border:1px solid var(--line)}
+nav.mods a:hover,nav.mods a:focus-visible{background:var(--accent-soft);outline:none}
+nav.mods a.u1{border-left:3px solid var(--u1)} nav.mods a.u2{border-left:3px solid var(--u2)} nav.mods a.u3{border-left:3px solid var(--u3)}
+nav.mods a.q{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+
+/* units & modules */
+.unit{margin-top:40px}
+.unit-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--uc)}
+.unit-head h2{font-size:24px;color:var(--uc)}
+section.mod{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,28px);margin-top:18px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px)}
+.mod-head{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.mod-num{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--paper);background:var(--uc);border-radius:6px;padding:4px 8px;flex:0 0 auto}
+.mod-head h3{font-size:22px}
+.new{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--uc);border:1px solid var(--uc);border-radius:4px;padding:2px 6px;margin-left:auto;flex:0 0 auto}
+.mod h4{font-size:15.5px;margin:20px 0 8px;color:var(--ink)}
+.mod > p, .mod .lead{max-width:70ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid2 > *{min-width:0}
+.fig{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.fig .lbl{display:block;margin-bottom:10px}
+ul.tight{margin:0;padding-left:18px} ul.tight li{margin:3px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline}
+.kv dt{font-weight:600} .kv dd{margin:0;color:var(--muted)}
+.def{border-left:3px solid var(--uc);padding:4px 0 4px 12px;margin:10px 0;max-width:72ch}
+.trap{background:var(--warn-soft);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14.5px}
+.trap::before{content:"Trampa de examen · ";font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);font-weight:500}
+.flag{font-size:13px;color:var(--muted);font-style:italic;margin-top:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+/* diagram atoms */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.flow .st{flex:1 1 110px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;position:relative}
+.flow .st b{display:block;font-family:var(--display);font-size:14px;color:var(--uc)}
+.flow .st .n{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.flow.arrow .st:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;z-index:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13.5px}
+.chip.on{background:var(--accent-soft);border-color:transparent}
+.box2x2{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;font-size:13.5px}
+.box2x2 > div{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.box2x2 .ax{background:none;border:none;font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;padding:2px}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pyr div{text-align:center;font-size:13px;padding:6px 4px;color:var(--paper);font-weight:600;border-radius:3px}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:12px;font-family:var(--mono)}
+.bar span{display:flex;align-items:center;justify-content:center;color:var(--paper);white-space:nowrap;overflow:hidden}
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:var(--body);fill:var(--ink)}
+svg .m{fill:var(--muted)}
+svg .stroke{stroke:var(--ink);fill:none}
+svg .pap{fill:var(--paper);stroke:var(--line)}
+.sym{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.sym div{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:12.5px}
+.sym svg{margin:0 auto 4px;width:56px;height:36px}
+.sym svg *{stroke:var(--ink);fill:none;stroke-width:1.6}
+
+/* desarrollo */
+details.dev{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:8px}
+details.dev summary{cursor:pointer;font-weight:600;list-style-position:outside}
+details.dev summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+details.dev .ans{margin-top:8px;color:var(--ink);max-width:72ch}
+details.dev .src{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:6px;font-weight:400}
+
+/* quiz */
+#quiz{margin-top:44px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px)}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.qbar button,.qnav button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+.qbar button[aria-pressed="true"]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.qbar button:focus-visible,.qnav button:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.score{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,26px)}
+.qmeta{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.qtext{font-family:var(--display);font-size:19px;font-weight:700;margin:10px 0 14px;text-wrap:balance}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:10px 12px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--paper))}
+.opt[disabled]{cursor:default}
+.why{margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:14.5px}
+.qnav{display:flex;gap:8px;justify-content:space-between;margin-top:16px}
+footer{color:var(--muted);font-size:13px;padding-block:40px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<p style="margin:0;padding:10px max(16px, env(safe-area-inset-left));font:500 14px Inter,system-ui,sans-serif"><a href="../#/m/iisw" style="color:inherit">← Volver al hub</a></p>
+<header class="top wrap">
+  <span class="lbl">Introducción a la Ingeniería de Software · final 03/12 · 19 h</span>
+  <h1>IISW en un día</h1>
+  <p class="sub">Los 12 módulos en diagramas, con las trampas de los cuatro finales viejos. El final mezcla teoría (choice, V/F, desarrollo breve) con ejercicios: errores de BPMN, errores de un caso de uso, entidades para un diagrama de secuencia y lista de requerimientos. Al final están la práctica resuelta, las preguntas de desarrollo y un simulacro.</p>
+  <div class="route">
+    <div><span class="lbl">Bloque 1 · 2 h</span>Módulos 1 a 3: cualidades, principios, ciclos de vida y Scrum.</div>
+    <div><span class="lbl">Bloque 2 · 2 h</span>Módulos 4 a 7: relevamiento, BPMN y SRS. Es lo que más se toma.</div>
+    <div><span class="lbl">Bloque 3 · 2 h</span>Módulos 8 a 12 (lo que faltaba en el hub) + práctica.</div>
+    <div><span class="lbl">Bloque 4 · 1 h</span>Desarrollo en voz alta + simulacro hasta superar el 80 %.</div>
+  </div>
+</header>
+
+<nav class="mods" aria-label="Módulos">
+  <div class="wrap">
+    <a class="u1" href="#m1">M1</a><a class="u1" href="#m2">M2</a><a class="u1" href="#m3">M3</a>
+    <a class="u2" href="#m4">M4</a><a class="u2" href="#m5">M5</a><a class="u2" href="#m6">M6</a><a class="u2" href="#m7">M7</a>
+    <a class="u3" href="#m8">M8</a><a class="u3" href="#m9">M9</a><a class="u3" href="#m10">M10</a><a class="u3" href="#m11">M11</a><a class="u3" href="#m12">M12</a>
+    <a href="#prac">Práctica</a><a href="#dev">Desarrollo</a><a class="q" href="#quiz">Simulacro</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ BLOQUE A ============ -->
+<div class="unit" style="--uc:var(--u1)">
+  <div class="unit-head"><span class="lbl">Unidades 1 y 2</span><h2>Ingeniería del software y ciclos de vida</h2></div>
+
+  <!-- M1 -->
+  <section class="mod" id="m1" style="--uc:var(--u1)">
+    <div class="mod-head"><span class="mod-num">M1</span><h3>Conceptos de ingeniería del software</h3></div>
+    <div class="flow arrow">
+      <div class="st"><span class="n">1968 · OTAN</span><b>Crisis del software</b>proyectos fuera de costo y plazo, cancelados, con mantenimiento carísimo</div>
+      <div class="st"><b>Ingeniería del software</b>métodos, técnicas y herramientas para mejorar el proceso</div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="fig"><span class="lbl">Tres definiciones</span>
+        <dl class="kv"><dt>Bauer</dt><dd>principios de ingeniería para obtener software económico que trabaje eficientemente en máquinas reales</dd><dt>IEEE 1993</dt><dd>métodos <b>sistemáticos, disciplinados y cuantificables</b> para desarrollar, operar y mantener software</dd><dt>Boehm</dt><dd>conocimiento científico aplicado al diseño y construcción de programas <b>y su documentación</b></dd></dl>
+      </div>
+      <div class="fig"><span class="lbl">Producto y proceso</span>
+        <p style="font-size:14px"><b>Producto de software</b> no es solo el ejecutable: incluye manual, documentos de requerimientos, diseño, código fuente y datos de prueba. <b>Proceso</b> (Sommerville): conjunto de actividades cuya meta es desarrollar o hacer evolucionar el software.</p>
+      </div>
+    </div>
+
+    <h4>Sistema vs software</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Componentes de un sistema basado en computadoras</span>
+        <svg viewBox="0 0 300 170" role="img" aria-label="Sistema formado por software, hardware, gente, base de datos, documentos y procedimientos">
+          <rect x="4" y="4" width="292" height="162" rx="12" fill="none" stroke="var(--uc)" stroke-width="1.5"/>
+          <text x="16" y="22" font-size="11" font-weight="700" style="fill:var(--uc)">SISTEMA</text>
+          <g font-size="11">
+            <rect x="20" y="36" width="80" height="34" rx="6" fill="var(--uc)"/><text x="60" y="57" text-anchor="middle" font-weight="700" style="fill:var(--paper)">Software</text>
+            <rect x="110" y="36" width="80" height="34" rx="6" class="pap"/><text x="150" y="57" text-anchor="middle">Hardware</text>
+            <rect x="200" y="36" width="80" height="34" rx="6" class="pap"/><text x="240" y="57" text-anchor="middle">Gente</text>
+            <rect x="20" y="82" width="80" height="34" rx="6" class="pap"/><text x="60" y="103" text-anchor="middle">Base de datos</text>
+            <rect x="110" y="82" width="80" height="34" rx="6" class="pap"/><text x="150" y="103" text-anchor="middle">Documentos</text>
+            <rect x="200" y="82" width="80" height="34" rx="6" class="pap"/><text x="240" y="103" text-anchor="middle">Procedimientos</text>
+          </g>
+          <text x="150" y="146" text-anchor="middle" font-size="10.5" class="m">procesos manuales + computarizados · entradas → salidas</text>
+        </svg>
+      </div>
+      <div class="fig"><span class="lbl">La diferencia</span>
+        <p style="font-size:14px"><b>Sistema</b> (IEEE 610.12): colección de componentes organizados para cumplir funciones. Combina procesos <b>computarizados y manuales</b>. <b>Software</b>: componente <b>lógico</b> del sistema (el hardware es físico), programas + documentación. Puede ser subsistema de uno mayor: el GPS es subsistema del software del celular.</p>
+        <div class="trap">"Marque la diferencia entre software y sistema" → <b>un sistema son procesos computarizados y manuales; el software, solo computacional</b>.</div>
+      </div>
+    </div>
+
+    <h4>Calidad y cualidades (Ghezzi)</h4>
+    <p class="lead">Calidad (IEEE): buena combinación de atributos deseados y el cliente percibe que cumple sus expectativas. Cada actor la ve distinto: el usuario quiere confiable y fácil; el desarrollador, verificable y mantenible; el administrador, productividad. La calidad del <b>proceso</b> influye en la del <b>producto</b>. Cualidades <b>internas</b> importan a desarrolladores; <b>externas</b>, a usuarios.</p>
+    <div class="scroll" style="margin-top:10px"><table>
+      <tr><th>Cualidad</th><th>Qué significa</th><th>De</th></tr>
+      <tr><td><b>Correctitud</b></td><td>se comporta según la especificación de funciones</td><td>producto</td></tr>
+      <tr><td><b>Confiabilidad</b></td><td>el usuario puede depender de él; probabilidad de operar bien en un intervalo</td><td>producto</td></tr>
+      <tr><td><b>Robustez</b></td><td>se comporta razonablemente ante lo no previsto (tecla errónea)</td><td>producto</td></tr>
+      <tr><td><b>Performance</b></td><td>usa recursos (tiempo, memoria) en forma económica</td><td>producto</td></tr>
+      <tr><td><b>Amigabilidad</b></td><td>fácil de usar; más que la interfaz (depende también de correctitud y performance)</td><td>producto</td></tr>
+      <tr><td><b>Verificabilidad</b></td><td>sus propiedades se comprueban fácilmente</td><td>producto</td></tr>
+      <tr><td><b>Mantenibilidad</b></td><td>facilidad de modificarlo después de la entrega</td><td>producto</td></tr>
+      <tr><td><b>Reusabilidad</b></td><td>partes reutilizables; hay que pensarla al desarrollar</td><td>producto</td></tr>
+      <tr><td><b>Portabilidad</b></td><td>corre en distintos ambientes (HW, SO)</td><td>producto</td></tr>
+      <tr><td><b>Interoperabilidad</b></td><td>coexiste y coopera con otros sistemas; interfaces estándar</td><td>producto</td></tr>
+      <tr><td><b>Integridad</b></td><td>controla accesos no autorizados</td><td>producto</td></tr>
+      <tr style="background:var(--accent-soft)"><td><b>Productividad</b></td><td>eficiencia del proceso según los recursos que usa; la reutilización la mejora</td><td><b>proceso</b></td></tr>
+      <tr style="background:var(--accent-soft)"><td><b>Oportunidad</b></td><td>entregar el producto <b>a tiempo</b>: buena estimación y metas claras</td><td><b>proceso</b></td></tr>
+      <tr style="background:var(--accent-soft)"><td><b>Visibilidad</b></td><td>todos los pasos y el estado están documentados y accesibles</td><td><b>proceso</b></td></tr>
+    </table></div>
+    <div class="trap">Las preguntas de final fueron "¿a qué se refiere la cualidad de <b>oportunidad</b>?" (entregar a tiempo, es del proceso) y "cualidad de <b>performance</b> y <b>productividad</b>" (la primera es del producto y mide recursos; la segunda es del proceso y mide eficiencia de producción).</div>
+
+    <h4>Principios: se aplican durante todo el proceso</h4>
+    <div class="grid2">
+      <div class="fig"><dl class="kv">
+        <dt>Rigor y formalidad</dt><dd>complemento de la creatividad; el nivel más alto es la formalidad matemática</dd>
+        <dt>Separación de incumbencias</dt><dd>tratar cada aspecto por separado (equipos de desarrollo, testing, redes)</dd>
+        <dt>Abstracción</dt><dd>quedarse con lo importante e ignorar lo irrelevante</dd>
+        <dt>Anticipación al cambio</dt><dd>prever evolución; administración de configuraciones</dd>
+        <dt>Generalización</dt><dd>descubrir el problema más general detrás del actual</dd>
+        <dt>Incrementalidad</dt><dd>entregas por partes para obtener feedback temprano</dd>
+      </dl></div>
+      <div class="fig"><span class="lbl">Modularidad: alta cohesión, bajo acoplamiento</span>
+        <svg viewBox="0 0 280 120" role="img" aria-label="Módulos con muchas conexiones internas y pocas externas">
+          <g fill="none" stroke="var(--uc)" stroke-width="1.6"><rect x="10" y="20" width="110" height="80" rx="10"/><rect x="160" y="20" width="110" height="80" rx="10"/></g>
+          <g fill="var(--uc)"><circle cx="40" cy="45" r="7"/><circle cx="90" cy="45" r="7"/><circle cx="40" cy="80" r="7"/><circle cx="90" cy="80" r="7"/><circle cx="190" cy="45" r="7"/><circle cx="240" cy="45" r="7"/><circle cx="215" cy="80" r="7"/></g>
+          <g stroke="var(--uc)" stroke-width="1.2"><line x1="40" y1="45" x2="90" y2="45"/><line x1="40" y1="45" x2="40" y2="80"/><line x1="90" y1="45" x2="90" y2="80"/><line x1="40" y1="80" x2="90" y2="80"/><line x1="40" y1="45" x2="90" y2="80"/><line x1="190" y1="45" x2="240" y2="45"/><line x1="190" y1="45" x2="215" y2="80"/><line x1="240" y1="45" x2="215" y2="80"/></g>
+          <line x1="97" y1="62" x2="183" y2="62" stroke="var(--warn)" stroke-width="2" stroke-dasharray="4 3"/>
+          <text x="65" y="114" text-anchor="middle" font-size="10">cohesión: adentro</text><text x="140" y="56" text-anchor="middle" font-size="10" style="fill:var(--warn)">acoplamiento</text>
+        </svg>
+        <p style="font-size:13.5px">Divide un problema complejo en partes más simples, mejora el entendimiento y localiza los cambios. <b>Cohesión</b> = relación interna del módulo (alta). <b>Acoplamiento</b> = comunicación entre módulos (bajo).</p>
+      </div>
+    </div>
+    <h4>Esencia y accidente (Brooks, "No silver bullet")</h4>
+    <div class="grid2">
+      <p><b>Esenciales</b> (inherentes, no desaparecen con la tecnología): complejidad, conformidad, variabilidad y invisibilidad.</p>
+      <p><b>Accidentales</b> (del momento, cambian con la tecnología): lenguajes, límites de memoria o velocidad.</p>
+    </div>
+  </section>
+
+  <!-- M2 -->
+  <section class="mod" id="m2" style="--uc:var(--u1)">
+    <div class="mod-head"><span class="mod-num">M2</span><h3>Modelos de ciclo de vida</h3></div>
+    <p class="def"><b>Ciclo de vida:</b> el conjunto de actividades desde que surge la necesidad hasta que el sistema sale de uso. Elegir bien el modelo ayuda con productividad, calidad, riesgos y acercamiento al cliente.</p>
+
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Cascada (clásico, lineal)</span>
+        <svg viewBox="0 0 280 150" role="img" aria-label="Etapas en cascada">
+          <g font-size="9.5">
+            <rect x="4" y="4" width="92" height="20" rx="4" fill="var(--uc)"/><text x="50" y="18" text-anchor="middle" style="fill:var(--paper)">Requerimientos</text>
+            <rect x="40" y="28" width="70" height="20" rx="4" class="pap"/><text x="75" y="42" text-anchor="middle">Diseño</text>
+            <rect x="76" y="52" width="76" height="20" rx="4" class="pap"/><text x="114" y="66" text-anchor="middle">Codificación</text>
+            <rect x="112" y="76" width="66" height="20" rx="4" class="pap"/><text x="145" y="90" text-anchor="middle">Pruebas</text>
+            <rect x="148" y="100" width="70" height="20" rx="4" class="pap"/><text x="183" y="114" text-anchor="middle">Integración</text>
+            <rect x="184" y="124" width="92" height="20" rx="4" class="pap"/><text x="230" y="138" text-anchor="middle">Operación y mant.</text>
+          </g>
+        </svg>
+        <p style="font-size:13.5px">Secuencial: cada etapa termina (con su documentación) antes de la siguiente. Análisis = <b>qué</b>; diseño = <b>cómo</b>. Fácil de planificar, sin solapamiento. <b>Contras:</b> rígido, el cliente ve el producto recién en pruebas, mucha documentación. Para requisitos estables. La versión modificada permite volver atrás.</p>
+      </div>
+      <div class="fig"><span class="lbl">Espiral (Boehm, años 80)</span>
+        <svg viewBox="0 0 260 170" role="img" aria-label="Espiral con cuatro cuadrantes">
+          <line x1="130" y1="6" x2="130" y2="164" stroke="var(--line)"/><line x1="10" y1="85" x2="250" y2="85" stroke="var(--line)"/>
+          <path d="M130 85 q0 -14 14 -14 q24 0 24 24 q0 34 -38 34 q-52 0 -52 -48 q0 -66 66 -66 q84 0 84 74" fill="none" stroke="var(--uc)" stroke-width="2"/>
+          <g font-size="10.5" font-weight="600"><text x="20" y="22">1 Planificación</text><text x="240" y="22" text-anchor="end">2 Análisis de riesgos</text><text x="240" y="158" text-anchor="end">3 Ingeniería</text><text x="20" y="158">4 Evaluación del cliente</text></g>
+        </svg>
+        <p style="font-size:13.5px">Incorpora el <b>análisis de riesgos</b>. El proyecto es una suma de miniproyectos; cada vuelta pasa por los 4 cuadrantes. En "ingeniería" se puede usar otro modelo, como cascada.</p>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="fig"><span class="lbl">Incremental</span><p style="font-size:14px">Divide el sistema en partes y aplica un ciclo a cada una: entrega <b>subsistemas operativos</b>. Subsana la gran falla de cascada: el cliente <b>ve avances</b>. Variante "diseño por planificación": entregas en orden de prioridad del cliente.</p></div>
+      <div class="fig"><span class="lbl">Prototipos</span><p style="font-size:14px">Simula el sistema cuando el cliente no sabe describir lo que quiere o el desarrollador no conoce la organización. <b>Descartable</b> (se tira) o <b>evolutivo</b> (se construye sobre la arquitectura real). <b>Ligeros</b>: bocetos de pantallas. <b>Operativos</b>: módulos con parte de la funcionalidad.</p></div>
+      <div class="fig"><span class="lbl">Evolutivo</span><p style="font-size:14px">Varios ciclos de especificación + desarrollo + validación, y <b>cada uno entrega un sistema completo</b> que se refina con nuevas peticiones. Útil si las necesidades no se conocen: área nueva, urgencia o entorno cambiante (normas en definición).</p></div>
+      <div class="fig"><span class="lbl">UP / RUP (Jacobson, Booch, Rumbaugh)</span><p style="font-size:14px">Asociado a <b>UML</b>. Modelo <b>híbrido, iterativo e incremental</b>: fases (columnas), iteraciones y flujos de trabajo (filas: requisitos, análisis, diseño, implementación, pruebas).</p></div>
+    </div>
+
+    <h4>Las 4 fases de UP</h4>
+    <div class="flow arrow">
+      <div class="st"><span class="n">1</span><b>Inicio</b>procesos de negocio, con quién interactúa el sistema</div>
+      <div class="st"><span class="n">2</span><b>Elaboración</b>dominio, arquitectura, plan, riesgos → modelo de casos de uso</div>
+      <div class="st"><span class="n">3</span><b>Construcción</b>diseño, programación y pruebas → sistema operativo</div>
+      <div class="st"><span class="n">4</span><b>Transición</b>pasa al entorno real y funciona con su documentación</div>
+    </div>
+
+    <h4>Desventaja de cada modelo y quién la subsana</h4>
+    <div class="scroll"><table>
+      <tr><th>Problema</th><th>Modelo que lo tiene</th><th>Lo subsana</th></tr>
+      <tr><td>El cliente no ve avances hasta el final</td><td>Cascada</td><td><b>Incremental</b> (entregas operativas)</td></tr>
+      <tr><td>No considera los riesgos</td><td>Cascada</td><td><b>Espiral</b> (análisis de riesgos en cada vuelta)</td></tr>
+      <tr><td>Requisitos poco claros o cambiantes</td><td>Cascada (rígido)</td><td><b>Prototipos</b> / <b>evolutivo</b> / ágiles</td></tr>
+      <tr><td>Se tira el trabajo del prototipo</td><td>Prototipo descartable</td><td><b>Prototipo evolutivo</b></td></tr>
+      <tr><td>Exceso de documentación y rigidez en proyectos chicos</td><td>Modelos tradicionales</td><td><b>Metodologías ágiles</b></td></tr>
+    </table></div>
+    <div class="trap">"Explique UP respecto de cascada y espiral": de cascada conserva las disciplinas (requisitos → pruebas) como flujos de trabajo; como espiral, es iterativo, incremental y ataca riesgos temprano (elaboración). A diferencia de cascada, no espera a terminar todo para entregar.</div>
+  </section>
+
+  <!-- M3 -->
+  <section class="mod" id="m3" style="--uc:var(--u1)">
+    <div class="mod-head"><span class="mod-num">M3</span><h3>Metodologías ágiles</h3></div>
+    <p class="lead">Los modelos tradicionales fallaban en proyectos chicos y entornos cambiantes: se tardaba más en planificar que en programar. En los 90 surgen métodos iterativos (XP de Kent Beck, Scrum, Crystal, ASD, FDD). En 2001 se firma el <b>Manifiesto Ágil</b>.</p>
+    <h4>Principios</h4>
+    <div class="chips"><span class="chip on">Cliente participa</span><span class="chip on">Desarrollo incremental</span><span class="chip on">Personas sobre procesos</span><span class="chip on">Aceptar el cambio de requerimientos</span><span class="chip on">Simplicidad</span></div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="fig"><span class="lbl">XP · 4 prácticas</span>
+        <dl class="kv"><dt>Liberación limitada</dt><dd>entregar rápido aunque falten partes</dd><dt>Semana de 40 h</dt><dd>sin horas extra</dd><dt>Cliente en el sitio</dt><dd>involucrado para definir requerimientos</dd><dt>Programación en pares</dt><dd>dos programadores juntos</dd></dl>
+        <p style="font-size:13px;margin-top:6px">Ciclo: seleccionar historias → dividir en tareas → planificar → desarrollar, integrar y probar → entregar → evaluar.</p>
+      </div>
+      <div class="fig"><span class="lbl">Scrum</span>
+        <svg viewBox="0 0 280 120" role="img" aria-label="Product backlog, sprint de una a cuatro semanas e incremento">
+          <g font-size="10">
+            <rect x="4" y="34" width="70" height="52" rx="6" class="pap"/><text x="39" y="56" text-anchor="middle" font-weight="700">Product</text><text x="39" y="70" text-anchor="middle" font-weight="700">backlog</text>
+            <path d="M80 60h30" stroke="var(--ink)" stroke-width="1.5"/><path d="M104 55l6 5-6 5" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+            <circle cx="160" cy="60" r="40" fill="none" stroke="var(--uc)" stroke-width="3"/><text x="160" y="57" text-anchor="middle" font-weight="700">Sprint</text><text x="160" y="71" text-anchor="middle" class="m">1–4 semanas</text>
+            <path d="M206 60h22" stroke="var(--ink)" stroke-width="1.5"/><path d="M222 55l6 5-6 5" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+            <rect x="232" y="40" width="44" height="40" rx="6" fill="var(--uc)"/><text x="254" y="64" text-anchor="middle" style="fill:var(--paper)" font-weight="700">incr.</text>
+          </g>
+        </svg>
+        <p style="font-size:13.5px">Agrega valor al negocio en el menor tiempo, iterativo e incremental. Equipo, calidad y alcance <b>no cambian durante el sprint</b>. Se centra en la <b>gestión</b>, no en la ingeniería.</p>
+      </div>
+    </div>
+    <h4>Roles de Scrum</h4>
+    <div class="flow">
+      <div class="st"><b>Product Owner</b>una sola persona; administra y prioriza el backlog; asegura valor. Sus decisiones se respetan.</div>
+      <div class="st"><b>Equipo</b>multidisciplinario, autogestionado, sin jefe ni jerarquías; 7 ± 2 personas.</div>
+      <div class="st"><b>Scrum Master</b>coach que ayuda a aplicar Scrum y remueve impedimentos. No es el jefe.</div>
+    </div>
+    <div class="trap">Scrum Master y Product Owner <b>nunca</b> pueden ser la misma persona. El Scrum Master no es jefe del equipo.</div>
+    <h4>Cómo elegir el modelo</h4>
+    <p class="lead">Ningún modelo es mejor en abstracto, y se pueden combinar (espiral con cascada dentro). Se mira: si el sistema se puede descomponer, estabilidad de requisitos, novedad del proceso, criticidad de plazos y presupuesto, complejidad de la interfaz, familiaridad con el entorno, riesgos y visibilidad del avance para el cliente. Una mala elección puede llevar al fracaso.</p>
+  </section>
+</div>
+
+<!-- ============ BLOQUE B ============ -->
+<div class="unit" style="--uc:var(--u2)">
+  <div class="unit-head"><span class="lbl">Unidades 3 a 5</span><h2>Requerimientos y modelado</h2></div>
+
+  <!-- M4 -->
+  <section class="mod" id="m4" style="--uc:var(--u2)">
+    <div class="mod-head"><span class="mod-num">M4</span><h3>Extracción de requerimientos</h3></div>
+    <div class="flow">
+      <div class="st"><b>Entrevista</b>conversación dirigida con un propósito</div>
+      <div class="st"><b>Cuestionario</b>preguntas con un objetivo particular</div>
+      <div class="st"><b>Observación directa</b>visita para ver cómo se trabaja</div>
+    </div>
+    <h4>Tipos de preguntas</h4>
+    <div class="grid2">
+      <div class="fig"><dl class="kv"><dt>Abiertas</dt><dd>el entrevistado se explaya. Riqueza y vocabulario; riesgo de perder el control</dd><dt>Cerradas</dt><dd>respuesta acotada (sí/no, número). Rápidas; se pierde detalle, aburren</dd><dt>De sondeo</dt><dd>profundizan: ¿por qué? ¿un ejemplo?</dd></dl></div>
+      <div class="fig"><span class="lbl">Planificar la entrevista</span>
+        <div class="flow arrow" style="font-size:12.5px"><div class="st"><span class="n">1</span><b>Antecedentes</b></div><div class="st"><span class="n">2</span><b>Objetivos</b> 4 a 6</div><div class="st"><span class="n">3</span><b>A quién</b> todos los niveles</div><div class="st"><span class="n">4</span><b>Preparar</b> avisar; 45–60 min</div><div class="st"><span class="n">5</span><b>Tipo y estructura</b></div></div>
+      </div>
+    </div>
+    <h4>Estructura de la entrevista (pregunta de final)</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Piramidal · inductiva</span>
+        <svg viewBox="0 0 200 90"><path d="M100 8 L180 82 H20 Z" fill="var(--accent-soft)" stroke="var(--uc)"/><text x="100" y="40" text-anchor="middle" font-size="10">cerradas</text><text x="100" y="72" text-anchor="middle" font-size="10">abiertas</text></svg>
+        <p style="font-size:13.5px">Empieza con <b>cerradas</b> y termina con <b>abiertas</b>. Para un entrevistado <b>poco participativo</b>: lo va involucrando.</p></div>
+      <div class="fig"><span class="lbl">Embudo · deductiva</span>
+        <svg viewBox="0 0 200 90"><path d="M20 8 H180 L100 82 Z" fill="var(--accent-soft)" stroke="var(--uc)"/><text x="100" y="26" text-anchor="middle" font-size="10">abiertas</text><text x="100" y="58" text-anchor="middle" font-size="10">cerradas</text></svg>
+        <p style="font-size:13.5px">Empieza con <b>abiertas</b> y termina con <b>cerradas</b>. Para quien <b>necesita expresarse</b> y contar lo que siente.</p></div>
+      <div class="fig"><span class="lbl">Diamante · combinada</span>
+        <svg viewBox="0 0 200 90"><path d="M100 4 L170 45 L100 86 L30 45 Z" fill="var(--accent-soft)" stroke="var(--uc)"/><text x="100" y="24" text-anchor="middle" font-size="9.5">cerradas</text><text x="100" y="49" text-anchor="middle" font-size="9.5">abiertas</text><text x="100" y="74" text-anchor="middle" font-size="9.5">cerradas</text></svg>
+        <p style="font-size:13.5px"><b>Cerradas → abiertas → cerradas</b>: de lo específico a lo general y vuelta a una conclusión.</p></div>
+    </div>
+    <p class="flag" style="font-style:normal">Registro: grabar permite más contacto visual, pero si pone nervioso al entrevistado, conviene pasar a tomar notas.</p>
+
+    <h4>Cuestionarios: cuándo usarlos (pregunta de final)</h4>
+    <div class="grid2">
+      <div class="fig"><ul class="tight"><li>Personas en <b>ubicaciones separadas</b></li><li><b>Muchos involucrados</b>: imposible entrevistar a todos</li><li>Estudio <b>exploratorio</b> antes del proyecto</li><li><b>Sondear problemas</b> del sistema actual</li></ul></div>
+      <div class="fig"><p style="font-size:14px">Recoge opiniones, creencias, posturas y conductas. Usar el <b>vocabulario del destinatario</b>, preguntas cortas y precisas. Las importantes primero; las <b>controvertidas al final</b>. Se aplica reuniendo a todos, en mano, con buzón o por e-mail con fecha límite.</p></div>
+    </div>
+    <h4>Observación directa</h4>
+    <p class="lead">Recorrer los sectores muestra cómo se hacen realmente las cosas: relaciones entre quienes deciden, <b>procedimientos informales</b> no documentados y elementos físicos que no aparecieron en las entrevistas.</p>
+    <div class="trap">Dos errores a evitar: <b>preguntas tendenciosas</b> ("¿qué opina de este obsoleto modo de trabajo?") y <b>preguntas dobles</b> (dos preguntas juntas: se responde una y se olvida la otra).</div>
+  </section>
+
+  <!-- M5 -->
+  <section class="mod" id="m5" style="--uc:var(--u2)">
+    <div class="mod-head"><span class="mod-num">M5</span><h3>Modelado de procesos de negocio</h3></div>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Modelo</span>
+        <p style="font-size:14px">Representación de una porción de la realidad mediante abstracción. Davis: responde preguntas sobre la realidad con una tolerancia adecuada. Características: no es la realidad, respeta una forma de construcción, permite mostrar o predecir características y es <b>más económico</b> que usar la realidad. Detecta errores temprano.</p>
+      </div>
+      <div class="fig"><span class="lbl">Modelo de negocio (pregunta de final)</span>
+        <p style="font-size:14px">Descripción de los procesos de una empresa (en un banco: cuentas, préstamos, inversiones). <b>Sirve para</b> comprender el negocio del cliente, recomendar qué informatizar y ver cómo acoplar funcionalidades nuevas a lo existente.</p>
+      </div>
+    </div>
+
+    <h4>Diagrama de actividad (UML)</h4>
+    <div class="grid2">
+      <div class="fig">
+        <svg viewBox="0 0 300 200" role="img" aria-label="Diagrama de actividad con barra de sincronización">
+          <circle cx="150" cy="14" r="8" fill="var(--ink)"/>
+          <line x1="150" y1="22" x2="150" y2="36" stroke="var(--ink)"/>
+          <rect x="95" y="36" width="110" height="24" rx="12" class="pap"/><text x="150" y="52" text-anchor="middle" font-size="10">Recibir consulta</text>
+          <line x1="150" y1="60" x2="150" y2="74" stroke="var(--ink)"/>
+          <rect x="60" y="74" width="180" height="5" fill="var(--ink)"/>
+          <line x1="95" y1="79" x2="95" y2="94" stroke="var(--ink)"/><line x1="205" y1="79" x2="205" y2="94" stroke="var(--ink)"/>
+          <rect x="40" y="94" width="110" height="24" rx="12" class="pap"/><text x="95" y="110" text-anchor="middle" font-size="10">Ver cursos</text>
+          <rect x="150" y="94" width="110" height="24" rx="12" class="pap"/><text x="205" y="110" text-anchor="middle" font-size="10">Ver horarios</text>
+          <line x1="95" y1="118" x2="95" y2="132" stroke="var(--ink)"/><line x1="205" y1="118" x2="205" y2="132" stroke="var(--ink)"/>
+          <rect x="60" y="132" width="180" height="5" fill="var(--ink)"/>
+          <line x1="150" y1="137" x2="150" y2="150" stroke="var(--ink)"/>
+          <rect x="95" y="150" width="110" height="24" rx="12" class="pap"/><text x="150" y="166" text-anchor="middle" font-size="10">Informar</text>
+          <line x1="150" y1="174" x2="150" y2="182" stroke="var(--ink)"/>
+          <circle cx="150" cy="190" r="8" fill="none" stroke="var(--ink)" stroke-width="1.5"/><circle cx="150" cy="190" r="4" fill="var(--ink)"/>
+          <text x="248" y="80" font-size="9" class="m">split</text><text x="248" y="138" font-size="9" class="m">merge</text>
+        </svg>
+      </div>
+      <div class="fig"><dl class="kv">
+        <dt>Inicio / fin</dt><dd>círculo lleno / círculo con punto</dd>
+        <dt>Actividad</dt><dd>caja de extremos redondeados</dd>
+        <dt>Transición</dt><dd>flecha; puede llevar guarda [condición]</dd>
+        <dt>Decisión</dt><dd>rombo; salidas con guardas mutuamente excluyentes</dd>
+        <dt>Sincronización</dt><dd>barra: split abre hilos paralelos, merge espera a todos</dd>
+        <dt>Carriles</dt><dd>indican quién es responsable</dd>
+      </dl>
+      <p style="font-size:13.5px;margin-top:8px">Se parece a un diagrama de flujo, pero <b>muestra paralelismo</b> (workflow, multihilo). Debilidad: no muestra bien los vínculos entre acciones y objetos; para eso está el diagrama de secuencia.</p></div>
+    </div>
+
+    <h4>BPM y BPMN</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">BPM (CBOK, ABPMP)</span><p style="font-size:14px">Enfoque sistemático para identificar, levantar, documentar, diseñar, ejecutar, medir y controlar procesos <b>manuales y automatizados</b>, alineados con la estrategia. Ventajas: los expertos de negocio modelan y TI ejecuta; separa la lógica del proceso de otras reglas (absorbe cambios); baja costos; el proceso es un activo corporativo.</p></div>
+      <div class="fig"><span class="lbl">BPMN (OMG)</span><p style="font-size:14px">Primera versión 2004; <b>BPMN 2.0 desde 2009</b>. Notación comprensible tanto para gente de negocio como para ingenieros: un lenguaje común. Fácil de aprender y leer.</p>
+        <div class="chips" style="margin-top:8px"><span class="chip"><b>Flujo</b>: eventos, actividades, gateways</span><span class="chip"><b>Conexión</b>: secuencia, mensaje, asociación</span><span class="chip"><b>Contenedores</b>: pool, lane</span><span class="chip"><b>Artefactos</b>: datos, grupo, anotación</span></div></div>
+    </div>
+    <p class="flag" style="font-style:normal">Los símbolos y los errores típicos de BPMN están en la sección <a href="#prac">Práctica</a>.</p>
+  </section>
+
+  <!-- M6 -->
+  <section class="mod" id="m6" style="--uc:var(--u2)">
+    <div class="mod-head"><span class="mod-num">M6</span><h3>Importancia de la ingeniería de requerimientos</h3></div>
+    <p class="def"><b>Requerimiento</b> (IEEE 610): condición o capacidad que necesita el usuario para resolver un problema, o que el sistema debe tener para cumplir un contrato, estándar o especificación. Pfleeger: característica o descripción de algo que el sistema puede hacer para cumplir su propósito.</p>
+    <h4>Etapas de la ingeniería de requerimientos</h4>
+    <div class="flow arrow"><div class="st"><b>Extracción</b>entrevistas, cuestionarios</div><div class="st"><b>Análisis</b>de lo relevado</div><div class="st"><b>Especificación</b>documento formal (SRS)</div><div class="st"><b>Validación</b>el cliente confirma</div></div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="fig"><span class="lbl">Standish Group · proyectos del año 2000</span>
+        <div class="bar" role="img" aria-label="28 por ciento exitosos, 49 con problemas, 23 cancelados">
+          <span style="flex:28;background:var(--ok)">28 % éxito</span><span style="flex:49;background:var(--warn)">49 % tarde, caro o incompleto</span><span style="flex:23;background:var(--bad)">23 % cancel.</span>
+        </div>
+        <p style="font-size:13.5px;margin-top:8px">Causas: requisitos deficientes, incompletos o cambiantes; estimaciones no basadas en requisitos; procesos mal aplicados; estimaciones irreales; falta de implicación del usuario.</p>
+      </div>
+      <div class="fig"><span class="lbl">Costo de corregir un error según cuándo se detecta</span>
+        <svg viewBox="0 0 280 120" role="img" aria-label="El costo crece por fase hasta 5000 veces">
+          <g font-size="9" text-anchor="middle">
+            <rect x="14" y="96" width="36" height="6" fill="var(--uc)"/><text x="32" y="114">Req.</text>
+            <rect x="68" y="88" width="36" height="14" fill="var(--uc)"/><text x="86" y="114">Diseño</text>
+            <rect x="122" y="72" width="36" height="30" fill="var(--uc)"/><text x="140" y="114">Código</text>
+            <rect x="176" y="40" width="36" height="62" fill="var(--warn)"/><text x="194" y="114">Prueba</text>
+            <rect x="230" y="8" width="36" height="94" fill="var(--bad)"/><text x="248" y="114">Operación</text>
+          </g>
+          <text x="180" y="32" font-size="10" font-weight="700" style="fill:var(--warn)">hasta ×5.000</text>
+        </svg>
+        <p style="font-size:12.5px" class="flag">Barras ilustrativas: el apunte da solo el extremo (×5.000 en prueba).</p>
+      </div>
+    </div>
+
+    <h4>Contexto, alcance y límites</h4>
+    <p class="lead">Lo más difícil al inicio: decidir qué es parte del sistema y qué no, y a qué eventos del entorno debe responder. Los límites se acuerdan con los stakeholders, no son arbitrarios; dependen de factores técnicos y económicos. Siempre quedan zonas grises que se negocian. <b>Dominio de la aplicación</b> = dónde está el requerimiento, el <b>qué</b>. <b>Dominio del software</b> = la solución, el <b>cómo</b>.</p>
+
+    <h4>Defectos comunes en los requisitos</h4>
+    <div class="grid2">
+      <div class="fig"><ul class="tight">
+        <li>Cliente o usuarios <b>no se involucraron</b> lo suficiente</li>
+        <li><b>Cambios o crecimiento</b> de requerimientos sin gestionar su impacto</li>
+        <li>Requisitos <b>ambiguos</b> (dos interpretaciones)</li>
+        <li>Inclusión de requisitos <b>innecesarios</b> ("seguro lo van a necesitar")</li>
+        <li>Requisitos <b>insuficientes</b></li>
+        <li><b>Omitir</b> necesidades de algún grupo de usuarios</li>
+      </ul></div>
+      <div class="fig"><span class="lbl">Beneficios de buenos requisitos</span><ul class="tight"><li>Acuerdo entre desarrolladores, usuarios y clientes</li><li>Criterios acordados para validar</li><li>Base objetiva para estimar recursos</li><li>Cumplir atributos de calidad (eficiencia, seguridad)</li><li>Evitar prueba y error, bajar costos</li></ul></div>
+    </div>
+    <div class="trap">En "¿cuáles son defectos?" las opciones-trampa son "requisitos <b>suficientes</b>" y "requisitos <b>necesarios</b>". Los defectos son <b>insuficientes</b> e <b>innecesarios</b>. En el final 2023 se marcaron "ambiguos" y "el cliente no se involucró".</div>
+
+    <h4>Funcionales vs no funcionales</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Funcional (de comportamiento)</span><p style="font-size:14px">Describe <b>qué hace</b> el sistema: entradas, proceso (controles, verificaciones, actualizaciones) y salidas, válidas o inválidas. <i>"El sistema debe registrar los pedidos de los clientes."</i></p></div>
+      <div class="fig"><span class="lbl">No funcional (restricción)</span><p style="font-size:14px">Restricción que limita cómo se construye: performance, plataforma, lenguaje, seguridad, portabilidad. <i>"Las consultas se responden en menos de 5 segundos."</i> <i>"Arquitectura ARM."</i></p></div>
+    </div>
+    <p class="lead" style="margin-top:10px">Pasar del lenguaje natural del usuario a la especificación implica cierta <b>pérdida de información</b>: por eso conviene recorrer todos los sectores.</p>
+  </section>
+
+  <!-- M7 -->
+  <section class="mod" id="m7" style="--uc:var(--u2)">
+    <div class="mod-head"><span class="mod-num">M7</span><h3>Especificación de requerimientos (SRS)</h3></div>
+    <p class="def"><b>SRS</b>: descripción completa del <b>comportamiento externo</b> del software, con requerimientos funcionales y no funcionales. Lo ideal es redactarla con proveedor y cliente. Estándar: <b>IEEE Std 830-1998</b>, que las organizaciones adaptan.</p>
+    <div class="grid2">
+      <div class="fig" style="border-color:var(--ok)"><span class="lbl">Debe incluir (pregunta de final)</span><ul class="tight"><li><b>Funcionalidad</b>: qué hace</li><li><b>Interfaces externas</b>: con usuarios, hardware y otros sistemas</li><li><b>Rendimiento</b>: velocidad, respuesta, recuperación</li><li><b>Atributos</b>: portabilidad, seguridad, exactitud</li><li><b>Restricciones de diseño</b>: lenguaje, plataforma</li></ul></div>
+      <div class="fig" style="border-color:var(--bad)"><span class="lbl">No debe incluir</span><ul class="tight"><li>Requerimientos <b>del proyecto</b>: costos, cronograma, fechas</li><li><b>Diseños</b> (otra audiencia)</li><li>Planes de aseguramiento: configuraciones, plan de pruebas</li></ul></div>
+    </div>
+    <div class="trap">"La ingeniería de requerimientos debe…" → marcá <b>obtener una descripción completa del comportamiento externo</b> y <b>generar la SRS</b>. Diseñar la estructura de datos o la estructura modular <b>no</b> es parte de la SRS.</div>
+
+    <h4>Cuantificación: además del qué, cuánto</h4>
+    <p class="lead">El mismo problema con distintos volúmenes lleva a <b>soluciones distintas</b> (20 autorizaciones por día no es lo mismo que 5.000 por hora).</p>
+    <div class="grid2" style="margin-top:10px">
+      <div class="fig"><dl class="kv"><dt>Estáticos (capacidad)</dt><dd>terminales, usuarios simultáneos, cantidad y tipo de información</dd><dt>Dinámicos</dt><dd>transacciones y datos por período, en condiciones normales y pico. Siempre medibles: "95 % en menos de 1 s"</dd></dl></div>
+      <div class="fig"><div class="scroll"><table style="min-width:0;font-size:12.5px">
+        <tr><th>Entidad</th><th>Inicial</th><th>Crecim.</th><th>Máx.</th><th>Obsolescencia</th></tr>
+        <tr><td>Clientes</td><td>…</td><td>25/año</td><td>…</td><td>1 año sin pedidos</td></tr>
+        <tr><td>Autorizaciones</td><td>…</td><td>15/año</td><td>…</td><td>2 meses de hecha</td></tr>
+      </table></div></div>
+    </div>
+    <div class="trap">Dos V/F de final, los dos <b>falsos</b>: "hay que cuantificar aunque no afecte la solución" (sí la afecta) y "la cuantificación solo se hace sobre entidades o almacenes" (también sobre transacciones y procesos: requisitos dinámicos).</div>
+
+    <h4>No funcionales bien escritos</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">SMART para requerimientos</span><dl class="kv"><dt>S</dt><dd>específico, sin ambigüedad</dd><dt>M</dt><dd>medible, se puede probar</dd><dt>A</dt><dd>alcanzable, factible</dd><dt>R</dt><dd>realizable con los recursos disponibles</dd><dt>T</dt><dd><b>rastreable</b>: origen, quién lo pidió, diseño</dd></dl></div>
+      <div class="fig"><p style="font-size:14px">Boehm (1976) propuso una lista jerárquica de cualidades; se especifican solo las críticas para cada sistema (confiabilidad en un controlador de vuelo, portabilidad en un juego masivo). Hacer análisis costo/beneficio. Validar con <b>escenarios</b>: entrada (estímulo), condiciones y resultado con su métrica.</p></div>
+    </div>
+
+    <h4>Atributos de una buena SRS (piden 3 en el final)</h4>
+    <div class="grid2">
+      <div class="fig"><dl class="kv">
+        <dt>Correcta</dt><dd>cada requisito es algo que el sistema realmente necesita; lo confirma el cliente</dd>
+        <dt>No ambigua</dt><dd>una única interpretación; glosario</dd>
+        <dt>Completa</dt><dd>todo lo que debe hacer, respuestas a entradas válidas e inválidas, figuras numeradas, sin <b>TBD</b></dd>
+        <dt>Verificable</dt><dd>existe un proceso finito para comprobarla. "Interfaz amigable" o "usualmente" no lo son</dd>
+        <dt>Consistente</dt><dd>sin conflictos de términos, de características ni temporales</dd>
+      </dl></div>
+      <div class="fig"><dl class="kv">
+        <dt>Entendible</dt><dd>por no especialistas, para que el cliente la valide</dd>
+        <dt>Modificable</dt><dd>estructura e índice que permiten cambiarla</dd>
+        <dt>Trazable</dt><dd>origen claro y referenciable en etapas futuras</dd>
+        <dt>Anotada</dt><dd>necesidad relativa (Esencial, Deseable, Opcional) y estabilidad (estable o volátil)</dd>
+      </dl></div>
+    </div>
+    <p class="lead" style="margin-top:10px">La <b>validación</b> la hacen cliente y usuarios (el prototipado ayuda). Todo cambio actualiza la SRS en una nueva versión.</p>
+  </section>
+</div>
+
+<!-- ============ BLOQUE C ============ -->
+<div class="unit" style="--uc:var(--u3)">
+  <div class="unit-head"><span class="lbl">Unidades 6 y 7</span><h2>Modelos, pruebas y tipos de sistemas</h2></div>
+
+  <!-- M8 -->
+  <section class="mod" id="m8" style="--uc:var(--u3)">
+    <div class="mod-head"><span class="mod-num">M8</span><h3>Modelado de requerimientos</h3><span class="new">completado</span></div>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Prototipo de requerimientos</span>
+        <p style="font-size:14px">Maqueta de las interfaces sistema-usuario: entradas, salidas, elementos gráficos. Útil si los requisitos cambian rápido, el cliente no da una lista completa o nadie conoce bien el área. <b>Desventaja:</b> no se sabe cuántas iteraciones llevará. <b>Beneficios</b> (Gordon y Bieman, 39 proyectos): mejor usabilidad, más coherencia con las necesidades, mejor diseño, mejor mantenimiento, menos esfuerzo.</p>
+      </div>
+      <div class="fig"><span class="lbl">Pautas y mockup</span>
+        <ul class="tight"><li>Saber a qué usuarios va dirigido</li><li>Términos y símbolos familiares</li><li>Coherencia interna y con otros sistemas</li><li>Agrupar funciones lógicamente</li><li>Mostrar el estado de ejecución</li><li>Dificultar acciones destructivas</li><li>Diálogos eficientes</li></ul>
+        <p style="font-size:13.5px;margin-top:6px"><b>Mockup:</b> representación visual <b>estática</b> (un video se dibuja como imagen con ícono de play).</p>
+      </div>
+    </div>
+
+    <h4>Casos de uso (Jacobson, 1987, OOSE → UML)</h4>
+    <p class="def"><b>Caso de uso:</b> secuencias de acciones, con variantes, que ejecuta el sistema para producir un <b>resultado observable de valor para un actor</b>. Deja claro qué hará el sistema y, por omisión, qué no.</p>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Diagrama de casos de uso</span>
+        <svg viewBox="0 0 320 210" role="img" aria-label="Diagrama de casos de uso de una biblioteca con include y extend">
+          <rect x="88" y="6" width="226" height="198" rx="6" fill="none" stroke="var(--uc)" stroke-width="1.4"/>
+          <text x="300" y="22" text-anchor="end" font-size="10" font-weight="700" style="fill:var(--uc)">Sistema Biblioteca</text>
+          <g stroke="var(--ink)" stroke-width="1.5" fill="none"><circle cx="34" cy="72" r="9"/><line x1="34" y1="81" x2="34" y2="106"/><line x1="20" y1="90" x2="48" y2="90"/><line x1="34" y1="106" x2="22" y2="124"/><line x1="34" y1="106" x2="46" y2="124"/></g>
+          <text x="34" y="140" text-anchor="middle" font-size="10">Bibliotecario</text>
+          <g font-size="10">
+            <ellipse cx="160" cy="54" rx="58" ry="17" class="pap"/><text x="160" y="58" text-anchor="middle">Registrar préstamo</text>
+            <ellipse cx="160" cy="124" rx="62" ry="17" class="pap"/><text x="160" y="128" text-anchor="middle">Registrar devolución</text>
+            <ellipse cx="262" cy="90" rx="46" ry="16" fill="var(--accent-soft)" stroke="var(--line)"/><text x="262" y="94" text-anchor="middle">Consultar socio</text>
+            <ellipse cx="200" cy="182" rx="56" ry="15" class="pap"/><text x="200" y="186" text-anchor="middle">Cobrar multa</text>
+          </g>
+          <g stroke="var(--ink)" stroke-width="1.2"><line x1="48" y1="86" x2="102" y2="58"/><line x1="48" y1="96" x2="98" y2="120"/></g>
+          <g stroke="var(--muted)" stroke-dasharray="4 3" fill="none"><path d="M214 62 L232 78"/><path d="M216 116 L232 102"/><path d="M196 168 L176 140"/></g>
+          <g font-size="8.5" class="m"><text x="232" y="62">«include»</text><text x="226" y="122">«include»</text><text x="194" y="158">«extend»</text></g>
+        </svg>
+        <p style="font-size:12.5px" class="flag">La flecha del include va del caso base al incluido; la del extend, del caso que extiende al base.</p>
+      </div>
+      <div class="fig"><dl class="kv">
+        <dt>Nombre</dt><dd><b>verbo en infinitivo + objeto</b>, desde el punto de vista del actor: "Registrar préstamo"</dd>
+        <dt>Actor</dt><dd><b>rol</b> (nunca un nombre propio); persona, organización u otro sistema. Muñeco de palo</dd>
+        <dt>Inicio</dt><dd>cada caso lo inicia <b>un solo actor</b>; si son varios, herencia entre actores</dd>
+        <dt>Primario</dt><dd>inicia el caso para lograr un objetivo</dd>
+        <dt>Secundario</dt><dd>es requerido por el caso (se le notifica o envía información)</dd>
+        <dt>«include» (uso)</dt><dd>comportamiento común a varios casos (Consultar socio)</dd>
+        <dt>«extend»</dt><dd>funcionalidad que <b>no siempre ocurre</b> (Cenar → Tomar café)</dd>
+      </dl>
+      <p style="font-size:13px;margin-top:6px">Include y extend solo se dan <b>entre casos de uso</b>, y ambos deben ser casos de uso en sí mismos.</p></div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="fig"><span class="lbl">Para encontrar actores, preguntá</span><ul class="tight"><li>¿Quién usa el sistema?</li><li>¿Quién necesita información de él?</li><li>¿Quién le provee información?</li><li>¿Qué otros sistemas interactúan?</li><li>¿Quién lo instala y mantiene?</li></ul></div>
+      <div class="fig"><span class="lbl">Descripción del caso de uso</span>
+        <div class="scroll"><table style="min-width:0;font-size:12.5px"><tr><th>Curso normal</th><th>Curso alternativo</th></tr><tr><td>1) El bibliotecario ingresa el socio<br>2) El sistema valida el socio<br>3) El sistema verifica el libro<br>4) Registra el préstamo</td><td><br><br>3.1) Si el libro no está disponible, informa y termina</td></tr></table></div>
+        <p style="font-size:13px;margin-top:6px">Nombre (igual al del diagrama), actor, precondición; curso normal numerado con acciones del actor y del sistema; alternativas numeradas desde el paso donde surgen.</p>
+      </div>
+    </div>
+
+    <h4>Historias de usuario (pregunta de final)</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Formato</span>
+        <p style="font-family:var(--mono);font-size:14px;line-height:1.7">Como <b>&lt;rol&gt;</b><br>quiero <b>&lt;algo&gt;</b><br>para <b>&lt;beneficio&gt;</b></p>
+        <p style="font-size:13.5px;margin-top:8px"><i>Como bibliotecario quiero revisar el historial de préstamos para identificar los libros más pedidos y reponerlos.</i></p>
+        <p style="font-size:13px;margin-top:6px">Funcionalidad desde el punto de vista del usuario, hasta dos oraciones en una tarjeta. Responde quién se beneficia, qué quiere y por qué. Si es muy grande es una <b>épica</b> y se divide. Casos de uso 2.0 (Jacobson) las usa para aligerar los casos de uso.</p>
+      </div>
+      <div class="fig"><span class="lbl">INVEST (Bill Wake, 2003)</span>
+        <dl class="kv"><dt>I</dt><dd>independiente</dd><dt>N</dt><dd>negociable hasta entrar en una iteración</dd><dt>V</dt><dd>valiosa para el usuario</dd><dt>E</dt><dd>estimable</dd><dt>S</dt><dd>pequeña (small)</dd><dt>T</dt><dd>comprobable (testable)</dd></dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- M9 -->
+  <section class="mod" id="m9" style="--uc:var(--u3)">
+    <div class="mod-head"><span class="mod-num">M9</span><h3>Pruebas de los requerimientos</h3><span class="new">completado</span></div>
+    <h4>Trazabilidad (pregunta de final: cómo se realiza)</h4>
+    <p class="lead">Parte de la SRS: cada requerimiento necesita un <b>nombre o referencia única</b> y un origen claro. <b>Remota</b>: hacia las fases previas, el origen del requerimiento; cobra importancia en el mantenimiento, para saber qué requerimientos afecta un cambio. <b>Futura</b>: hacia las fases posteriores.</p>
+    <div class="fig" style="margin-top:10px">
+      <svg viewBox="0 0 520 120" role="img" aria-label="Cuatro direcciones de trazabilidad alrededor de la SRS">
+        <rect x="10" y="40" width="120" height="40" rx="8" class="pap"/><text x="70" y="58" text-anchor="middle" font-size="11" font-weight="600">Documentos previos</text><text x="70" y="72" text-anchor="middle" font-size="9.5" class="m">entrevistas, pedidos</text>
+        <rect x="200" y="36" width="120" height="48" rx="8" fill="var(--uc)"/><text x="260" y="65" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--paper)">SRS</text>
+        <rect x="390" y="40" width="120" height="40" rx="8" class="pap"/><text x="450" y="58" text-anchor="middle" font-size="11" font-weight="600">Diseño y código</text><text x="450" y="72" text-anchor="middle" font-size="9.5" class="m">componentes</text>
+        <g stroke="var(--ink)" stroke-width="1.4" fill="none"><path d="M200 50 H134"/><path d="M130 70 H196"/><path d="M320 50 H386"/><path d="M390 70 H324"/></g>
+        <g fill="var(--ink)"><path d="M134 46 l-6 4 6 4z"/><path d="M196 66 l6 4 -6 4z"/><path d="M386 46 l6 4 -6 4z"/><path d="M324 66 l-6 4 6 4z"/></g>
+        <g font-size="9.5"><text x="165" y="24" text-anchor="middle">atrás desde reqs:</text><text x="165" y="35" text-anchor="middle" class="m">por qué existe</text><text x="165" y="96" text-anchor="middle">adelante hasta reqs:</text><text x="165" y="107" text-anchor="middle" class="m">previos → SRS</text><text x="355" y="24" text-anchor="middle">adelante desde reqs:</text><text x="355" y="35" text-anchor="middle" class="m">qué componente lo cumple</text><text x="355" y="96" text-anchor="middle">atrás hasta reqs:</text><text x="355" y="107" text-anchor="middle" class="m">qué req. satisface</text></g>
+      </svg>
+    </div>
+
+    <h4>Prueba de aceptación</h4>
+    <div class="grid2">
+      <div class="fig"><p style="font-size:14px">La hacen los <b>usuarios</b> para verificar que el sistema se ajusta a sus requerimientos. Es <b>caja negra</b>, basada en la SRS, con <b>datos reales</b> del cliente (pueden aparecer errores nuevos). Es una prueba de <b>validación</b>, no de búsqueda de defectos.</p>
+        <p style="font-size:13.5px;margin-top:6px"><i>Requerimiento "consultar un producto por un dato": probar producto existente, inexistente y un dato que coincida con varios.</i></p></div>
+      <div class="fig"><span class="lbl">Pasos</span><div class="flow arrow" style="font-size:12.5px"><div class="st"><span class="n">1</span><b>Rol del usuario</b></div><div class="st"><span class="n">2</span><b>Criterios</b></div><div class="st"><span class="n">3</span><b>Plan</b></div><div class="st"><span class="n">4</span><b>Ejecutar</b></div><div class="st"><span class="n">5</span><b>Decidir</b></div></div></div>
+    </div>
+
+    <h4>V&amp;V según Boehm (1979)</h4>
+    <div class="grid2">
+      <div class="fig" style="border-color:var(--uc)"><span class="lbl">Validación</span><p style="font-size:16px;font-family:var(--display);font-weight:700">¿Construimos el producto correcto?</p><p style="font-size:13.5px">Los requerimientos corresponden a lo que el cliente necesita. La hace el cliente.</p></div>
+      <div class="fig" style="border-color:var(--uc)"><span class="lbl">Verificación</span><p style="font-size:16px;font-family:var(--display);font-weight:700">¿Lo construimos correctamente?</p><p style="font-size:13.5px">El producto cumple la especificación generada.</p></div>
+    </div>
+
+    <h4>Estrategia de prueba: fases</h4>
+    <div class="flow arrow"><div class="st"><b>Unidad</b>un módulo; suele probarlo quien lo hizo</div><div class="st"><b>Integración</b>grupos de módulos: fallas de interacción</div><div class="st"><b>Sistema</b>ambiente similar al real</div></div>
+    <div class="chips" style="margin-top:8px"><span class="chip">Recuperación</span><span class="chip">Seguridad</span><span class="chip">Stress</span><span class="chip">Rendimiento</span><span class="chip">Aceptación</span><span class="chip">Regresión</span></div>
+    <p class="lead" style="margin-top:10px"><b>Testing ágil:</b> diseño de prueba primero (XP); las pruebas se diseñan junto con el análisis y todos en el equipo son probadores, así que desaparece la fase de pruebas separada. Clave del éxito: <b>automatizar las pruebas de regresión</b> y las de aceptación. Roles: tester, interesado y equipo ágil.</p>
+  </section>
+
+  <!-- M10 -->
+  <section class="mod" id="m10" style="--uc:var(--u3)">
+    <div class="mod-head"><span class="mod-num">M10</span><h3>Diagramas de secuencia</h3><span class="new">completado</span></div>
+    <p class="def">Muestra la interacción entre objetos <b>desde un punto de vista temporal</b>: cómo colaboran para una actividad. Suele capturar el comportamiento de <b>un caso de uso</b>.</p>
+    <div class="trap">"El modelo de análisis es un esquema de implementación, a diferencia del de diseño, que es conceptual" → <b>Falso</b>. El modelo de análisis se hace después del de requerimientos y es <b>independiente del ambiente de implementación</b>: estructura lógica.</div>
+
+    <h4>Los 3 tipos de objetos del modelo de análisis</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Interfaz (boundary)</span>
+        <svg viewBox="0 0 80 50" style="width:80px"><line x1="12" y1="12" x2="12" y2="38" stroke="var(--ink)" stroke-width="2"/><line x1="12" y1="25" x2="26" y2="25" stroke="var(--ink)" stroke-width="2"/><circle cx="44" cy="25" r="16" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>
+        <p style="font-size:14px">Comunica a los <b>actores con el sistema</b>. Sale de la descripción del caso de uso: pantallas, formularios. <i>PantallaPedido.</i></p></div>
+      <div class="fig"><span class="lbl">Entidad</span>
+        <svg viewBox="0 0 80 50" style="width:80px"><circle cx="40" cy="22" r="16" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="22" y1="42" x2="58" y2="42" stroke="var(--ink)" stroke-width="2"/></svg>
+        <p style="font-size:14px">Información que el sistema maneja en el tiempo y <b>sobrevive al caso de uso</b>. Suelen ser obvias y del mundo real. <i>Cliente, Pedido.</i></p></div>
+      <div class="fig"><span class="lbl">Control</span>
+        <svg viewBox="0 0 80 50" style="width:80px"><circle cx="40" cy="27" r="16" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M36 6 L44 11 L36 16" fill="none" stroke="var(--ink)" stroke-width="2"/></svg>
+        <p style="font-size:14px">Funcionalidad que <b>no es de la interfaz ni de la información</b>: opera sobre entidades y devuelve el resultado a la interfaz. <i>ControlPedido.</i></p></div>
+    </div>
+
+    <h4>Notación</h4>
+    <div class="grid2">
+      <div class="fig">
+        <svg viewBox="0 0 320 220" role="img" aria-label="Diagrama de secuencia con actor, interfaz, control y entidad">
+          <g font-size="10" text-anchor="middle">
+            <text x="30" y="14">:Vendedor</text><text x="110" y="14">:Pantalla</text><text x="200" y="14">:Control</text><text x="285" y="14">:Repuesto</text>
+          </g>
+          <g stroke="var(--muted)" stroke-dasharray="4 3"><line x1="30" y1="20" x2="30" y2="214"/><line x1="110" y1="20" x2="110" y2="214"/><line x1="200" y1="20" x2="200" y2="214"/><line x1="285" y1="20" x2="285" y2="214"/></g>
+          <g fill="var(--accent-soft)" stroke="var(--uc)"><rect x="105" y="36" width="10" height="160"/><rect x="195" y="58" width="10" height="120"/><rect x="280" y="80" width="10" height="24"/></g>
+          <g stroke="var(--ink)" stroke-width="1.3" fill="none"><path d="M30 40 H103"/><path d="M115 62 H193"/><path d="M205 84 H278"/><path d="M280 102 H207" stroke-dasharray="3 2"/><path d="M205 130 q24 0 24 10 q0 10 -22 10"/><path d="M195 174 H117" stroke-dasharray="3 2"/></g>
+          <g fill="var(--ink)"><path d="M103 36 l6 4 -6 4z"/><path d="M193 58 l6 4 -6 4z"/><path d="M278 80 l6 4 -6 4z"/><path d="M207 98 l-6 4 6 4z"/><path d="M207 146 l-6 4 6 4z"/><path d="M117 170 l-6 4 6 4z"/></g>
+          <g font-size="9"><text x="66" y="35" text-anchor="middle">ingresarPedido()</text><text x="154" y="57" text-anchor="middle">registrar()</text><text x="242" y="79" text-anchor="middle">[hay stock] consultar()</text><text x="242" y="116" text-anchor="middle" class="m">existencias</text><text x="234" y="128">*[por ítem]</text><text x="156" y="168" text-anchor="middle" class="m">confirmación</text></g>
+        </svg>
+      </div>
+      <div class="fig"><dl class="kv">
+        <dt>Línea de vida</dt><dd>vertical bajo cada objeto</dd>
+        <dt>Mensaje</dt><dd>flecha emisor → receptor con nombre (parámetros, retorno). <b>Más arriba = antes</b></dd>
+        <dt>Período de actividad</dt><dd>rectángulo sobre la línea de vida</dd>
+        <dt>Recursivo</dt><dd>rectángulo duplicado</dd>
+        <dt>Condición</dt><dd><b>[hay producto]</b>: el mensaje se envía solo si es verdadera</dd>
+        <dt>Iteración</dt><dd><b>*</b> antes de la condición: se repite mientras sea verdadera</dd>
+      </dl>
+      <p style="font-size:13.5px;margin-top:8px"><b>Diagrama de colaboración:</b> misma información, pero los objetos van unidos por links y los mensajes se <b>numeran</b> para mostrar el orden. Secuencia y colaboración son los dos diagramas de interacción.</p></div>
+    </div>
+  </section>
+
+  <!-- M11 -->
+  <section class="mod" id="m11" style="--uc:var(--u3)">
+    <div class="mod-head"><span class="mod-num">M11</span><h3>Tipos de sistemas</h3><span class="new">completado</span></div>
+    <p class="lead">Sistema de información (Schach): recopila, manipula, almacena y reporta información de las actividades de negocio para ayudar a administrarlas. Tres tipos que se estudian:</p>
+    <div class="grid2" style="margin-top:10px">
+      <div class="fig"><span class="lbl">Tiempo real</span>
+        <p style="font-size:14px">Interactúa con el entorno y responde <b>en el tiempo especificado</b>, con intervalos muy chicos. Su eficiencia depende de la <b>exactitud del resultado y del momento</b> en que lo entrega. Característica principal: <b>predictibilidad</b>.</p>
+        <p style="font-size:13px;margin-top:6px">Diseño: 1) identificar tareas y restricciones temporales, 2) codificar, 3) medir tiempos de cómputo y analizar la planificación. Incluye interrupciones, bases y lenguajes de tiempo real, sincronización. En un SOTR importan los procesos, no el usuario (VxWorks, Solaris, LynxOS).</p>
+      </div>
+      <div class="fig"><span class="lbl">Distribuidos</span>
+        <p style="font-size:14px">Sommerville: el procesamiento se reparte entre varias computadoras conectadas por red; se diseña como un sistema único. Que falle una no tira todo.</p>
+        <ul class="tight" style="font-size:13.5px;margin-top:6px"><li>Comparten hardware y software</li><li>Sistemas abiertos, protocolos estándar</li><li>Procesos concurrentes</li><li>Escalables</li><li>Tolerantes a fallos (servicio degradado)</li></ul>
+      </div>
+      <div class="fig"><span class="lbl">Embebidos</span>
+        <p style="font-size:14px">El software no se ve; hacen una o pocas funciones, a menudo en tiempo real, en una placa (reloj del taxi, microondas). Suelen programarse en ensamblador.</p>
+        <ul class="tight" style="font-size:13.5px;margin-top:6px"><li>Fabricación masiva para bajar costos</li><li>Procesador y memoria chicos</li><li>Si falla un elemento, se cambia la placa</li><li>Controladores más lentos que una PC</li></ul>
+      </div>
+    </div>
+    <div class="trap">"La correctitud de las operaciones y el tiempo de respuesta son más críticos para…" → <b>sistemas de tiempo real</b>.</div>
+  </section>
+
+  <!-- M12 -->
+  <section class="mod" id="m12" style="--uc:var(--u3)">
+    <div class="mod-head"><span class="mod-num">M12</span><h3>Reingeniería y métodos formales</h3><span class="new">completado</span></div>
+    <h4>Reingeniería</h4>
+    <div class="flow arrow">
+      <div class="st"><b>Evolución</b>el software se adapta al entorno para seguir siendo útil</div>
+      <div class="st"><b>Degradación</b>cada adaptación deteriora su estructura</div>
+      <div class="st"><b>Mantenimiento caro</b>cambiar en producción cuesta más e introduce defectos</div>
+      <div class="st"><b>Reingeniería</b>mejorar el software existente</div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="fig"><span class="lbl">Qué implica (Sommerville)</span><ul class="tight"><li>Redocumentar</li><li>Organizar y reestructurar</li><li>Traducir a un lenguaje más moderno</li><li>Actualizar estructura y valores de datos</li></ul><p style="font-size:13.5px;margin-top:6px">En general <b>sin cambiar funcionalidad ni arquitectura</b>.</p></div>
+      <div class="fig"><span class="lbl">Por qué no hacerlo de cero</span><dl class="kv"><dt>Menor riesgo</dt><dd>sobre todo en sistemas críticos; un retraso del nuevo puede ser grave</dd><dt>Menor costo</dt><dd>siempre más barato que un sistema nuevo</dd></dl></div>
+    </div>
+
+    <h4>Métodos formales</h4>
+    <p class="def">Técnicas con <b>bases matemáticas</b> para describir las propiedades del sistema; dan un marco para especificar, desarrollar y verificar en forma no ad hoc.</p>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Por qué no se usan en todo</span><ul class="tight"><li>Otras técnicas mejoraron la calidad (metodologías, objetos, configuraciones)</li><li>No sirven para lo crítico del mercado: interfaz de usuario y desarrollo rápido</li><li><b>No son escalables</b>: bien en sistemas críticos chicos, se descontrolan al crecer</li></ul></div>
+      <div class="fig"><span class="lbl">Puntos clave</span><ul class="tight"><li>Complementan las especificaciones informales: <b>precisos y no ambiguos</b></li><li>Obligan a analizar los requisitos temprano, cuando corregir es barato</li><li>Excelentes para <b>sistemas críticos</b> (seguridad, confiabilidad)</li></ul></div>
+    </div>
+    <h4>Dos aproximaciones</h4>
+    <div class="scroll"><table>
+      <tr><th>Aproximación</th><th>Idea</th><th>Secuencial</th><th>Concurrente</th><th>Sirve para</th></tr>
+      <tr><td><b>Algebraica</b></td><td>operaciones y sus relaciones; oculta el estado</td><td>Larch, OBJ</td><td>Lotos</td><td>especificar <b>interfaces</b> (tipos abstractos)</td></tr>
+      <tr><td><b>Basada en modelos</b></td><td>conjuntos, sucesiones, funciones; muestra el estado con pre y postcondiciones</td><td>Z, VDM, B</td><td>CSP, <b>redes de Petri</b></td><td>especificar el <b>comportamiento</b></td></tr>
+    </table></div>
+    <div class="trap">"Los métodos formales…" → marcá <b>aplican bases matemáticas</b> y <b>usan operaciones y relaciones algebraicas</b>. Son falsas: "para desarrollo rápido", "escalables, para grandes proyectos" y "ambiguos".</div>
+  </section>
+</div>
+
+<!-- ============ PRÁCTICA ============ -->
+<section id="prac" style="margin-top:44px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px)">
+  <div class="unit-head" style="--uc:var(--accent)"><span class="lbl">Ejercicios del final</span><h2 style="color:var(--accent)">Práctica</h2></div>
+
+  <section class="mod" style="--uc:var(--accent)">
+    <div class="mod-head"><span class="mod-num">BPMN</span><h3>Encontrar los errores (marcas incorrectas descuentan)</h3></div>
+    <div class="sym">
+      <div><svg viewBox="0 0 56 36"><circle cx="28" cy="18" r="12"/></svg>Evento de inicio (borde fino)</div>
+      <div><svg viewBox="0 0 56 36"><circle cx="28" cy="18" r="12" style="stroke-width:3.5"/></svg>Evento de fin (borde grueso)</div>
+      <div><svg viewBox="0 0 56 36"><circle cx="28" cy="18" r="12"/><circle cx="28" cy="18" r="9"/></svg>Evento intermedio (doble)</div>
+      <div><svg viewBox="0 0 56 36"><rect x="6" y="6" width="44" height="24" rx="6"/></svg>Tarea / actividad</div>
+      <div><svg viewBox="0 0 56 36"><path d="M28 4 46 18 28 32 10 18z"/><path d="M22 12 34 24M34 12 22 24"/></svg>Gateway exclusivo (X)</div>
+      <div><svg viewBox="0 0 56 36"><path d="M28 4 46 18 28 32 10 18z"/><path d="M28 11v14M21 18h14"/></svg>Gateway paralelo (+)</div>
+      <div><svg viewBox="0 0 56 36"><path d="M4 18h44m-8-5 8 5-8 5"/></svg>Flujo de secuencia (dentro del pool)</div>
+      <div><svg viewBox="0 0 56 36"><path d="M4 18h44m-8-5 8 5-8 5" style="stroke-dasharray:4 3"/><circle cx="6" cy="18" r="3"/></svg>Flujo de mensaje (entre pools)</div>
+      <div><svg viewBox="0 0 56 36"><rect x="3" y="5" width="50" height="26"/><line x1="12" y1="5" x2="12" y2="31"/><line x1="12" y1="18" x2="53" y2="18"/></svg>Pool con lanes (carriles)</div>
+      <div><svg viewBox="0 0 56 36"><path d="M18 4h14l8 8v20H18z"/><path d="M32 4v8h8"/></svg>Objeto de datos</div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="fig"><span class="lbl">Checklist: recorré el diagrama siguiendo las flechas</span>
+        <ul class="tight">
+          <li>¿Hay <b>evento de inicio</b> (si el diagrama usa eventos explícitos)?</li>
+          <li>¿Cada rama termina en un <b>evento de fin</b> o se reúne? ¿Quedó alguna tarea colgada?</li>
+          <li>¿Sale algo <b>desde un evento de fin</b>? Es error.</li>
+          <li>¿El gateway tiene salidas <b>rotuladas</b> (Sí / No, hay cupo / no hay)?</li>
+          <li>¿Alguna flecha <b>vuelve hacia la decisión</b> o va en sentido equivocado?</li>
+          <li>¿Se usa <b>flujo de secuencia entre pools</b>? Entre participantes va flujo de mensaje.</li>
+          <li>¿Cada tarea está en el <b>carril</b> de quien la hace?</li>
+          <li>¿Las tareas tienen <b>verbo + objeto</b> ("Verificar cupo")?</li>
+        </ul>
+      </div>
+      <div class="fig"><span class="lbl">Modelo correcto · inscripción a un curso</span>
+        <svg viewBox="0 0 320 170" role="img" aria-label="BPMN de inscripción con verificación de cupo">
+          <rect x="2" y="2" width="316" height="166" fill="none" stroke="var(--ink)"/><line x1="22" y1="2" x2="22" y2="168" stroke="var(--ink)"/><line x1="22" y1="62" x2="318" y2="62" stroke="var(--ink)"/>
+          <text x="13" y="34" font-size="9" text-anchor="middle" transform="rotate(-90 13 34)">Alumno</text><text x="13" y="116" font-size="9" text-anchor="middle" transform="rotate(-90 13 116)">Informes</text>
+          <circle cx="42" cy="32" r="9" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+          <rect x="62" y="20" width="62" height="24" rx="6" class="pap"/><text x="93" y="35" font-size="8.5" text-anchor="middle">Solicitar inscr.</text>
+          <rect x="62" y="98" width="62" height="24" rx="6" class="pap"/><text x="93" y="113" font-size="8.5" text-anchor="middle">Verificar cupo</text>
+          <path d="M158 96 l14 14 -14 14 -14 -14z" fill="var(--paper)" stroke="var(--ink)"/><path d="M153 105 l10 10 M163 105 l-10 10" stroke="var(--ink)"/>
+          <rect x="196" y="72" width="62" height="24" rx="6" class="pap"/><text x="227" y="87" font-size="8.5" text-anchor="middle">Registrar</text>
+          <rect x="196" y="128" width="62" height="24" rx="6" class="pap"/><text x="227" y="143" font-size="8.5" text-anchor="middle">Informar rechazo</text>
+          <rect x="196" y="20" width="62" height="24" rx="6" class="pap"/><text x="227" y="35" font-size="8.5" text-anchor="middle">Recibir comprob.</text>
+          <circle cx="292" cy="32" r="9" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="292" cy="140" r="9" fill="none" stroke="var(--ink)" stroke-width="3"/>
+          <g stroke="var(--ink)" stroke-width="1.2" fill="none"><path d="M51 32h11"/><path d="M93 44v54"/><path d="M124 110h20"/><path d="M158 96v-12h38"/><path d="M158 124v16h38"/><path d="M227 72v-28"/><path d="M258 32h25"/><path d="M258 140h25"/></g>
+          <g font-size="8" class="m"><text x="164" y="80">hay cupo</text><text x="164" y="152">no hay</text></g>
+        </svg>
+        <p class="flag" style="font-style:normal">Inicio, decisión con salidas rotuladas y un fin por cada rama.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mod" style="--uc:var(--accent)">
+    <div class="mod-head"><span class="mod-num">CU</span><h3>Errores típicos en un diagrama de casos de uso</h3></div>
+    <div class="grid2">
+      <div class="fig"><ul class="tight">
+        <li>Actor con <b>nombre propio</b> ("Juan") en vez de rol</li>
+        <li>Actor que no es un rol: una <b>periodicidad</b> ("Mensualmente"), un medio ("Teléfono") o un área sin interacción</li>
+        <li>Caso de uso <b>sin actor</b> asociado o aislado</li>
+        <li>Caso de uso <b>iniciado por dos actores</b> sin herencia</li>
+        <li>Nombre que no empieza con <b>verbo en infinitivo</b> ("Préstamos")</li>
+        <li><b>Include o extend</b> que conecta un actor, o flecha en sentido equivocado</li>
+        <li>Include inventado sin comportamiento común que lo justifique</li>
+        <li>Pasos internos dibujados como casos de uso ("Hacer clic en aceptar")</li>
+        <li>Actor dentro de la <b>frontera del sistema</b></li>
+      </ul></div>
+      <div class="fig"><span class="lbl">Posibles actores de un enunciado</span>
+        <p style="font-size:14px">Un actor es quien <b>interactúa con el sistema</b>. En "Motores", los pedidos llegan por teléfono: quien carga el pedido en el sistema es el <b>vendedor u operador</b>. Si el cliente no usa el sistema, no es actor. <b>Expedición</b> es actor solo si recibe el remito a través del sistema. Si el enunciado no lo aclara, escribí tu supuesto.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mod" style="--uc:var(--accent)">
+    <div class="mod-head"><span class="mod-num">SEC</span><h3>Entidades para el diagrama de secuencia · caso "Motores"</h3></div>
+    <p class="lead">Enunciado del final: una empresa vende repuestos; pedidos telefónicos solo de clientes; alta personal con datos y número de cliente; se consultan existencias; si se puede cumplir, se confecciona un remito que va a Expedición con la factura (pago contra entrega); si no, el pedido queda pendiente.</p>
+    <div class="grid2" style="margin-top:10px">
+      <div class="fig" style="border-color:var(--ok)"><span class="lbl">Entidades mínimas (persisten)</span>
+        <dl class="kv"><dt>Cliente</dt><dd>datos personales + número de cliente</dd><dt>Repuesto</dt><dd>con existencias como atributo</dd><dt>Pedido</dt><dd>con estado: cumplido o <b>pendiente</b></dd><dt>Remito</dt><dd>comprobante para Expedición</dd><dt>Factura</dt><dd>se cobra contra entrega</dd></dl>
+      </div>
+      <div class="fig" style="border-color:var(--bad)"><span class="lbl">No son entidades</span>
+        <dl class="kv"><dt>Teléfono</dt><dd>es el medio</dd><dt>Expedición</dt><dd>área / actor</dd><dt>Pantalla</dt><dd>objeto de interfaz</dd><dt>Gestor de pedido</dt><dd>objeto de control</dd><dt>"Existencias"</dt><dd>alcanza con un atributo del repuesto</dd></dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="mod" style="--uc:var(--accent)">
+    <div class="mod-head"><span class="mod-num">REQ</span><h3>Lista de requerimientos</h3></div>
+    <p class="lead"><b>Definición:</b> enumeración identificada (RF-01, RNF-01) de lo que el sistema debe hacer y de sus restricciones. Cada uno con un verbo, verificable y sin ambigüedad.</p>
+    <div class="grid2" style="margin-top:10px">
+      <div class="fig"><span class="lbl">Funcionales · Motores</span><ul class="tight" style="font-size:14px"><li>RF-01 Registrar el alta de un cliente y asignarle un número</li><li>RF-02 Registrar un pedido de un cliente existente</li><li>RF-03 Consultar las existencias de los repuestos pedidos</li><li>RF-04 Emitir el remito si el pedido puede cumplirse</li><li>RF-05 Emitir la factura del pedido</li><li>RF-06 Registrar el pedido como pendiente si no hay stock</li></ul></div>
+      <div class="fig"><span class="lbl">No funcionales · medibles</span><ul class="tight" style="font-size:14px"><li>RNF-01 La consulta de existencias responde en menos de 3 segundos</li><li>RNF-02 Solo usuarios autenticados registran pedidos</li><li>RNF-03 Soporta 10 operadores simultáneos</li></ul><p class="flag">Los valores son ejemplos: en el examen usá los del enunciado o aclará el supuesto. Nunca "rápido" o "amigable".</p></div>
+    </div>
+  </section>
+</section>
+
+<!-- ============ DESARROLLO ============ -->
+<section id="dev" style="margin-top:44px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px)">
+  <div class="unit-head" style="--uc:var(--accent)"><span class="lbl">Para escribir</span><h2 style="color:var(--accent)">Preguntas de desarrollo</h2></div>
+  <p class="lead" style="margin-top:10px;max-width:68ch">Todas salieron en finales anteriores. Respondé en voz alta y recién después abrí la respuesta.</p>
+  <details class="dev"><summary>Estructura de una entrevista: cómo se conforma cada una y cuándo se aplica.</summary><div class="ans"><b>Piramidal</b> (inductiva): empieza con preguntas cerradas y detalladas y termina con abiertas; para un entrevistado poco participativo. <b>Embudo</b> (deductiva): empieza con abiertas generales y cierra con cerradas; para quien necesita expresarse. <b>Diamante</b>: cerradas, luego abiertas y otra vez cerradas para llegar a una conclusión; combina las dos.</div></details>
+  <details class="dev"><summary>Tres atributos de una buena especificación de requerimientos.</summary><div class="ans"><b>No ambigua:</b> cada requisito tiene una sola interpretación (glosario). <b>Verificable:</b> existe un proceso finito para comprobar que el software lo cumple. <b>Completa:</b> incluye todo lo que debe hacer, las respuestas a entradas válidas e inválidas y no tiene TBD. Otros válidos: correcta, consistente, modificable, trazable, anotada, entendible.</div></details>
+  <details class="dev"><summary>Scrum: características y roles.</summary><div class="ans">Marco ágil, iterativo e incremental, que busca agregar valor al negocio en el menor tiempo. Trabaja en sprints de 1 a 4 semanas; al iniciar, el equipo toma requisitos de una lista priorizada (product backlog) y se compromete a terminarlos; equipo, calidad y alcance no cambian en el sprint. Se centra en la gestión. Roles: <b>Product Owner</b> (una persona, prioriza el backlog), <b>equipo</b> (multidisciplinario, autogestionado, 7 ± 2, sin jerarquías) y <b>Scrum Master</b> (coach, remueve impedimentos, no es jefe). PO y SM nunca son la misma persona.</div></details>
+  <details class="dev"><summary>¿A qué se refiere la cualidad de oportunidad?</summary><div class="ans">Es una cualidad del proceso: la habilidad de entregar el producto a tiempo. Requiere programar con cuidado tiempos y recursos, estimar bien el trabajo y tener metas claras.</div></details>
+  <details class="dev"><summary>Cualidades de performance y productividad.</summary><div class="ans"><b>Performance</b> (producto): eficiencia, el software usa los recursos (tiempo, memoria) en forma económica; afecta también la amigabilidad. <b>Productividad</b> (proceso): eficiencia del proceso de producción según los recursos que requiere; la reutilización de rutinas la mejora.</div></details>
+  <details class="dev"><summary>¿Qué aspectos debe incluir el documento de requerimientos?</summary><div class="ans">Funcionalidad, interfaces externas, rendimiento, atributos (portabilidad, seguridad, exactitud) y restricciones impuestas al diseño, con requerimientos funcionales y no funcionales. No incluye costos ni cronogramas, diseños ni planes de aseguramiento. Base: IEEE 830-1998.</div></details>
+  <details class="dev"><summary>Explicá el modelo UP respecto de cascada y espiral.</summary><div class="ans">UP (RUP), de Jacobson, Booch y Rumbaugh y asociado a UML, es híbrido, iterativo e incremental. Tiene 4 fases (inicio, elaboración, construcción, transición), cada una con su entregable, divididas en iteraciones, y cada iteración recorre flujos de trabajo (requisitos, análisis, diseño, implementación, pruebas). De cascada toma esas disciplinas, pero no las ejecuta una sola vez en secuencia rígida. Como el espiral, avanza en ciclos y ataca riesgos temprano (en elaboración).</div></details>
+  <details class="dev"><summary>Etapas de los ciclos de vida, sus desventajas y quién las subsana.</summary><div class="ans">Cascada: requerimientos, diseño, codificación, pruebas, integración, operación y mantenimiento; es rígido, el cliente ve el producto tarde y no contempla riesgos. El <b>incremental</b> subsana la falta de avances visibles con entregas operativas; el <b>espiral</b> incorpora el análisis de riesgos; <b>prototipos y evolutivo</b> resuelven requisitos poco claros; el prototipo <b>evolutivo</b> evita tirar el trabajo del descartable.</div></details>
+  <details class="dev"><summary>¿Qué es un cuestionario y cuándo se usa?</summary><div class="ans">Técnica de relevamiento con preguntas con un objetivo, para recoger opiniones, creencias, posturas y conductas. Se usa cuando las personas están en lugares separados, cuando son demasiadas para entrevistarlas, como estudio exploratorio previo o para sondear problemas del sistema actual. Vocabulario del destinatario, preguntas cortas, las controvertidas al final.</div></details>
+  <details class="dev"><summary>Modelo de negocio: qué es y para qué sirve.</summary><div class="ans">Descripción de los procesos de una empresa (en un banco: cuentas, préstamos, inversiones). Sirve para comprender el negocio del cliente, recomendar qué informatizar y ver cómo acoplar nuevas funcionalidades a lo existente. Se puede modelar con diagramas de actividad o BPMN.</div></details>
+  <details class="dev"><summary>Trazabilidad de los requerimientos: cómo se realiza.</summary><div class="ans">Partiendo de la SRS, cada requerimiento lleva una referencia única y un origen claro. Hacia atrás desde los requerimientos se sabe por qué existe cada uno; hacia adelante hasta los requerimientos, los documentos previos referencian la SRS; hacia atrás hasta los requerimientos, cada comportamiento del software indica qué requerimiento satisface; hacia adelante desde los requerimientos, qué componentes cumplen cada uno. La remota (origen) es clave en el mantenimiento para saber qué afecta un cambio.</div></details>
+  <details class="dev"><summary>¿Qué es una historia de usuario? Dá un ejemplo.</summary><div class="ans">Descripción breve de una funcionalidad desde el punto de vista del usuario, en una tarjeta, que responde quién se beneficia, qué quiere y para qué. Formato: "Como bibliotecario quiero revisar el historial de préstamos para identificar los libros más pedidos". Deben cumplir INVEST; si son muy grandes son épicas.</div></details>
+  <details class="dev"><summary>Diagrama de secuencia: objeto entidad, interfaz y control.</summary><div class="ans">Muestra la interacción temporal entre objetos para un caso de uso. <b>Interfaz:</b> comunica actores y sistema (pantallas). <b>Entidad:</b> información que persiste y sobrevive al caso de uso (Cliente, Pedido). <b>Control:</b> funcionalidad que no es de interfaz ni de información; opera sobre entidades y devuelve resultados a la interfaz.</div></details>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz">
+  <div class="unit-head" style="--uc:var(--accent)"><span class="lbl">Choice y V/F</span><h2 style="color:var(--accent)">Simulacro</h2></div>
+  <div class="qbar" role="group" aria-label="Filtrar por bloque">
+    <button type="button" data-f="all" aria-pressed="true">Todo</button>
+    <button type="button" data-f="1">M1–M3</button>
+    <button type="button" data-f="2">M4–M7</button>
+    <button type="button" data-f="3">M8–M12</button>
+    <button type="button" data-f="final">Solo de finales</button>
+    <span class="score" id="score" aria-live="polite"></span>
+  </div>
+  <div class="qcard" id="qcard">
+    <div class="qmeta"><span id="qmod"></span><span id="qpos"></span></div>
+    <p class="qtext" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <div class="why" id="why" hidden></div>
+    <div class="qnav">
+      <button type="button" id="prev">← Anterior</button>
+      <button type="button" id="shuffle">Mezclar y reiniciar</button>
+      <button type="button" id="next">Siguiente →</button>
+    </div>
+  </div>
+</section>
+
+<footer>Armado a partir de los apuntes de la cátedra (módulos 1 a 12) y de cuatro finales viejos compartidos por estudiantes. Los ejemplos de requerimientos con valores numéricos son ilustrativos.</footer>
+</main>
+
+<script>
+const Q=[
+ ["M1",1,1,"Diferencia entre software y sistema:",["El sistema es manual y el software computacional","El sistema es computacional y el software computacional puro","El sistema incluye procesos computarizados y manuales; el software solo computacional","Ninguna es correcta"],2,"El sistema incluye software, hardware, gente, base de datos, documentos y procedimientos."],
+ ["M1",1,1,"La modularidad debe contemplar:",["Baja cohesión y alto acoplamiento","Alta cohesión y bajo acoplamiento","Alta cohesión y alto acoplamiento","Ninguna de las anteriores"],1,"Además, permite separar un problema complejo en partes más pequeñas."],
+ ["M1",1,1,"La cualidad de oportunidad se refiere a:",["Usar pocos recursos de memoria","Entregar el producto a tiempo","Funcionar en distintas plataformas","Comportarse bien ante lo imprevisto"],1,"Es una cualidad del proceso. Memoria = performance; plataformas = portabilidad; imprevistos = robustez."],
+ ["M1",1,0,"La productividad es una cualidad:",["Del producto, visible para el usuario","Del proceso","Solo de los sistemas de tiempo real","Equivalente a performance"],1,"Mide la eficiencia del proceso de producción; performance es del producto."],
+ ["M1",1,0,"Un software que no se cae cuando el usuario presiona una tecla errónea es:",["Correcto","Robusto","Portable","Verificable"],1,"Robustez: comportarse razonablemente en situaciones no previstas por la especificación."],
+ ["M1",1,0,"Según Brooks, una dificultad esencial del software es:",["El lenguaje de programación","La velocidad del hardware","La invisibilidad","El espacio en memoria"],2,"Esenciales: complejidad, conformidad, variabilidad e invisibilidad. Las otras son accidentales."],
+ ["M2",1,0,"El modelo que incorpora el análisis de riesgos es:",["Cascada","Espiral","Incremental","Prototipos"],1,"Propuesto por Boehm; cada vuelta pasa por planificación, riesgos, ingeniería y evaluación del cliente."],
+ ["M2",1,0,"La desventaja de cascada de no mostrar avances al cliente la subsana el modelo:",["Incremental","Espiral","Cascada modificado","Formal"],0,"Entrega subsistemas operativos en forma incremental."],
+ ["M2",1,0,"Las fases de UP son:",["Análisis, diseño, código, prueba","Inicio, elaboración, construcción, transición","Planificación, riesgos, ingeniería, evaluación","Sprint, revisión, retrospectiva"],1,"Las de espiral son planificación, riesgos, ingeniería y evaluación."],
+ ["M2",1,0,"Si el cliente no sabe describir lo que necesita, conviene:",["Cascada","Prototipos","Métodos formales","Ninguno"],1,"El prototipo simula el sistema para obtener feedback y definir requisitos."],
+ ["M3",1,0,"En Scrum, el Product Owner y el Scrum Master:",["Pueden ser la misma persona en equipos chicos","Nunca pueden ser la misma persona","Son roles del mismo equipo de desarrollo","El Scrum Master es el jefe del PO"],1,"Así lo establece el apunte. El Scrum Master no es jefe."],
+ ["M3",1,0,"Durante un sprint permanecen inalterables:",["Equipo, calidad y alcance","Solo el presupuesto","El product backlog completo","Nada; todo puede cambiar"],0,"El sprint dura de 1 a 4 semanas y el equipo se compromete a lo elegido."],
+ ["M3",1,0,"¿Cuál es una práctica de XP?",["Semana laboral de 40 horas","Documentación exhaustiva previa","Fases secuenciales","Análisis de riesgos por cuadrantes"],0,"Las otras: liberación limitada, cliente en el sitio y programación en pares."],
+ ["M4",2,0,"Una entrevista que empieza con preguntas abiertas y termina con cerradas tiene estructura:",["Piramidal","Embudo","Diamante","Lineal"],1,"Embudo es deductiva; piramidal es al revés; diamante: cerradas, abiertas y cerradas."],
+ ["M4",2,0,"Para un entrevistado poco participativo conviene la estructura:",["Embudo","Piramidal","Abierta pura","Doble"],1,"Empieza con cerradas, fáciles de responder, y lo va involucrando."],
+ ["M4",2,0,"\"¿Qué opina de este obsoleto modo de trabajo?\" es un ejemplo de pregunta:",["De sondeo","Tendenciosa","Cerrada","Doble"],1,"Muestra la opinión del entrevistador y limita la respuesta."],
+ ["M4",2,0,"Las preguntas más controvertidas de un cuestionario conviene ubicarlas:",["Primero","En el medio","Al final","En otro cuestionario"],2,"Primero van las importantes que no son controvertidas."],
+ ["M5",2,0,"La diferencia fundamental del diagrama de actividad con el diagrama de flujo es que:",["Usa rombos","Puede mostrar procesamiento en paralelo","No tiene inicio ni fin","Muestra objetos y mensajes"],1,"Gracias a las barras de sincronización (split y merge)."],
+ ["M5",2,0,"Entre dos pools de BPMN se usa:",["Flujo de secuencia","Flujo de mensaje","Asociación","Gateway paralelo"],1,"El flujo de secuencia se usa dentro de un pool."],
+ ["M5",2,0,"BPMN busca principalmente:",["Reemplazar la programación","Un lenguaje común entre negocio e ingeniería","Especificar con matemática","Medir la performance"],1,"Notación comprensible para profesionales de negocio y para ingenieros."],
+ ["M6",2,1,"¿Cuál es un defecto de la ingeniería de requerimientos?",["Definición de requisitos suficientes","Inclusión de requisitos necesarios","Definición de requisitos ambiguos","Validación por el cliente"],2,"También: el cliente no se involucró, requisitos insuficientes o innecesarios, cambios sin gestión."],
+ ["M6",2,0,"Según el Standish Group (2000), el porcentaje de proyectos exitosos fue cercano a:",["8 %","28 %","49 %","72 %"],1,"28 % éxito, 49 % con problemas y 23 % cancelados."],
+ ["M6",2,0,"\"Las consultas deben responderse en menos de 5 segundos\" es un requerimiento:",["Funcional","No funcional","De proyecto","De diseño"],1,"Es una restricción de performance."],
+ ["M6",2,0,"El dominio de la aplicación representa:",["Cómo se construye el software","Qué hay que hacer: dónde está el requerimiento","El hardware disponible","El código fuente"],1,"El dominio del software es el cómo."],
+ ["M7",2,1,"La ingeniería de requerimientos debe:",["Incluir el diseño de la estructura de datos","Detallar la estructura modular","Obtener una descripción completa del comportamiento externo","Abstraerse de la extracción"],2,"Y generar la SRS. Diseño y estructura modular no forman parte."],
+ ["M7",2,1,"Al relevar hay que cuantificar procesos y almacenamientos, aunque esto no afectará la solución.",["Verdadero","Falso"],1,"Distintos volúmenes llevan a soluciones distintas."],
+ ["M7",2,1,"La cuantificación solo puede realizarse sobre las entidades o los almacenes de datos.",["Verdadero","Falso"],1,"También hay requisitos dinámicos: transacciones y datos por período."],
+ ["M7",2,0,"¿Qué NO debe incluir la SRS?",["Interfaces externas","Restricciones de diseño","El cronograma y los costos del proyecto","Atributos como seguridad"],2,"Tampoco diseños ni planes de aseguramiento."],
+ ["M7",2,0,"\"El sistema debe tener una interfaz amigable\" incumple principalmente el atributo:",["Modificable","Verificable","Trazable","Anotada"],1,"No hay proceso finito para comprobarlo; además es ambiguo."],
+ ["M7",2,0,"Una SRS con requisitos marcados TBD no es:",["Completa","Correcta","Modificable","Entendible"],0,"La completitud exige que no haya TBD."],
+ ["M7",2,0,"En SMART para requerimientos, la T significa:",["Temporal","Rastreable (traceable)","Testeable","Técnico"],1,"Specific, Measurable, Attainable, Realizable, Traceable."],
+ ["M8",3,0,"Un caso de uso puede ser iniciado por:",["Cualquier cantidad de actores","Un solo actor; si son varios, se usa herencia","Solo por otro sistema","Solo por el actor secundario"],1,"El actor secundario es requerido por el caso, no lo inicia."],
+ ["M8",3,0,"\"Cenar\" → \"Tomar café\" es un ejemplo de relación:",["Include","Extend","Herencia","Asociación"],1,"Extend: funcionalidad que no siempre ocurre."],
+ ["M8",3,0,"Un comportamiento común a varios casos de uso se modela con:",["Extend","Include (uso)","Un nuevo actor","Un curso alternativo"],1,"Ejemplo: Consultar socio, incluido en préstamo y devolución."],
+ ["M8",3,0,"El nombre correcto de un caso de uso es:",["Préstamos","Juan registra","Registrar préstamo","Sistema de préstamos"],2,"Verbo en infinitivo + objeto principal."],
+ ["M8",3,0,"Un mockup es:",["Un prototipo operativo","Una representación visual estática","Un diagrama de secuencia","Un caso de prueba"],1,"Por eso un video se representa con una imagen y un ícono de play."],
+ ["M8",3,0,"En INVEST, la N significa:",["Nueva","Negociable","Normalizada","Necesaria"],1,"Puede cambiarse hasta entrar en una iteración."],
+ ["M9",3,0,"\"¿Estamos construyendo el producto correcto?\" es la pregunta de:",["Verificación","Validación","Integración","Regresión"],1,"Verificación pregunta si lo construimos correctamente."],
+ ["M9",3,0,"La prueba de aceptación:",["La hace el programador con datos ficticios","La hacen los usuarios, es de caja negra y usa datos reales","Revisa el código línea por línea","Solo se hace en metodologías ágiles"],1,"Es una prueba de validación basada en la SRS."],
+ ["M9",3,0,"El factor de éxito del testing ágil es:",["Tener una fase de pruebas separada","Automatizar las pruebas de regresión","Que solo el tester pruebe","Documentar todo antes de codificar"],1,"En un equipo ágil todos son probadores."],
+ ["M10",3,1,"El modelo de análisis es un esquema de implementación, a diferencia del modelo de diseño, que es conceptual.",["Verdadero","Falso"],1,"El modelo de análisis es independiente del ambiente de implementación: estructura lógica."],
+ ["M10",3,0,"Un objeto que modela información que sobrevive al caso de uso es de tipo:",["Interfaz","Entidad","Control","Actor"],1,"Ejemplos: Cliente, Pedido, Repuesto."],
+ ["M10",3,0,"En un diagrama de secuencia, el símbolo * antes de una condición indica:",["Mensaje recursivo","Iteración","Condición opcional","Fin de la línea de vida"],1,"Se repite mientras la condición sea verdadera."],
+ ["M10",3,0,"El diagrama de colaboración se diferencia del de secuencia en que:",["Muestra otra información","Numera los mensajes para indicar el orden","No tiene objetos","Solo se usa en diseño"],1,"Muestra la misma información con otra disposición gráfica."],
+ ["M11",3,1,"La correctitud de las operaciones y el tiempo de respuesta son más críticos para sistemas:",["Distribuidos","De tiempo real","Embebidos de consumo","Batch"],1,"Su eficiencia depende de la exactitud y del momento de la respuesta."],
+ ["M11",3,0,"Una ventaja de los sistemas distribuidos es:",["Si falla una computadora cae todo","Tolerancia a fallos y escalabilidad","Usan procesadores pequeños","No necesitan red"],1,"Además comparten recursos y usan protocolos estándar."],
+ ["M11",3,0,"En un sistema embebido, si falla un elemento:",["Se reinstala el software","Debe repararse o reemplazarse la placa","El resto sigue funcionando","Se migra a la nube"],1,"Sus componentes suelen estar integrados en una placa base."],
+ ["M12",3,1,"Los métodos formales:",["Se aplican para desarrollo rápido","Aplican bases matemáticas para describir propiedades del sistema","Son escalables a grandes proyectos","Son ambiguos"],1,"También pueden usar operaciones y relaciones algebraicas."],
+ ["M12",3,0,"Las redes de Petri corresponden a la aproximación:",["Algebraica secuencial","Basada en modelos, concurrente","Algebraica concurrente","Informal"],1,"Junto con CSP. Z, VDM y B son modelos secuenciales; Larch y OBJ, algebraicos."],
+ ["M12",3,0,"La reingeniería generalmente se realiza:",["Cambiando la funcionalidad","Sin cambiar funcionalidad ni arquitectura","Desarrollando un sistema desde cero","Solo en sistemas embebidos"],1,"Redocumenta, reestructura, traduce de lenguaje y actualiza datos."],
+ ["M12",3,0,"Una ventaja de la reingeniería frente a un sistema nuevo es:",["Mayor riesgo","Menor costo y menor riesgo","Cambia la arquitectura","Elimina el mantenimiento"],1,"Sobre todo en sistemas críticos para la operación."],
+];
+const els={qtext:document.getElementById('qtext'),opts:document.getElementById('opts'),why:document.getElementById('why'),qmod:document.getElementById('qmod'),qpos:document.getElementById('qpos'),score:document.getElementById('score')};
+let filter='all',list=[],i=0,answers={};
+function key(q){return q[3]}
+function build(){list=Q.filter(q=>filter==='all'||(filter==='final'?q[2]===1:String(q[1])===filter));i=0;render();}
+function render(){
+  const q=list[i];if(!q)return;
+  els.qmod.textContent=q[0]+(q[2]?' · salió en un final':'');
+  els.qpos.textContent=(i+1)+' / '+list.length;
+  els.qtext.textContent=q[3];
+  els.opts.innerHTML='';
+  const chosen=answers[key(q)];
+  q[4].forEach((o,idx)=>{
+    const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=o;
+    if(chosen!==undefined){b.disabled=true;if(idx===q[5])b.classList.add('right');else if(idx===chosen)b.classList.add('wrong');}
+    b.addEventListener('click',()=>{answers[key(q)]=idx;save();render();});
+    els.opts.appendChild(b);
+  });
+  if(chosen!==undefined){els.why.hidden=false;els.why.innerHTML=(chosen===q[5]?'<b>Correcto.</b> ':'<b>Incorrecto.</b> La respuesta es "'+q[4][q[5]]+'". ')+q[6];}else{els.why.hidden=true;}
+  const done=list.filter(x=>answers[key(x)]!==undefined),ok=done.filter(x=>answers[key(x)]===x[5]);
+  els.score.textContent=done.length?ok.length+' de '+done.length+' bien · '+Math.round(ok.length/done.length*100)+' %':'0 respondidas';
+}
+function save(){try{localStorage.setItem('iisw-quiz',JSON.stringify(answers))}catch(e){}}
+try{answers=JSON.parse(localStorage.getItem('iisw-quiz')||'{}')||{}}catch(e){answers={}}
+document.getElementById('next').onclick=()=>{i=(i+1)%list.length;render()};
+document.getElementById('prev').onclick=()=>{i=(i-1+list.length)%list.length;render()};
+document.getElementById('shuffle').onclick=()=>{list.forEach(q=>delete answers[key(q)]);save();for(let k=list.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[list[k],list[j]]=[list[j],list[k]]}i=0;render()};
+document.querySelectorAll('.qbar button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.qbar button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');filter=b.dataset.f;build();}));
+document.addEventListener('keydown',e=>{const r=document.getElementById('quiz').getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;if(e.key==='ArrowRight')document.getElementById('next').click();if(e.key==='ArrowLeft')document.getElementById('prev').click();});
+build();
+</script>
+
+</body>
+</html>

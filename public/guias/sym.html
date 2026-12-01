@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SyM en un día</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una columna de lectura con diagramas que se abren a dos columnas en pantallas anchas; nav de módulos fija arriba. */
+:root{
+  --bg:#f3f6f4; --paper:#ffffff; --ink:#15211d; --muted:#56635e; --line:#d5ded9;
+  --accent:#0d6b5c; --accent-soft:#dcefe9; --warn:#a15c00; --warn-soft:#fbefd9;
+  --u1:#0d6b5c; --u2:#2c5a9e; --u3:#7a3f8f; --ok:#1d7a3a; --bad:#b3261e;
+  --display:"Archivo",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1513; --paper:#17201d; --ink:#e3ece8; --muted:#9aaaa3; --line:#2b3833;
+  --accent:#5fc7b1; --accent-soft:#163a33; --warn:#f0b35a; --warn-soft:#3a2a10;
+  --u1:#5fc7b1; --u2:#83aef0; --u3:#c895dc; --ok:#6fd58c; --bad:#ff8a80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --paper:#17201d; --ink:#e3ece8; --muted:#9aaaa3; --line:#2b3833;
+  --accent:#5fc7b1; --accent-soft:#163a33; --warn:#f0b35a; --warn-soft:#3a2a10;
+  --u1:#5fc7b1; --u2:#83aef0; --u3:#c895dc; --ok:#6fd58c; --bad:#ff8a80; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15.5px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+p{margin:0}
+.lbl{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+b,strong{font-weight:600}
+
+/* header */
+header.top{padding-block:28px 18px}
+header.top h1{font-size:clamp(30px,6vw,46px);font-weight:800;letter-spacing:-.02em}
+header.top p.sub{color:var(--muted);max-width:62ch;margin-top:8px}
+.route{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.route div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.route div .lbl{display:block;margin-bottom:4px}
+
+/* sticky nav */
+nav.mods{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+nav.mods .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:thin}
+nav.mods a{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;text-decoration:none;color:var(--ink);padding:5px 9px;border-radius:6px;border:1px solid var(--line)}
+nav.mods a:hover,nav.mods a:focus-visible{background:var(--accent-soft);outline:none}
+nav.mods a.u1{border-left:3px solid var(--u1)} nav.mods a.u2{border-left:3px solid var(--u2)} nav.mods a.u3{border-left:3px solid var(--u3)}
+nav.mods a.q{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+
+/* units & modules */
+.unit{margin-top:40px}
+.unit-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:2px solid var(--uc)}
+.unit-head h2{font-size:24px;color:var(--uc)}
+section.mod{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,28px);margin-top:18px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px)}
+.mod-head{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.mod-num{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--paper);background:var(--uc);border-radius:6px;padding:4px 8px;flex:0 0 auto}
+.mod-head h3{font-size:22px}
+.new{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--uc);border:1px solid var(--uc);border-radius:4px;padding:2px 6px;margin-left:auto;flex:0 0 auto}
+.mod h4{font-size:15.5px;margin:20px 0 8px;color:var(--ink)}
+.mod > p, .mod .lead{max-width:70ch}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.grid2 > *{min-width:0}
+.fig{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--bg)}
+.fig .lbl{display:block;margin-bottom:10px}
+ul.tight{margin:0;padding-left:18px} ul.tight li{margin:3px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline}
+.kv dt{font-weight:600} .kv dd{margin:0;color:var(--muted)}
+.def{border-left:3px solid var(--uc);padding:4px 0 4px 12px;margin:10px 0;max-width:72ch}
+.trap{background:var(--warn-soft);border-radius:8px;padding:10px 12px;margin-top:12px;font-size:14.5px}
+.trap::before{content:"Trampa de examen · ";font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);font-weight:500}
+.flag{font-size:13px;color:var(--muted);font-style:italic;margin-top:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:520px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:500}
+
+/* diagram atoms */
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:6px}
+.flow .st{flex:1 1 110px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13.5px;position:relative}
+.flow .st b{display:block;font-family:var(--display);font-size:14px;color:var(--uc)}
+.flow .st .n{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.flow.arrow .st:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;z-index:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13.5px}
+.chip.on{background:var(--accent-soft);border-color:transparent}
+.box2x2{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;font-size:13.5px}
+.box2x2 > div{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.box2x2 .ax{background:none;border:none;font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;padding:2px}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:3px}
+.pyr div{text-align:center;font-size:13px;padding:6px 4px;color:var(--paper);font-weight:600;border-radius:3px}
+.bar{display:flex;height:34px;border-radius:6px;overflow:hidden;font-size:12px;font-family:var(--mono)}
+.bar span{display:flex;align-items:center;justify-content:center;color:var(--paper);white-space:nowrap;overflow:hidden}
+svg{max-width:100%;height:auto;display:block}
+svg text{font-family:var(--body);fill:var(--ink)}
+svg .m{fill:var(--muted)}
+svg .stroke{stroke:var(--ink);fill:none}
+svg .pap{fill:var(--paper);stroke:var(--line)}
+.sym{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.sym div{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:12.5px}
+.sym svg{margin:0 auto 4px;width:56px;height:36px}
+.sym svg *{stroke:var(--ink);fill:none;stroke-width:1.6}
+
+/* desarrollo */
+details.dev{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:8px}
+details.dev summary{cursor:pointer;font-weight:600;list-style-position:outside}
+details.dev summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+details.dev .ans{margin-top:8px;color:var(--ink);max-width:72ch}
+details.dev .src{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:6px;font-weight:400}
+
+/* quiz */
+#quiz{margin-top:44px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px)}
+.qbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.qbar button,.qnav button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+.qbar button[aria-pressed="true"]{background:var(--accent);color:var(--paper);border-color:var(--accent)}
+.qbar button:focus-visible,.qnav button:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.score{margin-left:auto;font-family:var(--mono);font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.qcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px clamp(16px,3vw,26px)}
+.qmeta{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.qtext{font-family:var(--display);font-size:19px;font-weight:700;margin:10px 0 14px;text-wrap:balance}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:10px 12px;cursor:pointer}
+.opt:hover:not([disabled]){border-color:var(--accent)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--paper))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--paper))}
+.opt[disabled]{cursor:default}
+.why{margin-top:14px;padding:10px 12px;border-radius:8px;background:var(--accent-soft);font-size:14.5px}
+.qnav{display:flex;gap:8px;justify-content:space-between;margin-top:16px}
+footer{color:var(--muted);font-size:13px;padding-block:40px}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<p style="margin:0;padding:10px max(16px, env(safe-area-inset-left));font:500 14px Inter,system-ui,sans-serif"><a href="../#/m/sym" style="color:inherit">← Volver al hub</a></p>
+
+<header class="top wrap">
+  <span class="lbl">Sistemas y Métodos · final 02/12</span>
+  <h1>SyM en un día</h1>
+  <p class="sub">Los 12 módulos en diagramas, con las trampas que ya tomaron en finales anteriores. El formato que se conoce mezcla desarrollo breve, opción múltiple y V/F. Al final tenés preguntas de desarrollo resueltas y un simulacro.</p>
+  <div class="route">
+    <div><span class="lbl">Bloque 1 · 2 h</span>Módulos 1 a 6. Ya los cursaste a fondo: pasá por diagramas y trampas.</div>
+    <div><span class="lbl">Bloque 2 · 3 h</span>Módulos 7 a 12. Es lo que faltaba en el hub: leelo completo.</div>
+    <div><span class="lbl">Bloque 3 · 1 h</span>Desarrollo en voz alta + simulacro hasta superar el 80 %.</div>
+  </div>
+</header>
+
+<nav class="mods" aria-label="Módulos">
+  <div class="wrap">
+    <a class="u1" href="#m1">M1</a><a class="u1" href="#m2">M2</a><a class="u1" href="#m3">M3</a><a class="u1" href="#m4">M4</a>
+    <a class="u2" href="#m5">M5</a><a class="u2" href="#m6">M6</a><a class="u2" href="#m7">M7</a><a class="u2" href="#m8">M8</a>
+    <a class="u3" href="#m9">M9</a><a class="u3" href="#m10">M10</a><a class="u3" href="#m11">M11</a><a class="u3" href="#m12">M12</a>
+    <a href="#dev">Desarrollo</a><a class="q" href="#quiz">Simulacro</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ UNIDAD 1 ============ -->
+<div class="unit" style="--uc:var(--u1)">
+  <div class="unit-head"><span class="lbl">Unidad 1</span><h2>La organización y las personas</h2></div>
+
+  <!-- M1 -->
+  <section class="mod" id="m1" style="--uc:var(--u1)">
+    <div class="mod-head"><span class="mod-num">M1</span><h3>Tipos de organización</h3></div>
+    <p class="def"><b>Organización:</b> dos o más personas coordinadas y estructuradas detrás de metas comunes. Tiene meta, plan o método, y recursos. <b>Administración:</b> planificar, organizar, dirigir y controlar.</p>
+
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Eficacia vs eficiencia</span>
+        <div class="box2x2">
+          <div class="ax"></div><div class="ax">Eficaz</div><div class="ax">No eficaz</div>
+          <div class="ax">Eficiente</div><div style="background:var(--accent-soft)"><b>Desempeño ideal</b><br>objetivo correcto, pocos recursos</div><div>Hace barato algo que nadie necesita</div>
+          <div class="ax">No eficiente</div><div>Logra el objetivo gastando de más</div><div>Fracaso total</div>
+        </div>
+        <p class="flag" style="font-style:normal">Eficacia = lograr el objetivo correcto. Eficiencia = usar el mínimo de recursos.</p>
+      </div>
+      <div class="fig"><span class="lbl">Entorno</span>
+        <svg viewBox="0 0 300 190" role="img" aria-label="Círculos concéntricos: organización, microambiente y macroambiente">
+          <ellipse cx="150" cy="95" rx="146" ry="90" class="pap" stroke-width="1.2"/>
+          <ellipse cx="150" cy="95" rx="100" ry="58" fill="var(--accent-soft)" stroke="var(--line)"/>
+          <ellipse cx="150" cy="95" rx="44" ry="24" fill="var(--accent)"/>
+          <text x="150" y="99" text-anchor="middle" font-size="11" style="fill:var(--paper)" font-weight="600">Empresa</text>
+          <text x="150" y="58" text-anchor="middle" font-size="10.5" font-weight="600">MICRO · puede decidir</text>
+          <text x="150" y="140" text-anchor="middle" font-size="9.5" class="m">clientes · proveedores · competencia · reguladores</text>
+          <text x="150" y="24" text-anchor="middle" font-size="10.5" font-weight="600">MACRO · solo se adapta</text>
+          <text x="150" y="172" text-anchor="middle" font-size="9.5" class="m">económico · político-legal · sociocultural · tecnológico · ecológico</text>
+        </svg>
+      </div>
+    </div>
+
+    <h4>Las 5 fuerzas de Porter</h4>
+    <div class="fig">
+      <svg viewBox="0 0 420 200" role="img" aria-label="Cinco fuerzas de Porter alrededor de la rivalidad">
+        <rect x="150" y="78" width="120" height="44" rx="8" fill="var(--accent)"/>
+        <text x="210" y="98" text-anchor="middle" font-size="12" style="fill:var(--paper)" font-weight="700">Rivalidad entre</text>
+        <text x="210" y="113" text-anchor="middle" font-size="12" style="fill:var(--paper)" font-weight="700">competidores</text>
+        <rect x="155" y="6" width="110" height="38" rx="8" class="pap"/><text x="210" y="22" text-anchor="middle" font-size="11">Amenaza de</text><text x="210" y="36" text-anchor="middle" font-size="11" font-weight="600">nuevos entrantes</text>
+        <rect x="155" y="156" width="110" height="38" rx="8" class="pap"/><text x="210" y="172" text-anchor="middle" font-size="11">Amenaza de</text><text x="210" y="186" text-anchor="middle" font-size="11" font-weight="600">sustitutos</text>
+        <rect x="6" y="80" width="112" height="40" rx="8" class="pap"/><text x="62" y="96" text-anchor="middle" font-size="11">Poder de</text><text x="62" y="111" text-anchor="middle" font-size="11" font-weight="600">proveedores</text>
+        <rect x="302" y="80" width="112" height="40" rx="8" class="pap"/><text x="358" y="96" text-anchor="middle" font-size="11">Poder de</text><text x="358" y="111" text-anchor="middle" font-size="11" font-weight="600">clientes</text>
+        <g stroke="var(--muted)" stroke-width="1.5"><line x1="210" y1="44" x2="210" y2="76"/><line x1="210" y1="156" x2="210" y2="124"/><line x1="118" y1="100" x2="148" y2="100"/><line x1="302" y1="100" x2="272" y2="100"/></g>
+      </svg>
+      <div class="trap">Los <b>grupos reguladores</b> son parte del microambiente, pero <b>no</b> son una fuerza de Porter. Sustituto ≠ competidor: otra marca de yerba es rivalidad; el café es sustituto.</div>
+    </div>
+
+    <h4>Estructura: dividir → agrupar → coordinar</h4>
+    <div class="flow arrow">
+      <div class="st"><b>División del trabajo</b>partir la tarea en subtareas (Adam Smith, alfileres: 200 → 48.000)</div>
+      <div class="st"><b>Departamentalización</b>agrupar tareas afines: por función, producto, cliente, zona o proceso</div>
+      <div class="st"><b>Jerarquía</b>niveles de autoridad: quién reporta a quién</div>
+      <div class="st"><b>Coordinación</b>integrar las áreas hacia la meta</div>
+    </div>
+    <div class="trap">Te dan la definición de departamentalización ("agrupar departamentos con actividades similares…") y la llaman <b>división del trabajo</b>. Es <b>falso</b>.</div>
+
+    <h4>Las 4 estructuras clásicas</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Lineal (piramidal)</span>
+        <svg viewBox="0 0 200 90"><g class="stroke" stroke-width="1.3"><line x1="100" y1="22" x2="100" y2="38"/><line x1="40" y1="38" x2="160" y2="38"/><line x1="40" y1="38" x2="40" y2="56"/><line x1="100" y1="38" x2="100" y2="56"/><line x1="160" y1="38" x2="160" y2="56"/></g><rect x="78" y="4" width="44" height="18" rx="3" fill="var(--accent)"/><rect x="20" y="56" width="40" height="16" rx="3" class="pap"/><rect x="80" y="56" width="40" height="16" rx="3" class="pap"/><rect x="140" y="56" width="40" height="16" rx="3" class="pap"/></svg>
+        <p>Autoridad directa de arriba abajo, <b>sin tramos administrativos definidos</b>. Simple y rápida; rígida. Empresas muy chicas.</p></div>
+      <div class="fig"><span class="lbl">Funcional</span>
+        <svg viewBox="0 0 200 90"><g class="stroke" stroke-width="1.3"><line x1="100" y1="22" x2="100" y2="38"/><line x1="40" y1="38" x2="160" y2="38"/><line x1="40" y1="38" x2="40" y2="56"/><line x1="100" y1="38" x2="100" y2="56"/><line x1="160" y1="38" x2="160" y2="56"/></g><rect x="78" y="4" width="44" height="18" rx="3" fill="var(--accent)"/><g font-size="9"><rect x="14" y="56" width="52" height="18" rx="3" class="pap"/><text x="40" y="68" text-anchor="middle">Finanzas</text><rect x="74" y="56" width="52" height="18" rx="3" class="pap"/><text x="100" y="68" text-anchor="middle">Marketing</text><rect x="134" y="56" width="52" height="18" rx="3" class="pap"/><text x="160" y="68" text-anchor="middle">Operac.</text></g></svg>
+        <p>Agrupa por <b>especialidad</b>. Especializa; genera silos. Medianas con pocos productos.</p></div>
+      <div class="fig"><span class="lbl">Por producto / mercado (divisional)</span>
+        <svg viewBox="0 0 200 90"><g class="stroke" stroke-width="1.3"><line x1="100" y1="22" x2="100" y2="34"/><line x1="55" y1="34" x2="145" y2="34"/><line x1="55" y1="34" x2="55" y2="44"/><line x1="145" y1="34" x2="145" y2="44"/></g><rect x="78" y="4" width="44" height="18" rx="3" fill="var(--accent)"/><g font-size="9"><rect x="22" y="44" width="66" height="16" rx="3" class="pap"/><text x="55" y="55" text-anchor="middle">Lácteos</text><rect x="112" y="44" width="66" height="16" rx="3" class="pap"/><text x="145" y="55" text-anchor="middle">Galletitas</text></g><g class="m" font-size="8"><text x="55" y="76" text-anchor="middle">Fin · Mkt · Op</text><text x="145" y="76" text-anchor="middle">Fin · Mkt · Op</text></g></svg>
+        <p>Divisiones semiautónomas con sus propias áreas. Foco; <b>duplica recursos</b>. Grandes y diversificadas.</p></div>
+      <div class="fig"><span class="lbl">Matricial</span>
+        <svg viewBox="0 0 200 90"><g font-size="9"><rect x="60" y="4" width="40" height="16" rx="3" class="pap"/><text x="80" y="15" text-anchor="middle">TI</text><rect x="104" y="4" width="40" height="16" rx="3" class="pap"/><text x="124" y="15" text-anchor="middle">Ventas</text><rect x="148" y="4" width="40" height="16" rx="3" class="pap"/><text x="168" y="15" text-anchor="middle">Finanzas</text><rect x="4" y="32" width="48" height="16" rx="3" fill="var(--warn-soft)" stroke="var(--line)"/><text x="28" y="43" text-anchor="middle">Proy. A</text><rect x="4" y="60" width="48" height="16" rx="3" fill="var(--warn-soft)" stroke="var(--line)"/><text x="28" y="71" text-anchor="middle">Proy. B</text></g><g fill="var(--accent)"><circle cx="80" cy="40" r="6"/><circle cx="124" cy="40" r="6"/><circle cx="168" cy="40" r="6"/><circle cx="80" cy="68" r="6"/><circle cx="124" cy="68" r="6"/><circle cx="168" cy="68" r="6"/></g></svg>
+        <p>Funcional + proyecto: cada persona tiene <b>dos jefes</b> (mando múltiple). Flexible; rompe la unidad de mando.</p></div>
+    </div>
+    <div class="trap">"¿Cuál <b>no</b> es una estructura clásica?" → <b>Horizontal</b>. Las clásicas son lineal, funcional, por producto/mercado y matricial.</div>
+
+    <h4>Formal vs informal</h4>
+    <div class="grid2">
+      <p><b>Formal:</b> creada a propósito, con autoridad, reglas y canales oficiales. Se representa con el <b>organigrama</b>.</p>
+      <p><b>Informal:</b> relaciones espontáneas por amistad o interés; líderes informales, valores de grupo, miembros iguales en jerarquía.</p>
+    </div>
+  </section>
+
+  <!-- M2 -->
+  <section class="mod" id="m2" style="--uc:var(--u1)">
+    <div class="mod-head"><span class="mod-num">M2</span><h3>Puestos y tipos de equipos</h3></div>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Puesto = qué · sobre qué rindo cuentas · qué decido</span>
+        <div class="flow"><div class="st"><b>Tareas</b>qué se hace</div><div class="st"><b>Responsabilidad</b>de qué rinde cuentas</div><div class="st"><b>Autoridad</b>qué puede decidir</div></div>
+        <p style="margin-top:10px;font-size:14px"><b>Descripción de puestos:</b> responsabilidades, requisitos, ubicación en el organigrama, dimensiones (jerarquía, personal, responsabilidad patrimonial y financiera), objetivos, acciones y resultados, medición de logros. Sirve para evaluar y premiar.</p>
+        <p style="margin-top:6px;font-size:14px"><b>Puesto vs rol:</b> el puesto es lo escrito; el rol es cómo se vive en la práctica.</p>
+      </div>
+      <div class="fig"><span class="lbl">Grupo vs equipo</span>
+        <div class="scroll"><table style="min-width:0">
+          <tr><th></th><th>Grupo</th><th>Equipo</th></tr>
+          <tr><td>Meta</td><td>individual</td><td>colectiva</td></tr>
+          <tr><td>Esfuerzo</td><td>suma (2+2=4)</td><td><b>sinergia (2+2=5)</b></td></tr>
+          <tr><td>Responsabilidad</td><td>individual</td><td>individual y mutua</td></tr>
+          <tr><td>Liderazgo</td><td>único y fuerte</td><td>compartido</td></tr>
+        </table></div>
+      </div>
+    </div>
+
+    <h4>Equipos formales (los creó la organización)</h4>
+    <div class="scroll"><table>
+      <tr><th>Tipo</th><th>Para qué</th><th>Duración</th><th>Composición</th><th>¿En el organigrama?</th></tr>
+      <tr><td><b>Grupo de trabajo</b></td><td>operar una función (Gerencia de Créditos)</td><td>permanente</td><td>gerente + quienes le reportan</td><td><b>Sí</b></td></tr>
+      <tr><td><b>Task force</b></td><td>resolver un problema específico; se disuelve al terminar</td><td>temporal</td><td>multifuncional, gerencia media + empleados con experiencia</td><td>No</td></tr>
+      <tr><td><b>Comité</b></td><td>gobernar, asesorar, decidir temas estratégicos, operativos, comerciales o legales</td><td>en general duradero</td><td>multifuncional, gerencia media y alta</td><td><b>No</b></td></tr>
+    </table></div>
+    <div class="trap">"Los comités figuran en el organigrama" → <b>Falso</b>. Y en "¿cuál es un equipo informal?" la respuesta es <b>grupo de estudio</b>: grupo de trabajo y task force son formales.</div>
+
+    <h4>Etapas de desarrollo de un equipo</h4>
+    <div class="flow arrow">
+      <div class="st"><span class="n">1</span><b>Formativa</b>orientación y aclimatación</div>
+      <div class="st"><span class="n">2</span><b>Tormentosa</b>conflictos, choque de roles</div>
+      <div class="st"><span class="n">3</span><b>Normativa</b>se acuerdan normas y roles</div>
+      <div class="st"><span class="n">4</span><b>Activa</b>trabajo productivo</div>
+      <div class="st"><span class="n">5</span><b>Disolutiva</b>termina la tarea</div>
+    </div>
+    <p class="flag">Tomado en el final 2023 ("orientación y aclimatación" = formativa). Los apuntes no lo desarrollan, así que el orden sigue el modelo clásico.</p>
+  </section>
+
+  <!-- M3 -->
+  <section class="mod" id="m3" style="--uc:var(--u1)">
+    <div class="mod-head"><span class="mod-num">M3</span><h3>Poder y autoridad</h3></div>
+    <div class="flow arrow">
+      <div class="st"><b>Poder</b>capacidad <i>potencial</i> de cambiar la conducta o actitud de otros. No necesita cargo.</div>
+      <div class="st"><b>Influencia</b>el poder en acción: produce el cambio real.</div>
+      <div class="st"><b>Autoridad</b>poder <i>legitimado</i> por el cargo. Jerárquica, de arriba abajo.</div>
+    </div>
+    <div class="trap">"Autoridad: capacidad para ejercer influencia, para cambiar actitudes o conducta" → <b>Falso</b>. Esa es la definición de <b>poder</b>.</div>
+
+    <h4>Fuentes del poder (French y Raven)</h4>
+    <div class="grid2">
+      <div class="fig">
+        <dl class="kv">
+          <dt>Recompensa</dt><dd>dar lo que el otro valora (bono, ascenso, elogio)</dd>
+          <dt>Coercitivo</dt><dd>castigar; el miedo. Sirve a corto plazo, desgasta el clima</dd>
+          <dt>Legítimo</dt><dd>por el cargo = autoridad</dd>
+          <dt>Experto</dt><dd>por conocimiento; <b>no depende del cargo</b></dd>
+          <dt>Referencia</dt><dd>por carisma y admiración; ligado al liderazgo transformacional</dd>
+        </dl>
+      </div>
+      <div class="fig"><span class="lbl">Tipos de autoridad</span>
+        <svg viewBox="0 0 260 120" role="img" aria-label="Autoridad lineal, staff y funcional">
+          <rect x="100" y="4" width="60" height="22" rx="4" fill="var(--accent)"/><text x="130" y="19" text-anchor="middle" font-size="10" style="fill:var(--paper)">Dirección</text>
+          <line x1="130" y1="26" x2="130" y2="92" stroke="var(--ink)" stroke-width="2"/>
+          <line x1="130" y1="48" x2="196" y2="48" stroke="var(--muted)" stroke-dasharray="4 3"/>
+          <rect x="196" y="38" width="58" height="20" rx="4" class="pap"/><text x="225" y="52" text-anchor="middle" font-size="10">Staff (RR.HH.)</text>
+          <rect x="100" y="92" width="60" height="22" rx="4" class="pap"/><text x="130" y="107" text-anchor="middle" font-size="10">Producción</text>
+          <text x="124" y="70" text-anchor="end" font-size="9.5" font-weight="600">lineal: ordena</text>
+          <text x="200" y="74" font-size="9.5" class="m">staff: aconseja</text>
+          <path d="M225 58 Q225 100 162 103" stroke="var(--warn)" fill="none" stroke-width="1.5"/>
+          <text x="196" y="96" font-size="9.5" style="fill:var(--warn)">funcional</text>
+        </svg>
+        <p style="font-size:13.5px"><b>Funcional:</b> el staff controla una actividad específica en otras áreas (Finanzas exige el formato de gastos). <b>Rompe la unidad de mando.</b></p>
+      </div>
+    </div>
+
+    <h4>Centralización y descentralización</h4>
+    <div class="grid2">
+      <p><b>Centralización:</b> decisiones arriba. Control y uniformidad, útil en crisis; lenta y desmotiva.</p>
+      <p><b>Descentralización:</b> decisiones abajo. <i>Vertical</i>: por la cadena de mando. <i>Horizontal</i>: a analistas o expertos fuera de la línea. Agiliza y motiva; se pierde control.</p>
+    </div>
+
+    <h4>Mecanismos de coordinación (Mintzberg)</h4>
+    <div class="chips">
+      <span class="chip"><b>Ajuste mutuo</b> · comunicación informal</span>
+      <span class="chip"><b>Supervisión directa</b> · un jefe ordena</span>
+      <span class="chip"><b>Estandarizar procesos</b> · manual, línea de montaje</span>
+      <span class="chip"><b>Estandarizar resultados</b> · cuota de ventas</span>
+      <span class="chip"><b>Estandarizar habilidades</b> · cirujano y anestesista</span>
+    </div>
+  </section>
+
+  <!-- M4 -->
+  <section class="mod" id="m4" style="--uc:var(--u1)">
+    <div class="mod-head"><span class="mod-num">M4</span><h3>La dirección</h3></div>
+    <h4>Habilidades del líder</h4>
+    <div class="chips"><span class="chip on">Liderazgo</span><span class="chip on">Motivación</span><span class="chip on">Comunicación</span><span class="chip on">Delegación</span><span class="chip on">Negociación</span><span class="chip on">Toma de decisiones</span></div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="fig"><span class="lbl">Rejilla de Blake y Mouton</span>
+        <svg viewBox="0 0 260 220" role="img" aria-label="Rejilla administrativa con cinco estilos">
+          <line x1="40" y1="190" x2="250" y2="190" stroke="var(--muted)"/><line x1="40" y1="190" x2="40" y2="8" stroke="var(--muted)"/>
+          <text x="145" y="214" text-anchor="middle" font-size="10" class="m">preocupación por la producción →</text>
+          <text x="14" y="100" text-anchor="middle" font-size="10" class="m" transform="rotate(-90 14 100)">por la gente →</text>
+          <g font-size="10.5" font-weight="600">
+            <circle cx="56" cy="24" r="7" fill="var(--u2)"/><text x="68" y="28">1.9 club campestre</text>
+            <circle cx="234" cy="24" r="7" fill="var(--accent)"/><text x="224" y="48" text-anchor="end">9.9 equipo ★ ideal</text>
+            <circle cx="145" cy="100" r="7" fill="var(--muted)"/><text x="157" y="104">5.5 mitad de camino</text>
+            <circle cx="56" cy="174" r="7" fill="var(--bad)"/><text x="68" y="166">1.1 empobrecida</text>
+            <circle cx="234" cy="174" r="7" fill="var(--warn)"/><text x="224" y="166" text-anchor="end">9.1 tareas / autoritaria</text>
+          </g>
+        </svg>
+      </div>
+      <div class="fig"><span class="lbl">Pirámide de Maslow (de base a cima)</span>
+        <div class="pyr">
+          <div style="width:30%;background:var(--u3)">Autorrealización</div>
+          <div style="width:46%;background:var(--u2)">Estima</div>
+          <div style="width:62%;background:var(--accent)">Sociales / pertenencia</div>
+          <div style="width:80%;background:var(--warn)">Seguridad</div>
+          <div style="width:96%;background:var(--muted)">Fisiológicas</div>
+        </div>
+        <div class="trap">"¿Cuál está más cerca de la base?" entre estima, pertenencia, autorrealización y seguridad → <b>seguridad</b>.</div>
+      </div>
+    </div>
+
+    <h4>Motivación</h4>
+    <div class="flow arrow">
+      <div class="st"><b>Necesidad</b>carencia, tensión</div><div class="st"><b>Impulso</b>motivo para actuar</div><div class="st"><b>Acción</b>conducta hacia la meta</div><div class="st"><b>Satisfacción</b>baja el impulso, hasta otra necesidad</div>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <p><b>Vroom (expectativas):</b> motivación = expectativa × instrumentalidad × valencia. Si una es 0, la motivación es nula.</p>
+      <p><b>Skinner (refuerzo):</b> se repite lo que trae consecuencias positivas. <b>Extrínseca</b> = la da un tercero (dinero). <b>Intrínseca</b> = satisfacción propia.</p>
+    </div>
+
+    <h4>Comunicación, negociación y decisiones</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Comunicación</span>
+        <p style="font-size:14px">Formal (sigue la jerarquía, interna o externa) vs informal (pasillo, rumores). Vertical: sube o baja por la cadena de mando. Proceso: emisor → mensaje → medio → receptor → retroalimentación (ver M12).</p>
+      </div>
+      <div class="fig"><span class="lbl">Negociación</span>
+        <p style="font-size:14px">Nace de un <b>conflicto</b> (recursos, metas o valores). <b>Duro:</b> posición rígida, solo ganar. <b>Suave:</b> cede para evitar el conflicto. <b>Por principios (Harvard):</b> intereses, ganar-ganar.</p>
+      </div>
+    </div>
+    <h4>Proceso racional de toma de decisiones</h4>
+    <div class="flow arrow">
+      <div class="st"><span class="n">1</span><b>Definir</b>el problema</div><div class="st"><span class="n">2</span><b>Analizar</b>el problema</div><div class="st"><span class="n">3</span><b>Evaluar</b>alternativas</div><div class="st"><span class="n">4</span><b>Elegir</b>la alternativa</div><div class="st"><span class="n">5</span><b>Aplicar</b>la decisión</div>
+    </div>
+    <p class="flag" style="font-style:normal">Después se retroalimenta: se monitorean los resultados.</p>
+  </section>
+</div>
+
+<!-- ============ UNIDAD 2 ============ -->
+<div class="unit" style="--uc:var(--u2)">
+  <div class="unit-head"><span class="lbl">Unidad 2</span><h2>Administración y sistemas</h2></div>
+
+  <!-- M5 -->
+  <section class="mod" id="m5" style="--uc:var(--u2)">
+    <div class="mod-head"><span class="mod-num">M5</span><h3>Planificación y control</h3></div>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">El norte</span>
+        <dl class="kv"><dt>Misión</dt><dd>razón de ser hoy: qué, para quién, cómo</dd><dt>Visión</dt><dd>lo que aspira a ser en el futuro</dd><dt>Objetivos</dt><dd>resultados concretos, medibles, con plazo</dd></dl>
+        <p style="margin-top:8px;font-size:14px"><b>Administración estratégica:</b> formular, implementar y evaluar decisiones multifuncionales. Adapta recursos internos al entorno.</p>
+      </div>
+      <div class="fig"><span class="lbl">Niveles de planificación</span>
+        <div class="pyr">
+          <div style="width:44%;background:var(--u2)">Estratégico · 3–5+ años</div>
+          <div style="width:70%;background:var(--accent)">Táctico · 1–3 años</div>
+          <div style="width:96%;background:var(--muted)">Operativo · hasta 1 año</div>
+        </div>
+        <p style="font-size:13px;margin-top:8px">Alta dirección (no programadas) → gerentes medios → supervisores (programadas).</p>
+      </div>
+    </div>
+    <div class="trap">"Los niveles de estrategia son…" → <b>3</b>: corporativo, de unidad de negocios y funcional. No confundir con los niveles de control (corporativo, divisional, funcional, individual).</div>
+
+    <h4>Diagnóstico</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">FODA</span>
+        <div class="box2x2">
+          <div class="ax"></div><div class="ax">Positivo</div><div class="ax">Negativo</div>
+          <div class="ax">Interno</div><div style="background:var(--accent-soft)"><b>Fortalezas</b></div><div><b>Debilidades</b></div>
+          <div class="ax">Externo</div><div style="background:var(--accent-soft)"><b>Oportunidades</b></div><div><b>Amenazas</b></div>
+        </div>
+      </div>
+      <div class="fig"><span class="lbl">Cadena de valor (Porter)</span>
+        <p style="font-size:13.5px"><b>Primarias:</b> logística interna → operaciones → logística externa → marketing y ventas → posventa.</p>
+        <p style="font-size:13.5px;margin-top:6px"><b>De soporte:</b> infraestructura, RR.HH., desarrollo de tecnología, compras.</p>
+      </div>
+    </div>
+
+    <h4>Control: 4 fases (Mockler)</h4>
+    <div class="flow arrow">
+      <div class="st"><span class="n">1</span><b>Establecer parámetros</b>indicadores derivados de los objetivos</div>
+      <div class="st"><span class="n">2</span><b>Medir</b>los resultados reales</div>
+      <div class="st"><span class="n">3</span><b>Evaluar</b>comparar real vs estándar</div>
+      <div class="st"><span class="n">4</span><b>Retroalimentar</b>corregir el rumbo</div>
+    </div>
+    <div class="trap">Si te piden "dos de las fases de Mockler", marcá <b>medir</b> y <b>evaluar los resultados</b>. "Establecer la misión" o "contratar auditorías" no son fases. Y "¿por qué hace falta control?" → <b>todas las anteriores</b> (el plan se desvía y el ambiente cambia).</div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="fig"><span class="lbl">Tipos de control</span>
+        <ul class="tight"><li><b>Financieros:</b> balance general, estado de resultados</li><li><b>Presupuestarios:</b> real vs presupuesto</li><li><b>Auditorías:</b> externas (independientes) e internas</li></ul>
+      </div>
+      <div class="fig"><span class="lbl">Balanced scorecard: 4 perspectivas</span>
+        <div class="chips"><span class="chip">Financiera</span><span class="chip">Cliente</span><span class="chip">Procesos internos</span><span class="chip">Aprendizaje y crecimiento</span></div>
+      </div>
+    </div>
+    <div class="fig" style="margin-top:12px"><span class="lbl">Matriz BCG · fuera de los apuntes, pero apareció en un final</span>
+      <div class="box2x2">
+        <div class="ax"></div><div class="ax">Alta participación</div><div class="ax">Baja participación</div>
+        <div class="ax">Alto crecimiento</div><div><b>Estrella</b></div><div><b>Interrogante</b></div>
+        <div class="ax">Bajo crecimiento</div><div><b>Vaca lechera</b> · genera caja</div><div><b>Perro</b> · candidato a retirar</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- M6 -->
+  <section class="mod" id="m6" style="--uc:var(--u2)">
+    <div class="mod-head"><span class="mod-num">M6</span><h3>El proceso administrativo</h3></div>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Productividad y calidad</span>
+        <p style="font-family:var(--mono);font-size:15px;text-align:center;margin:6px 0 10px">productividad = salidas ÷ entradas</p>
+        <p style="font-size:14px">100 pares con 10 personas → 120 pares con las mismas 10 = <b>+20 %</b>. <b>Calidad:</b> satisfacer las expectativas del cliente. Deming: mejorar la calidad <b>baja</b> los costos a largo plazo.</p>
+      </div>
+      <div class="fig"><span class="lbl">Cronograma: 95,9 min, 23,5 muertos (≈25 %)</span>
+        <div class="bar" role="img" aria-label="Barra de tiempos con dos tiempos muertos">
+          <span style="flex:11.4;background:var(--accent)">11,4</span><span style="flex:4.5;background:var(--bad)">4,5</span><span style="flex:32;background:var(--accent)">corte 32</span><span style="flex:19;background:var(--bad)">espera 19</span><span style="flex:22;background:var(--accent)">22</span><span style="flex:5;background:var(--accent)">5</span><span style="flex:2;background:var(--accent)"></span>
+        </div>
+        <p style="font-size:13.5px;margin-top:8px">Rojo = buscar herramienta y esperar el montacargas. <b>Estudio de tiempos</b> fija un tiempo estándar. <b>Cycle time:</b> tiempo de una tarea de punta a punta (latte en 3 min = 20 por hora).</p>
+      </div>
+    </div>
+    <h4>Six Sigma: 3,4 defectos por millón · DMAIC</h4>
+    <div class="flow arrow"><div class="st"><b>D</b>efinir</div><div class="st"><b>M</b>edir</div><div class="st"><b>A</b>nalizar (causa raíz)</div><div class="st"><b>I</b> mejorar</div><div class="st"><b>C</b>ontrolar</div></div>
+
+    <h4>Manuales administrativos</h4>
+    <div class="flow">
+      <div class="st"><b>De organización</b>estructura formal, puestos, jerarquías. Herramienta: <b>organigrama</b></div>
+      <div class="st"><b>De procedimientos</b>circuitos paso a paso (compras, caja). Herramienta: <b>cursograma</b></div>
+      <div class="st"><b>De usuario</b>instrucciones de sistemas y procesos automatizados</div>
+    </div>
+
+    <h4>Sistema de operaciones</h4>
+    <div class="flow arrow"><div class="st"><b>Insumos</b>materia prima, info, personas</div><div class="st"><b>Transformación</b>procesos que agregan valor</div><div class="st"><b>Productos</b>bienes o servicios al cliente</div></div>
+    <p class="flag" style="font-style:normal">El sistema de información y control retroalimenta todo el circuito. Producción = bienes tangibles y almacenables; servicios = intangibles, no se almacenan y requieren al cliente.</p>
+
+    <h4>Cursogramas: símbolos (IRAM 34.501)</h4>
+    <div class="sym">
+      <div><svg viewBox="0 0 56 36"><ellipse cx="28" cy="18" rx="22" ry="12"/></svg>Operación</div>
+      <div><svg viewBox="0 0 56 36"><rect x="10" y="7" width="36" height="22"/></svg>Control</div>
+      <div><svg viewBox="0 0 56 36"><path d="M14 7h16a11 11 0 0 1 0 22H14z"/></svg>Demora</div>
+      <div><svg viewBox="0 0 56 36"><path d="M28 4 50 18 28 32 6 18z"/></svg>Decisión</div>
+      <div><svg viewBox="0 0 56 36"><path d="M10 6h36v20c-6-5-12 5-18 0s-12 5-18 0z"/></svg>Documento</div>
+      <div><svg viewBox="0 0 56 36"><path d="M14 4h32v18c-5-4-10 4-16 0"/><path d="M8 10h32v20c-6-5-11 5-16 0s-11 5-16 0z"/></svg>Documento con copias</div>
+      <div><svg viewBox="0 0 56 36"><path d="M28 30 10 6h36z"/></svg>Archivo definitivo ▽</div>
+      <div><svg viewBox="0 0 56 36"><path d="M28 6 10 30h36z"/></svg>Archivo transitorio △</div>
+      <div><svg viewBox="0 0 56 36"><circle cx="28" cy="18" r="10"/></svg>Conector</div>
+      <div><svg viewBox="0 0 56 36"><path d="M6 18h40m-8-6 8 6-8 6"/></svg>Flujo / traslado</div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="fig"><span class="lbl">Objetivos de un circuito administrativo</span>
+        <ul class="tight"><li>Brindar información</li><li>Detectar deficiencias</li><li>Detectar debilidad de controles</li><li>Evitar duplicidad de tareas</li><li>Detectar fallas de relevamiento</li></ul>
+      </div>
+      <div class="fig"><span class="lbl">Pautas para diagramar (final resuelto)</span>
+        <ul class="tight"><li>Definir la simbología antes</li><li>Formato en cascada</li><li>Si sigue en otro cursograma, usar conector</li><li>Cada comprobante con número de copia</li><li>Procesos numerados</li><li>Nada escrito fuera del cursograma; sin narrativas</li></ul>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:10px"><b>Formularios</b> son el vehículo de la información formal (los digitales suman seguridad, concurrencia y almacenamiento). El <b>layout</b> de oficinas busca funcionalidad operativa y del personal.</p>
+  </section>
+
+  <!-- M7 -->
+  <section class="mod" id="m7" style="--uc:var(--u2)">
+    <div class="mod-head"><span class="mod-num">M7</span><h3>Teoría de sistemas</h3><span class="new">completado</span></div>
+    <p class="def"><b>Sistema:</b> conjunto de elementos que se relacionan e interactúan para alcanzar un objetivo común. Teoría general de sistemas: <b>Ludwig von Bertalanffy</b> (1950–1968), una mirada hacia el todo, más interesada en unir que en separar.</p>
+
+    <div class="fig"><span class="lbl">Anatomía de un sistema (ejemplo: termostato)</span>
+      <svg viewBox="0 0 520 170" role="img" aria-label="Entrada, proceso, salida y retroalimentación dentro de un entorno">
+        <rect x="4" y="4" width="512" height="162" rx="12" fill="none" stroke="var(--line)" stroke-dasharray="5 4"/>
+        <text x="16" y="22" font-size="11" class="m">ENTORNO</text>
+        <rect x="30" y="56" width="120" height="50" rx="8" class="pap"/><text x="90" y="77" text-anchor="middle" font-size="12" font-weight="700">Entrada</text><text x="90" y="94" text-anchor="middle" font-size="10" class="m">gas, temp. deseada</text>
+        <rect x="200" y="50" width="120" height="62" rx="8" fill="var(--u2)"/><text x="260" y="77" text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--paper)">Proceso</text><text x="260" y="94" text-anchor="middle" font-size="10" style="fill:var(--paper)">caldera calienta</text>
+        <rect x="370" y="56" width="120" height="50" rx="8" class="pap"/><text x="430" y="77" text-anchor="middle" font-size="12" font-weight="700">Salida</text><text x="430" y="94" text-anchor="middle" font-size="10" class="m">calor</text>
+        <g stroke="var(--ink)" stroke-width="1.6" fill="none"><path d="M150 81h46"/><path d="M320 81h46"/><path d="M430 106v36H90v-32"/></g>
+        <path d="M190 76l6 5-6 5M360 76l6 5-6 5M85 116l5-6 5 6" stroke="var(--ink)" fill="none" stroke-width="1.6"/>
+        <text x="260" y="156" text-anchor="middle" font-size="11" font-weight="600">Retroalimentación: mide la salida y ajusta → homeostasis</text>
+      </svg>
+    </div>
+
+    <h4>Características que se preguntan</h4>
+    <div class="grid2">
+      <div class="fig">
+        <dl class="kv">
+          <dt>Finalidad</dt><dd>todo sistema tiene un propósito</dd>
+          <dt>Subsistemas</dt><dd>sus partes pueden ser sistemas; todo sistema es parte de uno mayor</dd>
+          <dt>Sinergia</dt><dd>el todo ≠ suma de partes: <b>2 + 2 = 5</b>. Justifica que exista el sistema</dd>
+          <dt>Homeostasis</dt><dd>equilibrio dinámico por autorregulación (termostato)</dd>
+          <dt>Retroalim. negativa</dt><dd>detecta el desvío y corrige para volver al camino</dd>
+        </dl>
+      </div>
+      <div class="fig">
+        <dl class="kv">
+          <dt>Entropía</dt><dd>desgaste por el tiempo o el funcionamiento. Tiende al caos</dd>
+          <dt>Cerrado</dt><dd>entropía siempre positiva</dd>
+          <dt>Abierto</dt><dd>biológico o social: puede lograr <b>entropía negativa</b> (organizarse mejor)</dd>
+          <dt>Información</dt><dd>disminución de la incertidumbre</dd>
+          <dt>Enfoques</dt><dd><b>reduccionista</b> (por partes) vs <b>sistémico</b> (partes + interacción)</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="trap">"Sobre los sistemas actúan dos fuerzas: una evita cambios bruscos y otra impulsa a cambiar en forma lenta y evolutiva" → <b>Verdadero</b>.</div>
+
+    <h4>Procesamiento: lotes vs en línea</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Por lotes (batch)</span><p>Los datos se acumulan y se procesan juntos, en horario de baja demanda. No requiere atención continua del operador. <i>Banco que procesa las tarjetas del día a la madrugada.</i></p></div>
+      <div class="fig"><span class="lbl">En línea / interactivo</span><p>El usuario carga y el sistema responde al instante; cada acción provoca una respuesta. <i>Compra online: stock y pago al momento.</i></p></div>
+    </div>
+
+    <h4>Ciencia y tecnología</h4>
+    <div class="scroll"><table>
+      <tr><th></th><th>Ciencia</th><th>Tecnología</th></tr>
+      <tr><td>Motivación</td><td>conocer y comprender racionalmente</td><td>satisfacer necesidades</td></tr>
+      <tr><td>Actividad</td><td>investigación</td><td>aplicar conocimientos (científicos y empíricos) y técnicas</td></tr>
+      <tr><td>Producto</td><td>conocimiento científico</td><td>cosas artificiales, físicas o virtuales</td></tr>
+    </table></div>
+    <p class="flag" style="font-style:normal">Se necesitan mutuamente: el telescopio (tecnología) permitió los descubrimientos de Galileo (ciencia), que mejoraron los telescopios.</p>
+
+    <div class="grid2" style="margin-top:12px">
+      <div class="fig"><span class="lbl">Evolución de las TIC</span>
+        <div class="flow arrow"><div class="st"><span class="n">hasta 1950</span><b>Analógica</b>telégrafo, teléfono, radio</div><div class="st"><span class="n">1970–80</span><b>Digital</b>transmisión de datos, satélite</div><div class="st"><span class="n">1990</span><b>Conectividad</b>e-mail, telemática</div></div>
+      </div>
+      <div class="fig"><span class="lbl">Ventajas de la tecnología de la información</span>
+        <ul class="tight"><li>Eliminación de riesgo</li><li>Incremento de la funcionalidad</li><li>Herramienta operacional</li><li>Ahorro y eliminación de costos</li></ul>
+      </div>
+    </div>
+
+    <h4>Metodologías de desarrollo: cómo evolucionaron</h4>
+    <div class="flow arrow">
+      <div class="st"><span class="n">50–60</span><b>Convencional</b>artesanal, sin método</div>
+      <div class="st"><span class="n">70–80</span><b>Estructurado</b>top-down; orientado a procesos y luego a datos</div>
+      <div class="st"><span class="n">90</span><b>Objetos</b>une procesos + datos; reutiliza</div>
+      <div class="st"><span class="n">siglo XXI</span><b>Ágiles</b>Scrum, Kanban: iteraciones cortas</div>
+    </div>
+    <p class="lead" style="margin-top:8px"><b>Metodología:</b> procedimientos, técnicas y herramientas para desarrollar en forma sistemática. Objetivos: registrar requisitos, dar un método, cumplir tiempo y costo, dejar el sistema documentado y fácil de mantener, detectar cambios rápido y satisfacer a todos.</p>
+
+    <div class="grid2" style="margin-top:12px">
+      <div class="fig"><span class="lbl">Sistemas de información (definición del módulo)</span><p>Los necesarios para tomar decisiones y para planificar y controlar el negocio. Los usuarios deben participar en el diseño y en la <b>prueba del usuario</b> (acceptance test).</p></div>
+      <div class="fig"><span class="lbl">Organizaciones inteligentes · Peter Senge</span><p style="font-size:14px;margin-bottom:6px">Donde la gente aprende a aprender en conjunto. Base: el pensamiento sistémico. Cuatro disciplinas:</p>
+        <div class="chips"><span class="chip">Dominio personal</span><span class="chip">Modelos mentales</span><span class="chip">Visión compartida</span><span class="chip">Aprendizaje en equipo</span></div></div>
+    </div>
+  </section>
+
+  <!-- M8 -->
+  <section class="mod" id="m8" style="--uc:var(--u2)">
+    <div class="mod-head"><span class="mod-num">M8</span><h3>Administración de proyectos</h3><span class="new">completado</span></div>
+    <p class="def"><b>Proyecto:</b> esfuerzo <b>temporal</b> (inicio y fin) y <b>único</b>, con recursos definidos, para un resultado específico. Construir un edificio es proyecto; mantenerlo es operación. <b>Administrarlo</b> = planificar, organizar y gestionar recursos dentro de <b>alcance, tiempo y costo</b>.</p>
+
+    <h4>Cómo nace un proyecto</h4>
+    <div class="flow arrow">
+      <div class="st"><b>Fuentes</b>oportunidad de negocio, cliente, cambio regulatorio, plan estratégico, ideas de empleados</div>
+      <div class="st"><b>Business case</b>primer documento formal: beneficios, costos, alineación</div>
+      <div class="st"><b>Factibilidad</b>técnica · económica · operativa</div>
+      <div class="st"><b>Comités</b>directivo (steering) · de sistemas · de usuarios</div>
+    </div>
+
+    <h4>Ciclo de vida</h4>
+    <div class="flow arrow">
+      <div class="st"><span class="n">1</span><b>Inicio</b>project charter, stakeholders</div>
+      <div class="st"><span class="n">2</span><b>Planificación</b>la más intensiva; plan de proyecto</div>
+      <div class="st"><span class="n">3</span><b>Ejecución</b>más tiempo y presupuesto</div>
+      <div class="st"><span class="n">4</span><b>Monitoreo y control</b>en paralelo a la ejecución</div>
+      <div class="st"><span class="n">5</span><b>Cierre</b>aceptación y lecciones aprendidas</div>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="fig"><span class="lbl">PMI · PMBOK: 9 áreas de conocimiento</span>
+        <div class="chips"><span class="chip on">Integración</span><span class="chip">Alcance</span><span class="chip">Tiempo</span><span class="chip">Costos</span><span class="chip">Calidad</span><span class="chip">RR.HH.</span><span class="chip">Comunicaciones</span><span class="chip">Riesgos</span><span class="chip">Adquisiciones</span></div>
+        <p style="font-size:13px;margin-top:8px">Integración coordina a todas las demás. Alcance = todo el trabajo y <b>solo</b> ese trabajo.</p>
+      </div>
+      <div class="fig"><span class="lbl">Objetivos SMART</span>
+        <dl class="kv"><dt>S</dt><dd>específico</dd><dt>M</dt><dd>medible</dd><dt>A</dt><dd>alcanzable</dd><dt>R</dt><dd>realista / relevante</dd><dt>T</dt><dd>con plazo</dd></dl>
+      </div>
+    </div>
+
+    <h4>Esfuerzo ≠ duración ≠ tiempo calendario</h4>
+    <div class="fig">
+      <p style="margin-bottom:10px">Tarea de <b>16 horas-persona</b>, un programador de <b>8 h/día</b>, empieza un <b>viernes</b>:</p>
+      <div class="flow" style="gap:4px">
+        <div class="st" style="background:var(--u2);color:var(--paper);text-align:center"><b style="color:var(--paper)">Vie</b>trabaja 8 h</div>
+        <div class="st" style="text-align:center;opacity:.65"><b>Sáb</b>no</div>
+        <div class="st" style="text-align:center;opacity:.65"><b>Dom</b>no</div>
+        <div class="st" style="background:var(--u2);color:var(--paper);text-align:center"><b style="color:var(--paper)">Lun</b>trabaja 8 h</div>
+      </div>
+      <dl class="kv" style="margin-top:10px"><dt>Esfuerzo</dt><dd>16 h-persona (horas de trabajo totales)</dd><dt>Duración</dt><dd>16 ÷ 8 = <b>2 días laborables</b></dd><dt>Calendario</dt><dd><b>4 días</b> (incluye el fin de semana)</dd></dl>
+    </div>
+
+    <h4>Herramientas</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">WBS = qué · OBS = quién</span>
+        <svg viewBox="0 0 300 130" role="img" aria-label="Árbol WBS de una conferencia">
+          <rect x="95" y="4" width="110" height="22" rx="4" fill="var(--u2)"/><text x="150" y="19" text-anchor="middle" font-size="10" style="fill:var(--paper)">1.0 Conferencia</text>
+          <g stroke="var(--muted)"><line x1="150" y1="26" x2="150" y2="38"/><line x1="40" y1="38" x2="260" y2="38"/><line x1="40" y1="38" x2="40" y2="48"/><line x1="113" y1="38" x2="113" y2="48"/><line x1="187" y1="38" x2="187" y2="48"/><line x1="260" y1="38" x2="260" y2="48"/></g>
+          <g font-size="9"><rect x="8" y="48" width="64" height="20" rx="3" class="pap"/><text x="40" y="62" text-anchor="middle">1.1 Gestión</text><rect x="81" y="48" width="64" height="20" rx="3" class="pap"/><text x="113" y="62" text-anchor="middle">1.2 Logística</text><rect x="155" y="48" width="64" height="20" rx="3" class="pap"/><text x="187" y="62" text-anchor="middle">1.3 Marketing</text><rect x="228" y="48" width="64" height="20" rx="3" class="pap"/><text x="260" y="62" text-anchor="middle">1.4 Contenido</text>
+          <line x1="113" y1="68" x2="113" y2="80" stroke="var(--muted)"/><rect x="76" y="80" width="74" height="18" rx="3" fill="var(--accent-soft)" stroke="var(--line)"/><text x="113" y="92" text-anchor="middle">1.2.1 Lugar</text><rect x="76" y="102" width="74" height="18" rx="3" fill="var(--accent-soft)" stroke="var(--line)"/><text x="113" y="114" text-anchor="middle">1.2.2 Catering</text></g>
+        </svg>
+        <p style="font-size:13.5px">WBS: desglose jerárquico del alcance en <b>paquetes de trabajo</b>, orientado a entregables, <b>regla del 100 %</b>. No dice cuándo. OBS: organigrama del proyecto. Cruzadas dan la <b>matriz de responsabilidades</b>.</p>
+      </div>
+      <div class="fig"><span class="lbl">Gantt y camino crítico</span>
+        <svg viewBox="0 0 300 130" role="img" aria-label="Diagrama de Gantt con camino crítico resaltado">
+          <g font-size="9.5"><text x="4" y="22">Relevar</text><text x="4" y="46">Diseñar</text><text x="4" y="70">Comprar HW</text><text x="4" y="94">Programar</text><text x="4" y="118">Probar</text></g>
+          <g stroke="var(--line)"><line x1="70" y1="6" x2="70" y2="124"/><line x1="130" y1="6" x2="130" y2="124"/><line x1="190" y1="6" x2="190" y2="124"/><line x1="250" y1="6" x2="250" y2="124"/></g>
+          <rect x="70" y="12" width="45" height="14" rx="3" fill="var(--bad)"/>
+          <rect x="115" y="36" width="50" height="14" rx="3" fill="var(--bad)"/>
+          <rect x="115" y="60" width="30" height="14" rx="3" fill="var(--muted)"/><rect x="145" y="60" width="20" height="14" rx="3" fill="none" stroke="var(--muted)" stroke-dasharray="3 2"/>
+          <rect x="165" y="84" width="70" height="14" rx="3" fill="var(--bad)"/>
+          <rect x="235" y="108" width="45" height="14" rx="3" fill="var(--bad)"/>
+        </svg>
+        <p style="font-size:13.5px"><b style="color:var(--bad)">Rojo = camino crítico:</b> la secuencia <b>más larga y menos flexible</b>. Su duración es la del proyecto; cualquier atraso ahí atrasa todo. Para acortar el proyecto, hay que acortar el CC. La tarea gris tiene holgura (punteado).</p>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:10px"><b>Project charter</b> (acta de constitución): autoriza formalmente el proyecto; qué, por qué, quién y cuándo. Es la "partida de nacimiento". <b>Plan de proyecto:</b> documento maestro que integra los planes de alcance, cronograma, costos, calidad. <b>Scope creep:</b> corrupción del alcance; se evita con gestión formal de cambios.</p>
+    <p class="lead" style="margin-top:6px"><b>Estimar</b> con métricas históricas, experiencia personal, especialistas, test de tendencia y la WBS.</p>
+
+    <h4>Riesgos: 4 estrategias para los negativos</h4>
+    <div class="grid2">
+      <div class="fig"><dl class="kv">
+        <dt>Evitar</dt><dd>cambiar el plan y eliminar la amenaza (proveedor conocido aunque sea más caro)</dd>
+        <dt>Transferir</dt><dd>pasarle el impacto a un tercero (<b>seguro</b>)</dd>
+        <dt>Mitigar</dt><dd>bajar probabilidad o impacto (carpas por si llueve)</dd>
+        <dt>Aceptar</dt><dd>no hacer nada; riesgos chicos (orador 10 min tarde)</dd>
+      </dl></div>
+      <div class="fig"><span class="lbl">Calidad: 3 procesos</span>
+        <div class="flow arrow"><div class="st"><b>Planificar</b>estándares; costo/beneficio, benchmarking</div><div class="st"><b>QA</b>foco en <b>procesos</b>; auditorías, previene</div><div class="st"><b>QC</b>foco en <b>productos</b>; inspección, acepta o rechaza</div></div>
+      </div>
+    </div>
+
+    <h4>Gestión de cambios</h4>
+    <div class="flow arrow"><div class="st"><span class="n">1</span><b>Solicitud</b>formal</div><div class="st"><span class="n">2</span><b>Evaluar impacto</b>alcance, plazo, costo, calidad</div><div class="st"><span class="n">3</span><b>Comité de cambios</b>aprueba o rechaza</div><div class="st"><span class="n">4</span><b>Ajustar plan</b>y comunicar</div></div>
+
+    <h4>Seguimiento y cierre</h4>
+    <div class="grid2">
+      <p><b>Informe de avance:</b> resumen ejecutivo, estado de actividades, riesgos y problemas, atrasos y presupuesto. <b>Acta de certificación de hitos:</b> el cliente firma la aceptación de un entregable o fase.</p>
+      <p><b>Cierre:</b> cierre administrativo (contratos, facturas, archivo), revisión posimplementación, <b>acta de cierre</b> con <b>lecciones aprendidas</b>, reconocimiento y celebración.</p>
+    </div>
+    <p class="flag" style="font-style:normal">Desafíos típicos: objetivos poco claros, plazos irreales, recursos saturados, prioridades cambiantes, mala comunicación.</p>
+  </section>
+</div>
+
+<!-- ============ UNIDAD 3 ============ -->
+<div class="unit" style="--uc:var(--u3)">
+  <div class="unit-head"><span class="lbl">Unidad 3</span><h2>Sistemas de información</h2></div>
+
+  <!-- M9 -->
+  <section class="mod" id="m9" style="--uc:var(--u3)">
+    <div class="mod-head"><span class="mod-num">M9</span><h3>Sistemas de información (parte 1)</h3><span class="new">completado</span></div>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Dato → información</span>
+        <div class="flow arrow"><div class="st"><b>Dato</b>"150": hecho en bruto, sin contexto</div><div class="st"><b>Información</b>"150 unidades de X en agosto en Palermo": procesada, significativa, reduce la incertidumbre</div></div>
+      </div>
+      <div class="fig"><span class="lbl">Método vs procedimiento</span>
+        <p style="font-size:14px"><b>Método:</b> forma ordenada de hacer algo ("promediar parciales y TP"). <b>Procedimiento:</b> método estándar con instrucciones detalladas paso a paso (entrar al sistema, sumar, dividir por 3, registrar).</p>
+      </div>
+    </div>
+    <div class="trap">"Datos: conjunto de elementos que interactúan entre sí en un entorno cambiante para alcanzar un objetivo" → <b>Falso</b>. Esa es la definición de <b>sistema</b>.</div>
+
+    <h4>Sistema de información: componentes y beneficios</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Recolecta · procesa · almacena · distribuye</span>
+        <div class="chips"><span class="chip on">Hardware</span><span class="chip on">Software</span><span class="chip on">Datos</span><span class="chip on">Personas</span><span class="chip on">Procesos</span></div>
+        <p style="font-size:13.5px;margin-top:8px">Apoya operaciones, gestión y toma de decisiones.</p>
+      </div>
+      <div class="fig"><span class="lbl">Beneficios</span>
+        <ul class="tight"><li><b>Eficiencia:</b> más productividad, menos costos operacionales y fuerza laboral, control de gastos</li><li><b>Decisiones:</b> mejor información, análisis de tendencias</li><li><b>Estrategia:</b> nuevos productos, mejor relación con clientes (CRM)</li></ul>
+      </div>
+    </div>
+
+    <h4>Clasificación: quién lo usa y qué decide</h4>
+    <div class="grid2">
+      <div class="fig">
+        <div class="pyr">
+          <div style="width:40%;background:var(--u3)">DSS · estratégico</div>
+          <div style="width:68%;background:var(--u2)">MIS · táctico</div>
+          <div style="width:96%;background:var(--accent)">TPS · operativo</div>
+        </div>
+        <p style="font-size:13px;margin-top:8px;text-align:center">El MIS se alimenta de los datos del TPS.</p>
+      </div>
+      <div class="fig"><dl class="kv">
+        <dt>TPS</dt><dd>registra transacciones diarias. Rutina estructurada, rápido, confiable. <i>POS, cajero, nómina, reservas de vuelos, admisiones.</i></dd>
+        <dt>MIS</dt><dd>informes periódicos y resumidos para gerentes medios. Decisiones estructuradas, requerimientos anticipables. <i>Informe mensual de ventas, alerta de stock.</i></dd>
+        <dt>DSS</dt><dd>interactivo, "¿qué pasaría si…?", modelos. Decisiones no o semi estructuradas. <i>Dónde perforar un pozo, riesgo crediticio.</i></dd>
+      </dl></div>
+    </div>
+    <div class="scroll" style="margin-top:12px"><table>
+      <tr><th></th><th>TPS</th><th>MIS</th><th>DSS</th></tr>
+      <tr><td>Usuarios</td><td>operativos</td><td>gerentes medios</td><td>alta gerencia, analistas</td></tr>
+      <tr><td>Decisión</td><td>ninguna (registra)</td><td>estructurada</td><td>no / semi estructurada</td></tr>
+      <tr><td>Entrada</td><td>transacciones</td><td>resúmenes del TPS</td><td>datos internos, externos y modelos</td></tr>
+      <tr><td>Salida</td><td>registros detallados</td><td>informes resumidos</td><td>escenarios, proyecciones</td></tr>
+      <tr><td>Horizonte</td><td>pasado y presente inmediato</td><td>pasado y presente</td><td>futuro</td></tr>
+    </table></div>
+    <p class="lead" style="margin-top:10px">El área de <b>Organización y Métodos</b> de TIC analiza estructura y procedimientos para optimizar. Laudon: "las empresas exitosas aprenden a usar la tecnología para sacar provecho en sus negocios".</p>
+  </section>
+
+  <!-- M10 -->
+  <section class="mod" id="m10" style="--uc:var(--u3)">
+    <div class="mod-head"><span class="mod-num">M10</span><h3>Sistemas de información (parte 2)</h3><span class="new">completado</span></div>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Más tipos de sistemas en la empresa</span>
+        <dl class="kv"><dt>ESS</dt><dd>apoyo a ejecutivos: decisiones no rutinarias con juicio de valor</dd><dt>ERP</dt><dd>integra manufactura, finanzas, ventas y marketing en un solo software</dd></dl>
+      </div>
+      <div class="fig"><span class="lbl">Proceso de negocio: cruza áreas</span>
+        <div class="flow arrow"><div class="st"><b>Ventas</b>carga pedido</div><div class="st"><b>Almacén</b>prepara</div><div class="st"><b>Contab.</b>factura</div><div class="st"><b>Envíos</b>despacha</div></div>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:10px"><b>Infraestructura de TI:</b> hardware, software, almacenamiento de datos, redes y telecomunicaciones, <b>y las personas</b> que la operan. Cambios actuales: plataformas digitales, apps en línea, nube (SaaS).</p>
+    <div class="chips" style="margin-top:8px"><span class="chip"><b>Programador</b> escribe el software</span><span class="chip"><b>Analista</b> traduce negocio ↔ sistemas</span><span class="chip"><b>Gerente de SI</b> lidera equipos</span><span class="chip"><b>CIO</b> supervisa la tecnología</span><span class="chip"><b>CSO / CISO</b> seguridad de la información</span></div>
+
+    <h4>Ciclo de vida del desarrollo de sistemas (CVDS)</h4>
+    <div class="flow arrow">
+      <div class="st"><span class="n">1</span><b>Investigación y análisis</b></div><div class="st"><span class="n">2</span><b>Requerimientos</b></div><div class="st"><span class="n">3</span><b>Diseño</b></div><div class="st"><span class="n">4</span><b>Desarrollo</b></div><div class="st"><span class="n">5</span><b>Prueba</b></div><div class="st"><span class="n">6</span><b>Implantación</b></div><div class="st"><span class="n">7</span><b>Mantenimiento</b></div>
+    </div>
+    <p class="flag" style="font-style:normal">El análisis es la fase más crítica: un error ahí casi asegura el fracaso.</p>
+
+    <h4>Técnicas de relevamiento</h4>
+    <p class="lead" style="margin-bottom:10px">Existen porque el analista no conoce el trabajo y el usuario no sabe qué información necesita el analista: son un puente de comunicación.</p>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Entrevistas</span><p style="font-size:14px"><b>No estructurada</b> (explorar, al principio) o <b>estructurada</b> (preguntas fijas, comparables). Plan: organigrama, a quién y en qué orden, aprobación, agendar, registrar, enviar lo relevado. Problemas: persona o momento equivocado, malas preguntas, fricción, llevan tiempo, poca cantidad de información.</p></div>
+      <div class="fig"><span class="lbl">Cuestionarios</span><p style="font-size:14px">Cuando hay <b>muchos usuarios</b>, <b>dispersos</b>, hay que <b>cuantificar</b> o se quiere <b>anonimato</b>. Abiertos (describa, explique) o cerrados (choice, sí/no, semáforo).</p></div>
+      <div class="fig"><span class="lbl">Observación</span><p style="font-size:14px"><b>Directa</b> (planificada) o <b>indirecta</b> (espontánea). No interferir, elegir el momento. <b>Efecto Hawthorne:</b> la gente cambia su conducta cuando sabe que la observan.</p></div>
+      <div class="fig"><span class="lbl">Revisión de registros</span><p style="font-size:14px">Manuales, documentos, comprobantes (facturas, remitos), reportes, sistemas actuales y otras fuentes (web, folletos). Muestra cómo <i>debería</i> funcionar la organización.</p></div>
+    </div>
+
+    <h4>Modelo lógico vs modelo físico</h4>
+    <div class="grid2">
+      <div class="fig" style="border-color:var(--u3)"><span class="lbl">Lógico · el QUÉ · plano del arquitecto</span><p style="font-size:14px">Modelo conceptual entre usuario y especialista, <b>independiente de la tecnología</b>. Define fuentes y destinos, flujos de información, procesos de transformación, qué se almacena y el formato de los datos.</p></div>
+      <div class="fig" style="border-color:var(--u3)"><span class="lbl">Físico · el CÓMO · plano del ingeniero</span><p style="font-size:14px">Especificaciones completas para <b>construir</b>, atendiendo límites tecnológicos y humanos. Define entradas, salidas, pantallas, base de datos, procesos, hardware y software, performance, control y seguridad.</p></div>
+    </div>
+
+    <h4>Diseño de datos: normalización</h4>
+    <div class="flow arrow">
+      <div class="st"><b>1FN</b>todo bidimensional, sin grupos repetitivos</div>
+      <div class="st"><b>2FN</b>quitar datos que no dependen de <b>toda</b> la clave (dependencia parcial)</div>
+      <div class="st"><b>3FN</b>quitar dependencias <b>transitivas</b> (NombreCliente depende de ClienteID, no del pedido)</div>
+    </div>
+    <p class="flag" style="font-style:normal">Para qué: representar relaciones, recuperar fácil, simplificar el mantenimiento, evitar reestructurar. Archivos: maestros, de transacciones, reportes, resguardo.</p>
+    <p class="lead" style="margin-top:8px"><b>Análisis de hechos</b> al diseñar: capacidad, control, accesibilidad de la información y complejidad (esta última genera problemas en las otras tres; se resuelve simplificando, dividiendo o cambiando la secuencia).</p>
+
+    <h4>Pruebas</h4>
+    <div class="grid2">
+      <div class="fig"><dl class="kv"><dt>De código</dt><dd><b>caja blanca</b>: examina la lógica interna, ramas y bucles</dd><dt>De especificación</dt><dd><b>caja negra</b>: resultados frente a requisitos, sin ver el código</dd></dl></div>
+      <div class="fig"><span class="lbl">Pruebas especiales</span>
+        <div class="chips"><span class="chip">Carga máxima</span><span class="chip">Almacenamiento</span><span class="chip">Tiempo de ejecución</span><span class="chip">Recuperación (backups)</span><span class="chip">Procedimientos (documentación)</span><span class="chip">Factores humanos (usabilidad)</span></div></div>
+    </div>
+
+    <h4>Puesta en marcha y después</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Estrategias de conversión</span>
+        <dl class="kv"><dt>Paralela</dt><dd>viejo y nuevo a la vez. La más <b>segura</b> y la más <b>cara</b></dd><dt>Gradual</dt><dd>por módulos o departamentos</dd><dt>Piloto</dt><dd>todo el sistema en una parte (una sucursal)</dd><dt>Abrupta</dt><dd>big bang. La más <b>riesgosa</b> y rápida</dd></dl>
+      </div>
+      <div class="fig"><span class="lbl">Mantenimiento</span>
+        <div class="bar" role="img" aria-label="Correctivo 20, adaptativo 20, perfectivo 60">
+          <span style="flex:20;background:var(--bad)">Corr. 20 %</span><span style="flex:20;background:var(--warn)">Adapt. 20 %</span><span style="flex:60;background:var(--accent)">Perfectivo 60 %</span>
+        </div>
+        <p style="font-size:13.5px;margin-top:8px"><b>Correctivo:</b> bugs. <b>Adaptativo:</b> cambios de entorno (SO, ley, HW). <b>Perfectivo:</b> mejoras pedidas por usuarios, performance.</p>
+      </div>
+    </div>
+    <h4>Entornos</h4>
+    <div class="flow arrow"><div class="st"><b>DEV</b>programadores; inestable</div><div class="st"><b>QA</b>réplica real; testers validan</div><div class="st"><b>PROD</b>usuarios reales; estable y protegido</div></div>
+    <p class="lead" style="margin-top:10px"><b>Seguimiento y control:</b> observar el sistema en operación para ver si cumple su objetivo; revisión administrativa, de HW/SW y de documentación, e informe final de posimplementación.</p>
+  </section>
+
+  <!-- M11 -->
+  <section class="mod" id="m11" style="--uc:var(--u3)">
+    <div class="mod-head"><span class="mod-num">M11</span><h3>El proceso de desarrollo</h3><span class="new">completado</span></div>
+    <h4>Las actividades del proceso secuencial</h4>
+    <div class="flow arrow">
+      <div class="st"><span class="n">1</span><b>Análisis y requerimientos</b>el QUÉ; termina documentado</div>
+      <div class="st"><span class="n">2</span><b>Diseño</b>el CÓMO; modelos lógico y físico</div>
+      <div class="st"><span class="n">3</span><b>Programación</b>traduce el diseño a código</div>
+      <div class="st"><span class="n">4</span><b>Prueba</b>detectar cada error antes de entregar</div>
+      <div class="st"><span class="n">5</span><b>Conversión</b>pasar del viejo al nuevo; <b>capacitación</b></div>
+      <div class="st"><span class="n">6</span><b>Producción y mantenimiento</b>operar y modificar</div>
+    </div>
+    <div class="trap">"¿En qué actividad se organiza y realiza la capacitación a usuarios y personal de sistemas?" → <b>Conversión</b>. No producción, ni programación, ni pruebas.</div>
+    <p class="flag">Hay otros modelos posteriores al secuencial; se elige según el tipo y tamaño del sistema.</p>
+
+    <div class="grid2" style="margin-top:12px">
+      <div class="fig"><span class="lbl">Relevamiento y planificación</span>
+        <p style="font-size:14px">Relevamiento preliminar (necesidad, viabilidad, riesgos), objetivos y <b>alcance</b> (qué sí y qué <b>no</b> hará), plan de trabajo.</p>
+      </div>
+      <div class="fig"><span class="lbl">Requerimientos = necesidades del usuario</span>
+        <ul class="tight"><li>Comprensión del proceso</li><li>Frecuencia y volumen</li><li>Controles</li><li>Requisitos de transacciones</li><li>Requisitos de decisión</li></ul>
+        <p style="font-size:13px;margin-top:6px">Técnicas: entrevistas, cuestionarios, revisión de registros, observación.</p>
+      </div>
+    </div>
+
+    <h4>Diseño: los dos modelos (pregunta de desarrollo del final)</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Modelo físico</span><p style="font-size:14px">Objetivo: generar las <b>especificaciones completas</b> para construir el sistema y atender las <b>limitaciones tecnológicas y humanas</b>.</p></div>
+      <div class="fig"><span class="lbl">Modelo lógico</span><p style="font-size:14px">Objetivo: construir un <b>modelo conceptual entre usuario y especialista</b> que represente la solución propuesta, <b>independiente de lo físico</b>.</p></div>
+    </div>
+    <p class="flag" style="font-style:normal">Objetivos del análisis y diseño: relevamiento detallado, formular y evaluar alternativas, formular ambos modelos, evaluar el riesgo de la aplicación.</p>
+
+    <h4>Conversión: comparación</h4>
+    <div class="scroll"><table>
+      <tr><th>Estrategia</th><th>Qué es</th><th>Ventaja</th><th>Desventaja</th></tr>
+      <tr><td><b>Paralela</b></td><td>viejo y nuevo funcionan juntos un tiempo</td><td>máxima seguridad</td><td>muy cara, doble trabajo</td></tr>
+      <tr><td><b>Reemplazo directo</b></td><td>se apaga el viejo y se enciende el nuevo</td><td>rápida y barata</td><td>muy riesgosa, sin vuelta atrás</td></tr>
+      <tr><td><b>Piloto</b></td><td>en un área chica (una sucursal) y después se extiende</td><td>prueba real y controlada</td><td>implementación total más lenta</td></tr>
+    </table></div>
+
+    <h4>Después del lanzamiento</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Evaluación del sistema: objetivos</span>
+        <ul class="tight"><li>Detectar a tiempo actitudes negativas</li><li>Verificar los objetivos iniciales</li><li>Medir la satisfacción de los usuarios</li><li>Detectar necesidades de capacitación</li><li>Corregir a tiempo</li></ul>
+      </div>
+      <div class="fig"><span class="lbl">Plan de contingencia: continuidad del negocio</span>
+        <div class="flow arrow" style="font-size:12px"><div class="st"><b>Análisis de riesgo</b></div><div class="st"><b>Plan</b></div><div class="st"><b>Prueba</b> simulacros</div><div class="st"><b>Distribución</b></div><div class="st"><b>Aplicación</b></div><div class="st"><b>Revisión</b></div></div>
+        <p style="font-size:13px;margin-top:6px">Ante desastres naturales, cortes de suministros, intrusiones, picos de carga, fallas de equipos.</p>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:10px"><b>Niveles de prueba</b> en la práctica: unitarias → integración → sistema → aceptación del usuario (UAT).</p>
+  </section>
+
+  <!-- M12 -->
+  <section class="mod" id="m12" style="--uc:var(--u3)">
+    <div class="mod-head"><span class="mod-num">M12</span><h3>Comunicación oral y escrita</h3><span class="new">completado</span></div>
+    <div class="fig"><span class="lbl">Proceso de comunicación: un circuito</span>
+      <svg viewBox="0 0 520 140" role="img" aria-label="Emisor, mensaje, medio, receptor y retroalimentación en círculo">
+        <g font-size="11.5" font-weight="700">
+          <rect x="6" y="38" width="92" height="42" rx="8" fill="var(--u3)"/><text x="52" y="56" text-anchor="middle" style="fill:var(--paper)">Emisor</text><text x="52" y="71" text-anchor="middle" font-size="9.5" font-weight="400" style="fill:var(--paper)">codifica</text>
+          <rect x="138" y="38" width="92" height="42" rx="8" class="pap"/><text x="184" y="56" text-anchor="middle">Mensaje</text><text x="184" y="71" text-anchor="middle" font-size="9.5" font-weight="400" class="m">el informe</text>
+          <rect x="270" y="38" width="92" height="42" rx="8" class="pap"/><text x="316" y="56" text-anchor="middle">Medio</text><text x="316" y="71" text-anchor="middle" font-size="9.5" font-weight="400" class="m">el e-mail</text>
+          <rect x="402" y="38" width="108" height="42" rx="8" fill="var(--u3)"/><text x="456" y="56" text-anchor="middle" style="fill:var(--paper)">Receptor</text><text x="456" y="71" text-anchor="middle" font-size="9.5" font-weight="400" style="fill:var(--paper)">decodifica</text>
+        </g>
+        <g stroke="var(--ink)" stroke-width="1.5" fill="none"><path d="M98 59h36M230 59h36M362 59h36"/><path d="M456 80v34H52V84"/></g>
+        <path d="M128 54l6 5-6 5M260 54l6 5-6 5M392 54l6 5-6 5M47 90l5-6 5 6" stroke="var(--ink)" fill="none" stroke-width="1.5"/>
+        <text x="254" y="132" text-anchor="middle" font-size="11" font-weight="600">Retroalimentación: cierra el círculo. Sin escucha no hay comunicación.</text>
+      </svg>
+    </div>
+
+    <h4>Oratoria: hablar con elocuencia para persuadir o convencer</h4>
+    <div class="grid2">
+      <div class="fig"><span class="lbl">Bases del estilo</span>
+        <div class="chips"><span class="chip">Claridad</span><span class="chip">Sencillez</span><span class="chip">Concisión</span><span class="chip">Coherencia</span><span class="chip">Fluidez</span><span class="chip">Naturalidad</span><span class="chip">Impacto</span></div>
+        <p style="font-size:13px;margin-top:8px">Formas: conferencias, exposiciones, discursos, disertaciones. Lenguaje oral, escrito, gestual y gráfico.</p>
+      </div>
+      <div class="fig"><span class="lbl">Preparación = 90 % del éxito</span>
+        <div class="flow arrow" style="font-size:12.5px"><div class="st"><b>Tema y objetivo</b></div><div class="st"><b>Auditorio y contexto</b></div><div class="st"><b>Investigar y organizar</b></div><div class="st"><b>Practicar</b> y medir el tiempo</div></div>
+        <p style="font-size:13px;margin-top:6px">Respiración diafragmática, relajarse, no respirar por la boca, ropa cómoda, practicar el guion.</p>
+      </div>
+    </div>
+    <h4>Estructura de un texto o discurso</h4>
+    <div class="flow arrow"><div class="st"><b>Introducción</b>captar atención, tema central</div><div class="st"><b>Cuerpo</b>ideas principales y secundarias, datos, ejemplos</div><div class="st"><b>Conclusión</b>resumen, cierre, llamado a la acción</div></div>
+
+    <h4>Comunicación escrita</h4>
+    <p class="lead">Sin gestos ni tono: la puntuación reemplaza la entonación, las frases van completas y hay que evitar ambigüedades. Un informe es objetivo: hechos sin emociones ni interés personal.</p>
+    <div class="grid2" style="margin-top:10px">
+      <div class="fig"><span class="lbl">Cualidades de la redacción</span>
+        <div class="chips"><span class="chip">Claridad</span><span class="chip">Precisión</span><span class="chip">Brevedad</span><span class="chip">Concisión</span><span class="chip">Sencillez</span><span class="chip">Naturalidad</span><span class="chip">Exactitud</span><span class="chip">Corrección</span><span class="chip">Fluidez</span><span class="chip">Originalidad</span><span class="chip">Estilo personal</span></div>
+      </div>
+      <div class="fig"><span class="lbl">Tipos en la empresa</span>
+        <dl class="kv"><dt>Interna formal</dt><dd>memorándums, informes, actas, boletines</dd><dt>Interna informal</dt><dd>eventos, reuniones sociales, deportes</dd><dt>Externa</dt><dd>relaciones públicas, institucional, publicidad</dd></dl>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="fig"><span class="lbl">Redactar un informe</span>
+        <div class="flow arrow" style="font-size:12.5px"><div class="st"><b>Definir el problema</b>alcance, antecedentes</div><div class="st"><b>Bosquejo</b>ideas en frases clave</div><div class="st"><b>Agenda</b>cronograma, target date</div></div>
+      </div>
+      <div class="fig"><span class="lbl">Documentación técnica y comercial</span>
+        <p style="font-size:13.5px">Manuales de organización, de procedimientos y de usuario (ver M6). Documentos comerciales: factura, notas de débito y crédito, recibo, remito, orden de compra, orden de pago, pagaré, cheque, contratos.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ DESARROLLO ============ -->
+<section id="dev" style="margin-top:44px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 56px)">
+  <div class="unit-head" style="--uc:var(--accent)"><span class="lbl">Para escribir</span><h2 style="color:var(--accent)">Preguntas de desarrollo</h2></div>
+  <p class="lead" style="margin-top:10px;max-width:68ch">Respondé en voz alta y recién después abrí la respuesta. Las marcadas como "final" salieron en finales anteriores.</p>
+  <details class="dev"><summary>¿Qué son los cursogramas y para qué sirven?<span class="src">final</span></summary><div class="ans">Representaciones gráficas de la secuencia de operaciones de un circuito de la empresa, ordenada y con símbolos acordados (IRAM 34.501). Sirven para evitar que cada uno haga lo que quiera, para mejorar el control a futuro y para darle un orden racional a los procesos. Permiten detectar deficiencias, controles débiles, tareas duplicadas y fallas de relevamiento.</div></details>
+  <details class="dev"><summary>¿Cuáles son las pautas para diagramar un cursograma?<span class="src">final</span></summary><div class="ans">Definir la simbología previamente; diagramar en cascada; usar conector si continúa en otro cursograma; numerar las copias de cada comprobante; numerar los procesos; no escribir fuera del cursograma; no usar narrativas.</div></details>
+  <details class="dev"><summary>Detallá las habilidades de un líder.<span class="src">final</span></summary><div class="ans">Liderazgo (influir para lograr metas), motivación (entender qué moviliza al equipo), comunicación (compartir significados y dar feedback), delegación (asignar autoridad y responsabilidad), negociación (resolver conflictos con acuerdos) y toma de decisiones.</div></details>
+  <details class="dev"><summary>Detallá las etapas del proceso racional de toma de decisiones.<span class="src">final</span></summary><div class="ans">1) Definir el problema. 2) Analizarlo. 3) Evaluar las alternativas. 4) Elegir la alternativa. 5) Aplicar la decisión. Luego se monitorean los resultados para ajustar.</div></details>
+  <details class="dev"><summary>Definí un equipo de trabajo.<span class="src">final</span></summary><div class="ans">Dos o más personas que interactúan y se coordinan para lograr un objetivo común. Hay sinergia (2+2=5), responsabilidad individual y mutua, y liderazgo compartido.</div></details>
+  <details class="dev"><summary>Detallá y explicá los tipos de equipos formales.<span class="src">final</span></summary><div class="ans">Son los que establece la organización. <b>Grupos de trabajo:</b> un gerente y quienes le reportan; figuran en el organigrama (Gerencia de Créditos). <b>Task force:</b> temporales y multifuncionales, para resolver un problema específico; se disuelven al terminar. <b>Comités:</b> en general duraderos, para temas estratégicos, operativos, comerciales o legales; no figuran en el organigrama.</div></details>
+  <details class="dev"><summary>¿Qué modelos se generan en la actividad de diseño?<span class="src">final</span></summary><div class="ans">El <b>físico</b>, cuyo objetivo es generar las especificaciones completas para construir el sistema y atender las limitaciones tecnológicas y humanas. El <b>lógico</b>, cuyo objetivo es construir un modelo conceptual entre usuario y especialista que represente la solución propuesta, independiente de los aspectos físicos.</div></details>
+  <details class="dev"><summary>Mencioná dos ventajas de las tecnologías de la información.<span class="src">final</span></summary><div class="ans">Ahorro y eliminación de costos, e incremento de la funcionalidad. También valen eliminación de riesgo y ser una herramienta operacional.</div></details>
+  <details class="dev"><summary>Diferenciá esfuerzo, duración y tiempo calendario con un ejemplo.</summary><div class="ans">Esfuerzo: horas-persona totales (16 h). Duración: días laborables según los recursos (16 ÷ 8 h/día = 2 días). Tiempo calendario: lapso real incluyendo días no laborables (si empieza el viernes, termina el lunes: 4 días).</div></details>
+  <details class="dev"><summary>¿Qué es el camino crítico y por qué importa?</summary><div class="ans">La secuencia de tareas más larga y menos flexible del proyecto. Su duración es la del proyecto, cualquier atraso en una de sus tareas atrasa el final, y la única forma de acortar el proyecto es acortarlo. Por eso concentra la atención de la gerencia.</div></details>
+  <details class="dev"><summary>Explicá las estrategias de respuesta a riesgos.</summary><div class="ans">Evitar (cambiar el plan para eliminar la amenaza), transferir (pasar el impacto a un tercero, como un seguro), mitigar (reducir probabilidad o impacto, como poner carpas) y aceptar (asumir riesgos de bajo impacto).</div></details>
+  <details class="dev"><summary>Compará TPS, MIS y DSS.</summary><div class="ans">TPS: nivel operativo, registra transacciones rutinarias con rapidez y confiabilidad (cajero automático). MIS: nivel táctico, informes periódicos y resumidos a partir del TPS para decisiones estructuradas (informe mensual de ventas). DSS: nivel estratégico, interactivo, simula escenarios para decisiones no estructuradas (dónde perforar un pozo).</div></details>
+  <details class="dev"><summary>Explicá las técnicas de relevamiento y cuándo usar cada una.</summary><div class="ans">Entrevistas (estructuradas o no) para información profunda de pocas personas. Cuestionarios para muchos usuarios, dispersos, cuando hay que cuantificar o se quiere anonimato. Observación (directa o indirecta) para ver el flujo real, teniendo en cuenta el efecto Hawthorne. Revisión de registros (manuales, comprobantes, reportes) para ver el funcionamiento formal.</div></details>
+  <details class="dev"><summary>¿Qué es la entropía y qué pasa en sistemas abiertos y cerrados?</summary><div class="ans">El desgaste del sistema por el tiempo o su funcionamiento; los sistemas tienden al caos. En un sistema cerrado la entropía siempre es positiva. En los abiertos (biológicos o sociales) puede reducirse o volverse negativa: el sistema se organiza mejor y transforma recursos.</div></details>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz">
+  <div class="unit-head" style="--uc:var(--accent)"><span class="lbl">Choice y V/F</span><h2 style="color:var(--accent)">Simulacro</h2></div>
+  <div class="qbar" role="group" aria-label="Filtrar por unidad">
+    <button type="button" data-f="all" aria-pressed="true">Todo</button>
+    <button type="button" data-f="1">Unidad 1</button>
+    <button type="button" data-f="2">Unidad 2</button>
+    <button type="button" data-f="3">Unidad 3</button>
+    <button type="button" data-f="final">Solo de finales</button>
+    <span class="score" id="score" aria-live="polite"></span>
+  </div>
+  <div class="qcard" id="qcard">
+    <div class="qmeta"><span id="qmod"></span><span id="qpos"></span></div>
+    <p class="qtext" id="qtext"></p>
+    <div class="opts" id="opts"></div>
+    <div class="why" id="why" hidden></div>
+    <div class="qnav">
+      <button type="button" id="prev">← Anterior</button>
+      <button type="button" id="shuffle">Mezclar y reiniciar</button>
+      <button type="button" id="next">Siguiente →</button>
+    </div>
+  </div>
+</section>
+
+<footer>Armado a partir de los apuntes de la cátedra (módulos 1 a 12) y de tres finales viejos resueltos por estudiantes. Donde un tema no está en los apuntes, se aclara.</footer>
+</main>
+
+<script>
+const Q=[
+ // [modulo, unidad, fromFinal, pregunta, opciones, indiceCorrecto, explicación]
+ ["M2",1,1,"Los comités figuran en el organigrama de la empresa.",["Verdadero","Falso"],1,"Son equipos formales, pero no figuran en el organigrama porque no son una función operativa."],
+ ["M1",1,1,"Estructura lineal: aquella donde no se encuentran tramos administrativos definidos, también llamada piramidal.",["Verdadero","Falso"],0,"Es la definición de la estructura lineal: autoridad directa, sin tramos administrativos."],
+ ["M1",1,1,"División del trabajo: forma en que se agrupan departamentos o gerencias con actividades similares o relación lógica para un objetivo común.",["Verdadero","Falso"],1,"Eso es departamentalización. La división del trabajo parte una tarea en subtareas."],
+ ["M5",2,1,"Los niveles de estrategia son:",["2","3","4","5"],1,"Corporativo, de unidad de negocios y funcional."],
+ ["M7",2,1,"Sobre los sistemas actúan dos fuerzas: una evita los cambios bruscos y otra impulsa a cambiar en forma lenta y evolutiva.",["Verdadero","Falso"],0,"Así los sistemas tienden a mantenerse en equilibrio."],
+ ["M2",1,1,"¿Cuál de los siguientes es un tipo de equipo informal?",["Grupo de trabajo","Task force","Grupo de estudio","Todas las anteriores"],2,"Grupo de trabajo y task force son formales. El grupo de estudio surge espontáneamente."],
+ ["M3",1,1,"Autoridad: capacidad para ejercer influencia, para cambiar actitudes o conductas de personas o grupos.",["Verdadero","Falso"],1,"Esa es la definición de poder. La autoridad es poder legitimado por el cargo."],
+ ["M11",3,1,"¿En qué actividad del proceso de desarrollo se organiza y realiza la capacitación a usuarios y personal de sistemas?",["Conversión","Producción y mantenimiento","Programación","Pruebas"],0,"La capacitación es parte de pasar del sistema viejo al nuevo: la conversión."],
+ ["M7",2,1,"Una ventaja de la tecnología de la información es que brinda herramientas que permiten la operación de las empresas.",["Verdadero","Falso"],0,"Es la ventaja de herramienta operacional, junto con eliminar riesgo, sumar funcionalidad y ahorrar costos."],
+ ["M2",1,1,"Un equipo atraviesa un período de orientación y aclimatación. ¿En qué etapa está?",["Tormentosa","Disolutiva","Activa","Formativa"],3,"La etapa formativa es la de orientación inicial."],
+ ["M1",1,1,"¿Cuál no es un tipo de estructura organizacional clásica?",["Funcional","Por producto/mercado","Lineal","Horizontal"],3,"Las clásicas son lineal, funcional, por producto/mercado y matricial."],
+ ["M5",2,1,"¿Cuál es una de las fases del proceso de control de Mockler?",["Establecer la misión de la compañía","Medir los resultados","Contratar auditorías internas y externas","Identificar oportunidades"],1,"Las fases son: establecer parámetros, medir, evaluar y retroalimentar."],
+ ["M6",2,1,"Un objetivo directo de tener circuitos administrativos bien definidos es:",["Identificar oportunidades","Identificar amenazas","Detectar fallas de relevamiento","Fijar la misión"],2,"Objetivos: brindar información, detectar deficiencias y controles débiles, evitar duplicidad y detectar fallas de relevamiento."],
+ ["M9",3,1,"Datos: conjunto de elementos que interactúan entre sí en un entorno cambiante para alcanzar un objetivo.",["Verdadero","Falso"],1,"Esa es la definición de sistema. Los datos son hechos sin procesar."],
+ ["M4",1,1,"En la pirámide de Maslow, ¿cuál está más cerca de la base?",["Estima","Pertenencia","Autorrealización","Seguridad"],3,"Base a cima: fisiológicas, seguridad, sociales, estima, autorrealización."],
+ ["M5",2,1,"¿Por qué se requiere control en una organización?",["El mejor plan se puede desviar","Para vigilar los cambios del ambiente","Todas las anteriores"],2,"Ambas razones son válidas."],
+ ["M7",2,0,"¿En qué tipo de sistema la entropía puede volverse negativa?",["Cerrado","Abierto (biológico o social)","En ninguno","Solo en los informáticos"],1,"En los cerrados siempre es positiva; los abiertos pueden organizarse mejor."],
+ ["M7",2,0,"La sinergia se expresa como:",["El todo es igual a la suma de sus partes","2 + 2 = 5: el todo es distinto de la suma","El sistema tiende al desorden","La salida vuelve como entrada"],1,"Justifica la existencia del sistema. El desorden es entropía; la salida que vuelve es retroalimentación."],
+ ["M7",2,0,"Un banco acumula las transacciones del día y las procesa juntas a la madrugada. Es procesamiento:",["En línea","Interactivo","Por lotes","En paralelo"],2,"Batch: se acumula y se procesa sin atención continua del operador."],
+ ["M7",2,0,"Las cuatro disciplinas de Senge para una organización inteligente incluyen:",["Visión compartida","Planificación estratégica","Control presupuestario","Supervisión directa"],0,"Dominio personal, modelos mentales, visión compartida y aprendizaje en equipo."],
+ ["M8",2,0,"El camino crítico es:",["La secuencia más corta","La secuencia más larga y menos flexible","Las tareas más caras","Las tareas con más holgura"],1,"Determina la duración del proyecto; cualquier atraso ahí atrasa todo."],
+ ["M8",2,0,"Tarea de 16 h-persona, 1 persona a 8 h/día, empieza un viernes. ¿Duración y tiempo calendario?",["2 y 2 días","2 y 4 días","4 y 4 días","16 y 4 días"],1,"Duración: 2 días laborables. Calendario: de viernes a lunes, 4 días."],
+ ["M8",2,0,"Contratar un seguro para posibles accidentes en un evento es:",["Evitar","Transferir","Mitigar","Aceptar"],1,"El riesgo sigue existiendo, pero el impacto económico pasa a la aseguradora."],
+ ["M8",2,0,"El aseguramiento de calidad (QA) se enfoca en:",["Los productos","Los procesos","Los proveedores","El presupuesto"],1,"QA audita procesos para prevenir; QC inspecciona productos para detectar defectos."],
+ ["M8",2,0,"¿Qué define la WBS?",["Quién hace cada tarea","Cuándo se hace cada tarea","Qué trabajo hay que hacer","Cuánto cuesta"],2,"WBS = qué (orientada a entregables, regla del 100 %). OBS = quién. Gantt = cuándo."],
+ ["M8",2,0,"El documento que autoriza formalmente un proyecto es:",["Plan de proyecto","Project charter","Informe de avance","Acta de cierre"],1,"El acta de constitución es la partida de nacimiento del proyecto."],
+ ["M8",2,0,"La factibilidad que pregunta si el proyecto se integra con las operaciones actuales es la:",["Técnica","Económica","Operativa","Legal"],2,"Técnica: tecnología y conocimiento. Económica: beneficios vs costos. Operativa: integración."],
+ ["M9",3,0,"Informe mensual de ventas por tienda para un gerente regional, comparado con el año anterior:",["TPS","MIS","DSS","ERP"],1,"Informe periódico y resumido para un gerente medio, con datos del TPS."],
+ ["M9",3,0,"Un sistema interactivo que simula escenarios para decidir dónde abrir sucursales es un:",["TPS","MIS","DSS","Sistema batch"],2,"Decisión única, no estructurada, con '¿qué pasaría si…?'."],
+ ["M9",3,0,"Un sistema de reservas de vuelos es un:",["TPS","MIS","DSS","ESS"],0,"Gran volumen de transacciones rutinarias, rápido y confiable."],
+ ["M10",3,0,"¿Qué tipo de mantenimiento ocupa cerca del 60 %?",["Correctivo","Adaptativo","Perfectivo","Preventivo"],2,"Correctivo 20 %, adaptativo 20 %, perfectivo 60 %."],
+ ["M10",3,0,"La prueba de especificación (caja negra):",["Examina la lógica interna del código","Verifica resultados frente a requisitos sin ver el código","Prueba backups","Prueba la documentación"],1,"La de código es caja blanca; backups es recuperación; documentación es de procedimientos."],
+ ["M10",3,0,"El efecto Hawthorne es un riesgo de la técnica de:",["Cuestionario","Observación","Revisión de registros","Entrevista estructurada"],1,"La gente cambia su conducta cuando sabe que la observan."],
+ ["M10",3,0,"Hay 300 usuarios en distintas provincias y querés respuestas anónimas y cuantificables. Usás:",["Entrevistas","Cuestionarios","Observación directa","Revisión de manuales"],1,"Muchos usuarios, dispersos, anonimato y cuantificación."],
+ ["M10",3,0,"La conversión más segura pero más costosa es la:",["Abrupta","Piloto","Paralela","Gradual"],2,"Viejo y nuevo conviven: si falla el nuevo, el viejo sigue."],
+ ["M10",3,0,"La 3FN elimina:",["Grupos repetitivos","Dependencias parciales de la clave","Dependencias transitivas","Las claves primarias"],2,"1FN: bidimensional. 2FN: dependencias parciales. 3FN: transitivas."],
+ ["M10",3,0,"El entorno donde trabajan los usuarios reales es:",["DEV","QA","PROD","Staging de testers"],2,"Producción debe ser estable y estar protegida."],
+ ["M11",3,0,"El modelo lógico se caracteriza por:",["Definir el hardware a usar","Ser independiente de los aspectos físicos y tecnológicos","Especificar las tablas y tipos de datos","Atender limitaciones humanas y tecnológicas"],1,"El lógico es el qué, entre usuario y especialista. El físico es el cómo."],
+ ["M11",3,0,"El reemplazo directo se caracteriza por:",["Máxima seguridad","Ser rápido pero muy riesgoso","Probar en una sucursal","Duplicar el trabajo"],1,"No hay vuelta atrás si algo sale mal."],
+ ["M12",3,0,"El elemento que cierra el círculo de la comunicación es:",["El medio","El mensaje","La retroalimentación","El emisor"],2,"Permite saber si el mensaje se comprendió. Sin escucha no hay retroalimentación."],
+ ["M12",3,0,"Un memorándum es comunicación:",["Interna formal","Interna informal","Externa","Institucional"],0,"Memos, informes, actas y boletines son internos formales."],
+ ["M12",3,0,"En una comunicación, el e-mail que lleva un informe es:",["El mensaje","El medio","El receptor","La retroalimentación"],1,"El informe es el mensaje; el correo es el canal."],
+ ["M6",2,0,"En un cursograma, el triángulo con la punta hacia abajo indica:",["Archivo transitorio","Archivo definitivo","Demora","Decisión"],1,"Hacia abajo es definitivo; hacia arriba, transitorio."],
+ ["M6",2,0,"La meta de Six Sigma es:",["Cero defectos","3,4 defectos por millón de oportunidades","1 % de defectos","Reducir el tiempo de ciclo a la mitad"],1,"Usa el ciclo DMAIC: definir, medir, analizar, mejorar, controlar."],
+ ["M3",1,0,"Un programador junior sabe más de un lenguaje que su gerente. ¿Qué poder tiene?",["Legítimo","Coercitivo","De experto","De recompensa"],2,"El poder de experto no depende del cargo."],
+ ["M3",1,0,"¿Qué tipo de autoridad rompe la unidad de mando?",["Lineal","De staff","Funcional","Legítima"],2,"Un staff controla una actividad específica en otros departamentos."],
+ ["M4",1,0,"En la rejilla de Blake y Mouton, el estilo ideal es:",["1.9 club campestre","5.5 mitad de camino","9.1 autoritario","9.9 equipo"],3,"Máxima preocupación por la producción y por la gente."],
+ ["M1",1,0,"¿Cuál no es una de las cinco fuerzas de Porter?",["Poder de los clientes","Amenaza de sustitutos","Grupos reguladores","Nuevos entrantes"],2,"Los reguladores son parte del microambiente, no una fuerza."],
+ ["M5",2,0,"En el FODA, las fortalezas y debilidades son factores:",["Externos","Internos","Del macroambiente","Del microambiente"],1,"Oportunidades y amenazas son externas."],
+];
+const els={qtext:document.getElementById('qtext'),opts:document.getElementById('opts'),why:document.getElementById('why'),qmod:document.getElementById('qmod'),qpos:document.getElementById('qpos'),score:document.getElementById('score')};
+let filter='all',list=[],i=0,answers={};
+function key(q){return q[3]}
+function build(){
+  list=Q.filter(q=>filter==='all'||(filter==='final'?q[2]===1:String(q[1])===filter));
+  i=0;render();
+}
+function render(){
+  const q=list[i];if(!q)return;
+  els.qmod.textContent=q[0]+(q[2]?' · salió en un final':'');
+  els.qpos.textContent=(i+1)+' / '+list.length;
+  els.qtext.textContent=q[3];
+  els.opts.innerHTML='';
+  const chosen=answers[key(q)];
+  q[4].forEach((o,idx)=>{
+    const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=o;
+    if(chosen!==undefined){b.disabled=true;if(idx===q[5])b.classList.add('right');else if(idx===chosen)b.classList.add('wrong');}
+    b.addEventListener('click',()=>{answers[key(q)]=idx;save();render();});
+    els.opts.appendChild(b);
+  });
+  if(chosen!==undefined){els.why.hidden=false;els.why.innerHTML=(chosen===q[5]?'<b>Correcto.</b> ':'<b>Incorrecto.</b> La respuesta es "'+q[4][q[5]]+'". ')+q[6];}else{els.why.hidden=true;}
+  const done=list.filter(x=>answers[key(x)]!==undefined),ok=done.filter(x=>answers[key(x)]===x[5]);
+  els.score.textContent=done.length?ok.length+' de '+done.length+' bien · '+Math.round(ok.length/done.length*100)+' %':'0 respondidas';
+}
+function save(){try{localStorage.setItem('sym-quiz',JSON.stringify(answers))}catch(e){}}
+try{answers=JSON.parse(localStorage.getItem('sym-quiz')||'{}')||{}}catch(e){answers={}}
+document.getElementById('next').onclick=()=>{i=(i+1)%list.length;render()};
+document.getElementById('prev').onclick=()=>{i=(i-1+list.length)%list.length;render()};
+document.getElementById('shuffle').onclick=()=>{list.forEach(q=>delete answers[key(q)]);save();for(let k=list.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[list[k],list[j]]=[list[j],list[k]]}i=0;render()};
+document.querySelectorAll('.qbar button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.qbar button').forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');filter=b.dataset.f;build();}));
+document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;const r=document.getElementById('quiz').getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;if(e.key==='ArrowRight')document.getElementById('next').click();if(e.key==='ArrowLeft')document.getElementById('prev').click();});
+build();
+</script>
+
+</body>
+</html>
