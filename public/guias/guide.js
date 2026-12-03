@@ -72,8 +72,9 @@ $$('.probe').forEach((pr,idx)=>{
 
 /* ---------- desarrollo: autoevaluación ---------- */
 const rates=store.get('rates',{});
-$$('.dev').forEach((d,idx)=>{
-  const id='d'+idx;const sum=$('summary',d);
+let devN=0;
+$$('.dev').forEach(d=>{
+  const id=d.dataset.id||('d'+(devN++));const sum=$('summary',d);
   const dot=document.createElement('span');dot.className='rate-dot';dot.setAttribute('aria-hidden','true');sum.appendChild(dot);
   const r=document.createElement('div');r.className='rate';r.innerHTML='<span>¿Cómo te salió?</span>';
   [['2','La sabía'],['1','Más o menos'],['0','No la sabía']].forEach(([v,t])=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.dataset.v=v;b.addEventListener('click',()=>{rates[id]=v;store.set('rates',rates);set()});r.appendChild(b)});

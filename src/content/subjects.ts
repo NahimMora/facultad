@@ -169,10 +169,11 @@ export const SUBJECTS: Subject[] = [
       { id: 'final', name: 'Final', kind: 'final', state: 'pendiente', modules: [] },
     ],
     focus: { examId: 'final', note: 'Final: teoría y preguntas de los 12 módulos, los 7 videos del 2º parcial y ejercicios tipo final (BPMN, lista de requerimientos, errores de CU, entidades).' },
-    material: { apuntes: 7, parciales: 4, practica: 9, clases: 3, nota: 'Incluye teoría, práctica, autoevaluación y parciales viejos ya procesados. Además: 4 finales viejos del Drive de estudiantes.' },
+    material: { apuntes: 7, parciales: 4, practica: 9, clases: 3, nota: 'Incluye teoría, práctica, autoevaluación y parciales viejos ya procesados. Además: 6 finales viejos de estudiantes (4 con fotos y 2 en texto).' },
     missing: [FINAL_FORMAT_MISSING, 'Módulos 7 a 12: falta ampliarlos tema por tema con el mismo criterio que 1 a 6'],
     links: [
-      { label: 'Guía visual del final: 12 módulos, práctica y simulacro', url: 'guias/iisw.html' },
+      { label: 'Guía visual del final: 12 módulos, los 6 finales resueltos y simulacro', url: 'guias/iisw.html' },
+      { label: 'Guía en texto para ChatGPT (pegale este link)', url: 'guias/iisw-gpt.txt' },
       { label: 'Plataforma del 2º parcial (videos, práctica y modo urgente)', url: 'https://nahimmora.github.io/iisw-parcial2/' },
     ],
   },

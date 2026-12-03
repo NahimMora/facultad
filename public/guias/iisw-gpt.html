@@ -1,0 +1,1306 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IISW · guía completa en texto (para ChatGPT)</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:860px;margin:0 auto;padding:16px;color:#1d1d1f}h1,h2,h3,h4{line-height:1.25}p{margin:.35em 0}li{margin:.2em 0}</style></head><body>
+<p><a href="iisw.html">← Versión visual</a> · <a href="iisw-gpt.txt">Versión .txt</a></p>
+<h1>IISW · INTRODUCCIÓN A LA INGENIERÍA DE SOFTWARE · GUÍA COMPLETA PARA EL FINAL (VERSIÓN TEXTO)</h1>
+<p>Fuente: https://nahimmora.github.io/facultad/guias/iisw.html (versión visual con diagramas). Este archivo tiene TODO el contenido en texto plano.</p>
+<p>Final: jueves 3/12/2026, 19 a 21 h. Se aprueba con 6 de 10 puntos.</p>
+<h2>0. INSTRUCCIONES PARA CHATGPT (LEER PRIMERO)</h2>
+<p>Sos mi tutor para el final de IISW. Hablame en español rioplatense (voseo), corto y claro.</p>
+<p>Uso: tengo abierta la web y voy módulo por módulo. Vos me acompañás en modo de voz.</p>
+<p>Por cada módulo que te nombre:</p>
+<h2>1. Explicámelo en 2 minutos con un ejemplo cotidiano, usando SOLO el contenido de este archivo.</h2>
+<h2>2. Decime en qué finales salió ese tema (sección 2) y cómo lo preguntaron.</h2>
+<h2>3. Tomame 3 preguntas tipo final (opción múltiple o V/F de la sección 4, o una consigna de desarrollo de la sección 2). Esperá mi respuesta antes de corregir.</h2>
+<h2>4. Corregime: qué estuvo bien, qué faltó para el 10, y una frase para recordar.</h2>
+<h2>5. Al final, dictame en 3 líneas lo que tengo que anotar.</h2>
+<p>Reglas: no inventes contenido que no esté acá; si algo no está en el material, decímelo. Para las prácticas (BPMN, casos de uso, requerimientos, secuencia) usá los diagramas descriptos en texto en la sección 2 y las reglas de la sección 3 (&quot;Práctica&quot;).</p>
+<p>Si te digo &quot;simulacro&quot;: haceme 10 preguntas mezcladas de la sección 4, de a una, y al final dame el puntaje y los temas a repasar.</p>
+<h2>1. FORMATO DEL EXAMEN Y PLAN</h2>
+<p>Mezcla teoría (opción múltiple, V/F y desarrollo breve) con práctica: errores en un BPMN, errores en casos de uso (diagrama o descripción) o actores, lista de requerimientos, entidades o errores de un diagrama de secuencia. En el final &quot;Motores&quot;: teoría 1 punto, práctica 2; aprobás con 6. Las marcas incorrectas en los diagramas descuentan.</p>
+<p>Qué se repite en los 6 finales:</p>
+<ul>
+<li>Errores en un BPMN: 4 de 6</li>
+<li>Casos de uso: errores del diagrama, de la descripción o actores: 5 de 6</li>
+<li>Lista de requerimientos (RF y RNF): 3 de 6</li>
+<li>Scrum: características y roles: 2</li>
+<li>SRS: qué contiene y atributos: 5</li>
+<li>Cualidades (confiabilidad, oportunidad, mantenibilidad, performance): 4</li>
+<li>Ciclos de vida: incremental, UP, cascada y espiral: 4</li>
+<li>Diagrama de secuencia: entidades y tipos de objeto: 4</li>
+<li>Trazabilidad: 2</li>
+<li>Métodos formales: 2</li>
+</ul>
+<p>Lecciones de las notas:</p>
+<ul>
+<li>Lista de requerimientos: copiar los pasos del proceso valió 0/10. Escribir &quot;El sistema debe…&quot;, separar funcionales de no funcionales y que los no funcionales sean medibles valió 10/10.</li>
+<li>Errores en una descripción de caso de uso: con tres errores sacó 2/10. Marcá todos los que veas y escribí la corrección de cada uno.</li>
+<li>Actores: un actor es un rol. &quot;Profesor de piano&quot;, &quot;de guitarra&quot; y &quot;de flauta&quot; por separado costó puntos. &quot;Mensualmente&quot; nunca es un actor.</li>
+<li>En los BPMN y CU &quot;las marcas incorrectas descuentan&quot;: marcá lo que puedas justificar con una regla (sin inicio, sin fin, gateway sin rótulos, flecha invertida, CU sin actor, CU sin nombre).</li>
+<li>Las opciones &quot;todas son correctas&quot; y &quot;el sistema es manual&quot; fueron trampas que valieron 0.</li>
+</ul>
+<h2>2. LOS 6 FINALES, CONSIGNA POR CONSIGNA (con respuesta modelo)</h2>
+<h3>Final del 7/12/2023 — 12 consignas · teoría de 5 y 10 puntos · práctica de 10</h3>
+<p>F2023-1 [Desarrollo, 10 pts] (tema: m2)</p>
+<p>CONSIGNA: Describí el modelo de ciclo de vida incremental y sus etapas. Nombrá una ventaja y una desventaja.</p>
+<p>RESPUESTA: Parte de una especificación de requerimientos y divide el sistema en partes; a cada parte le aplica un ciclo completo (requerimientos, diseño, codificación, pruebas, integración, operación) y entrega subsistemas operativos. Ventaja: el cliente usa partes del sistema temprano; subsana el gran problema de cascada (no ver avances) y permite ir corrigiendo requisitos. Variante &quot;diseño por planificación&quot;: se entrega primero lo más prioritario. Desventaja: definir bien los subsistemas exige un equipo con experiencia en planificación, porque cada entrega tiene que ser operativa.</p>
+<p>F2023-2 [Opción múltiple, 5 pts] (tema: m1)</p>
+<p>CONSIGNA: ¿Qué cualidad corresponde a que la aplicación responda a los requerimientos de modo que los usuarios puedan depender de ella para tomar decisiones? Opciones: performance, confiabilidad, amigabilidad, oportunidad.</p>
+<p>RESPUESTA: Confiabilidad. El usuario puede depender del software. Performance = uso eficiente de recursos; amigabilidad = facilidad de uso; oportunidad = entregar a tiempo.</p>
+<p>F2023-3 [Desarrollo, 10 pts] (tema: m7)</p>
+<p>CONSIGNA: Explicá qué es la SRS y detallá qué información debe contener.</p>
+<p>RESPUESTA: Documento (IEEE 830) que describe el comportamiento externo del software: qué hace, no cómo. Contiene: funcionalidad, interfaces externas (usuarios, hardware, otros sistemas), rendimiento, atributos (portabilidad, seguridad, exactitud) y restricciones de diseño (lenguaje, base de datos, plataforma), con requerimientos funcionales y no funcionales. No incluye costos, cronograma, diseño ni plan de pruebas. Sirve de base para cotizar y de contrato con el cliente.</p>
+<p>F2023-4 [V/F, 5 pts] (tema: m11)</p>
+<p>CONSIGNA: La correctitud de los resultados y el tiempo en que se brindan son críticos para los sistemas de tiempo real.</p>
+<p>RESPUESTA: Verdadero. En tiempo real la respuesta tiene que ser correcta y llegar a tiempo: si llega tarde, falló aunque el cálculo esté bien.</p>
+<p>F2023-5 [Práctica, 10 pts] (tema: p-req)</p>
+<p>CONSIGNA: Definí la lista de requerimientos de este relevamiento: una empresa vende por catálogo; el vendedor muestra los artículos, el cliente elige y el vendedor carga el pedido. Al confirmarlo, una copia va a facturación (emite la factura que viaja con la mercadería) y otra a despacho, que arma el pedido (siempre hay stock). Facturación debita el importe por débito automático, el único medio de pago. Con pedido y factura conformes, el despachador lo envía al domicilio.</p>
+<p>RESPUESTA: Funcionales: RF1 consultar el catálogo de artículos · RF2 registrar el pedido de un cliente con los artículos elegidos · RF3 confirmar el pedido · RF4 enviar copia del pedido a facturación y a despacho · RF5 emitir la factura · RF6 debitar el importe por débito automático · RF7 registrar el armado y el envío al domicilio. No funcionales (medibles): la factura se emite en menos de 3 minutos; solo vendedores autenticados cargan pedidos; corre en el sistema operativo que indique el cliente. Ojo con la nota: quien escribió &quot;El sistema debe…&quot; separando RF y RNF sacó 10/10; quien copió los pasos del proceso sin &quot;el sistema debe&quot; y sin no funcionales sacó 0/10 en otro final con este mismo enunciado.</p>
+<p>F2023-6 [Desarrollo, 10 pts] (tema: m9)</p>
+<p>CONSIGNA: Explicá qué es la trazabilidad de los requerimientos y cómo se puede realizar.</p>
+<p>RESPUESTA: Poder seguir un requerimiento desde que se capturó hasta que se implementó, pasando por todos los documentos intermedios (casos de uso, secuencia, código). Cada requerimiento lleva un identificador único y un origen. Cuatro sentidos: hacia atrás desde los requerimientos (por qué existe cada uno, su origen), hacia adelante hasta los requerimientos (los documentos previos referencian la SRS), hacia atrás hasta los requerimientos (cada componente indica qué requerimiento cumple) y hacia adelante desde los requerimientos (qué componentes implementan cada uno). Clave en mantenimiento para medir el impacto de un cambio.</p>
+<p>F2023-7 [Desarrollo, 10 pts] (tema: m5)</p>
+<p>CONSIGNA: Explicá la finalidad del diagrama de actividad y describí tres elementos de su notación.</p>
+<p>RESPUESTA: Muestra el flujo de actividades de un proceso de negocio o de un caso de uso, entendible por todos los stakeholders. Su diferencia con el diagrama de flujo es que puede mostrar procesamiento en paralelo. Elementos: estado inicial (círculo negro), estado final (círculo con punto), actividad (rectángulo redondeado), transición (flecha), decisión (rombo), barras de sincronización (división y unión) y carriles por responsable.</p>
+<p>F2023-8 [Opción múltiple, 5 pts] (tema: m10)</p>
+<p>CONSIGNA: En el diagrama de secuencia, ¿qué objeto se vincula con los otros objetos? Opciones: interfaz, control, entidad.</p>
+<p>RESPUESTA: Objeto de control. Coordina: recibe de la interfaz, opera sobre las entidades y devuelve el resultado a la interfaz.</p>
+<p>F2023-9 [Opción múltiple, 5 pts] (tema: m1)</p>
+<p>CONSIGNA: La cualidad de mantenibilidad se refiere a: arreglar errores después de la entrega, agregar mejoras a un producto existente, incorporar nuevos requerimientos, todas las anteriores, ninguna.</p>
+<p>RESPUESTA: Todas las anteriores. Mantenimiento correctivo, perfectivo y adaptativo.</p>
+<p>F2023-10 [Desarrollo, 10 pts] (tema: m3)</p>
+<p>CONSIGNA: Explicá el método ágil Scrum, sus características y sus roles.</p>
+<p>RESPUESTA: Marco ágil iterativo e incremental centrado en la gestión. Sprints de 1 a 4 semanas; al empezar, el equipo toma ítems priorizados del product backlog y se compromete a terminarlos; durante el sprint no cambian equipo, calidad ni alcance. Roles: Product Owner (una persona, prioriza el backlog), equipo (multidisciplinario, autogestionado, sin jefe) y Scrum Master (coach que remueve impedimentos, no es jefe). PO y SM nunca son la misma persona.</p>
+<p>F2023-11 [Práctica, 10 pts] (tema: p-bpmn)</p>
+<p>CONSIGNA: Marcá tres errores en este diagrama BPMN.</p>
+<p>DIAGRAMA: Pool &quot;Registración de proveedor&quot; con dos carriles. Proveedor: inicio → &quot;Brindar datos para alta&quot; → &quot;Indicar que ya está registrado&quot;, que baja a un gateway en el otro carril. Sector de compras: &quot;Verificar si está registrado&quot; (no le llega ninguna flecha) → gateway (sin rótulos) → &quot;Registrar nuevo&quot; (no termina en ningún fin).</p>
+<p>RESPUESTA: 1) &quot;Verificar si está registrado&quot; no tiene flujo de entrada: el proceso debería ir de &quot;Brindar datos&quot; a esa verificación. 2) &quot;Registrar nuevo&quot; no termina en un evento de fin, y la otra rama del gateway tampoco. 3) El gateway no tiene rótulos (¿registrado? sí / no). Además &quot;Indicar que ya está registrado&quot; está antes de la decisión cuando debería ser una de sus salidas. Con los tres primeros, un estudiante sacó 10/10.</p>
+<p>F2023-12 [Práctica, 10 pts] (tema: p-cu)</p>
+<p>CONSIGNA: Marcá tres errores en este diagrama de casos de uso.</p>
+<p>DIAGRAMA: Actor &quot;Persona&quot; asociado a &quot;CU1 Alta de cliente&quot;; actor &quot;Cliente&quot; asociado a &quot;CU2 Solicitar alquiler&quot; y a un caso de uso sin nombre; CU1 y CU2 unidos por una línea simple; &quot;CU4 Enviar catálogo&quot; suelto; actor &quot;Mensualmente&quot; fuera del sistema y sin asociación; no hay CU3.</p>
+<p>RESPUESTA: 1) &quot;Mensualmente&quot; no es un actor: es una periodicidad, y además no está asociado. 2) &quot;CU4 Enviar catálogo&quot; no tiene actor. 3) Hay un caso de uso sin nombre. 4) CU1 y CU2 están unidos con una línea sin estereotipo: entre casos de uso solo va «include», «extend» o herencia. Marcá los que puedas justificar: las marcas incorrectas descuentan.</p>
+<h3>Final 1 — 10 consignas de 10 puntos</h3>
+<p>F1-1 [Práctica, 10 pts] (tema: p-bpmn)</p>
+<p>CONSIGNA: Marcá tres errores de sintaxis en este BPMN.</p>
+<p>DIAGRAMA: Pool &quot;Proceso de venta de libro&quot;, carriles Cliente y Cajero. Cliente: inicio → &quot;Elegir libros&quot; → baja a &quot;Validar libros&quot; (Cajero) → gateway con una sola salida → &quot;Facturar libros&quot; → sube a &quot;Recibir monto a abonar&quot; → evento de fin. A la derecha arranca otro inicio → &quot;Entregar pago&quot;. Cajero: &quot;Registrar pago&quot; (con flecha que sube hacia &quot;Entregar pago&quot;) → &quot;Entregar mercadería&quot; → sube a &quot;Recibir mercadería&quot;, que no termina en ningún fin.</p>
+<p>RESPUESTA: 1) El gateway tiene una sola salida y ninguna condición: sobra, o le falta la rama &quot;no hay libros&quot;. 2) El proceso termina después de &quot;Recibir monto&quot; y vuelve a empezar con otro inicio: debería seguir de corrido hasta &quot;Entregar pago&quot;. 3) La flecha entre &quot;Registrar pago&quot; y &quot;Entregar pago&quot; va al revés: el cliente entrega y el cajero registra. 4) &quot;Recibir mercadería&quot; no termina en un evento de fin. Un estudiante marcó 1, 2 y 4 y sacó 6/10: lo más seguro es incluir el sentido de la flecha.</p>
+<p>F1-2 [Desarrollo, 10 pts] (tema: m4)</p>
+<p>CONSIGNA: Indicá los tipos de estructura de una entrevista, cómo se conforma cada una y en qué situación se aplica.</p>
+<p>RESPUESTA: Piramidal (inductiva): de cerradas a abiertas; para un entrevistado poco participativo. Embudo (deductiva): de abiertas a cerradas; para quien necesita expresarse. Diamante: cerradas, abiertas y otra vez cerradas para llegar a una conclusión. Sumá los tipos de pregunta: abiertas, cerradas y de sondeo. Así respondida sacó 10/10.</p>
+<p>F1-3 [Desarrollo, 10 pts] (tema: m7)</p>
+<p>CONSIGNA: Explicá al menos tres atributos de una buena especificación de requerimientos.</p>
+<p>RESPUESTA: Correcta (cada requisito es algo que el sistema necesita; lo confirma el cliente), no ambigua (una sola interpretación), completa (todo lo que debe hacer, sin TBD), verificable (proceso finito para comprobarla), consistente, modificable (índice y tabla de contenidos), trazable y anotada (necesidad y estabilidad relativa). Con correcta, modificable y anotada bien explicadas sacó 10/10.</p>
+<p>F1-4 [Desarrollo, 10 pts] (tema: m3)</p>
+<p>CONSIGNA: Explicá el método ágil Scrum, sus características y sus roles.</p>
+<p>RESPUESTA: Igual que en el final 2023 (ver arriba).</p>
+<p>F1-5 [Práctica, 10 pts] (tema: p-req)</p>
+<p>CONSIGNA: Definí la lista de requerimientos del mismo enunciado de venta por catálogo con débito automático del final 2023.</p>
+<p>RESPUESTA: La misma lista del final 2023. Acá un estudiante sacó 0/10 por escribir los pasos del proceso (&quot;Cliente selecciona artículos&quot;, &quot;Vendedor realiza el pedido&quot;…): no son requerimientos. Cada uno tiene que decir qué debe hacer el sistema, y tienen que aparecer los no funcionales.</p>
+<p>F1-6 [Opción múltiple, 10 pts] (tema: m1)</p>
+<p>CONSIGNA: ¿A qué se refiere la cualidad de oportunidad? Opciones: entregar el producto a tiempo; encontrar al cliente para el producto; evitar accesos no autorizados; todas son correctas.</p>
+<p>RESPUESTA: Habilidad de entregar el producto a tiempo. &quot;Todas son correctas&quot; se marcó y valió 0.</p>
+<p>F1-7 [V/F, 10 pts] (tema: m10)</p>
+<p>CONSIGNA: El modelo de análisis es un esquema de implementación, a diferencia del modelo de diseño, que es un esquema conceptual.</p>
+<p>RESPUESTA: Falso. Es al revés: el modelo de análisis es conceptual e independiente de la implementación; el de diseño se acerca a la implementación.</p>
+<p>F1-8 [Opción múltiple, 10 pts] (tema: m7)</p>
+<p>CONSIGNA: ¿Qué aspectos deben incluirse en el documento de requerimientos? (marcar varias) Opciones: una restricción específica del sistema; una restricción sobre la fecha de finalización del desarrollo; el plan de pruebas; una restricción sobre la interacción con otros sistemas.</p>
+<p>RESPUESTA: Restricción específica del sistema y restricción de interacción con otros sistemas. La fecha de finalización (cronograma) y el plan de pruebas no van en la SRS. Marcar una sola correcta dio crédito parcial.</p>
+<p>F1-9 [Práctica, 10 pts] (tema: m8)</p>
+<p>CONSIGNA: Marcá los errores en esta descripción de caso de uso y comentá la corrección.</p>
+<p>DIAGRAMA: CU-5 &quot;Inscribir actividad&quot;. Actores: vacío. Objetivo: el asociado quiere inscribirse. Precondición: vacía. Postcondición: comprobante de inscripción. Flujo básico: 1 el asociado solicita la inscripción; 2 el administrativo valida el pago; &quot;R1:&quot; vacío; 3 el administrativo registra la inscripción; 4 emite el comprobante; 5 lo entrega. Alternativo: 3.1 tiene deuda; 3.2 FCU.</p>
+<p>RESPUESTA: 1) Faltan los actores: Asociado (primario). 2) Falta la precondición: ser socio registrado. 3) R1 está vacía: es la regla de negocio, tener los pagos al día. 4) El alternativo cuelga del paso 3, pero la deuda se detecta en el paso 2: debería ser 2.1 &quot;tiene deuda&quot; → 2.2 informar el rechazo → 2.3 FCU. 5) Va directo a &quot;FCU&quot; sin avisar el motivo. 6) Los pasos describen lo que hace una persona; un CU describe la interacción actor–sistema (&quot;El sistema valida que no tenga deuda&quot;). 7) La postcondición debería ser un estado: inscripción registrada. Con solo 1, 2 y 3 sacó 2/10: marcá todo lo que encuentres y escribí la corrección.</p>
+<p>F1-10 [Práctica, 10 pts] (tema: p-cu)</p>
+<p>CONSIGNA: Comentá los posibles actores de este enunciado: un club ofrece actividades solo a sus socios. Para asociarse, la persona presenta documento y la boleta de un impuesto; si no hay rechazo por deudas o datos incorrectos, recibe un carnet con número de socio. Hay clases de piano, guitarra y flauta; el socio que quiera participar se inscribe, con los pagos del impuesto al día. El profesor recibe la lista de inscriptos cada vez que se da de alta un alumno.</p>
+<p>RESPUESTA: Persona interesada (aspirante; todavía no es socio) o el administrativo que carga la solicitud, según quién use el sistema; Socio, que se inscribe a las clases; Profesor, que recibe la lista. Un actor es un rol: va un solo &quot;Profesor&quot;, no uno por instrumento. Quien puso &quot;profesor de piano&quot;, &quot;de guitarra&quot; y &quot;de flauta&quot; por separado sacó 7/10. Si el enunciado no aclara quién opera el sistema, escribí tu supuesto.</p>
+<h3>Final 2 · &quot;Envíos YA&quot; — 3 consignas de teoría + práctica de 5 consignas sobre un mismo relevamiento</h3>
+<p>F2-1 [Opción múltiple] (tema: m7)</p>
+<p>CONSIGNA: Ingeniería de requerimientos (marcar varias): debe obtener una descripción completa del comportamiento externo del software; debe abstraerse del proceso de extracción; debe incluir el diseño de la estructura de datos; debe generar la SRS; debe detallar la estructura modular.</p>
+<p>RESPUESTA: Comportamiento externo completo y generar la SRS. Estructura de datos y estructura modular son diseño; y la extracción es parte de la ingeniería de requerimientos.</p>
+<p>F2-2 [Opción múltiple] (tema: m12)</p>
+<p>CONSIGNA: Los métodos formales (marcar varias): se aplican para desarrollos rápidos; aplican bases matemáticas para describir propiedades del sistema; son escalables, especialmente para grandes proyectos; se pueden realizar aplicando operaciones y relaciones algebraicas; son ambiguos.</p>
+<p>RESPUESTA: Bases matemáticas y operaciones y relaciones algebraicas. No sirven para desarrollos rápidos, no son escalables y justamente eliminan la ambigüedad.</p>
+<p>F2-3 [Opción múltiple] (tema: m1)</p>
+<p>CONSIGNA: La modularidad (marcar varias): debe presentar baja cohesión y alto acoplamiento; ninguna de las anteriores; debe contemplar alta cohesión y bajo acoplamiento; es importante porque permite separar un problema complejo en partes más simples.</p>
+<p>RESPUESTA: Alta cohesión y bajo acoplamiento y separar un problema complejo en partes más simples.</p>
+<p>F2-4 [Práctica] (tema: p-req)</p>
+<p>CONSIGNA: Consigna general de la práctica: hacés una revisión de pares de la documentación que se le entrega al cliente; completás lo que falta y marcás los errores. Relevamiento: la empresa quiere automatizar la recepción de pedidos. Los pedidos llegan a un buzón de correo único; una persona toma cada correo y anota en un cuaderno cliente, artículo, cantidad y dirección de entrega; después calculan precios y totales a mano con una lista de precios, generan una orden impresa que va a despacho, y despacho arma el pedido y lo envía. Pregunta: confeccioná la ERS con la lista de requerimientos funcionales y no funcionales.</p>
+<p>RESPUESTA: RF: recibir los pedidos del buzón de correo; registrar los datos del pedido (cliente, artículo, cantidad, dirección); validar que el pedido tenga todos los datos; calcular precios y total con la lista de precios vigente; generar la orden de pedido; enviar la orden a despacho; registrar el despacho del pedido. RNF: calcular el total en menos de 2 segundos; soportar 1000 pedidos por hora; acceso solo para usuarios autenticados. Evitá RNF absurdos o que en realidad son funcionales (&quot;si el cliente está fuera de zona, mandar un correo&quot; es funcional).</p>
+<p>F2-5 [Práctica] (tema: p-bpmn)</p>
+<p>CONSIGNA: A partir del relevamiento, completá y detectá errores del diagrama BPMN.</p>
+<p>DIAGRAMA: Pool &quot;Proceso de pedidos&quot; con tres carriles: el primero sin nombre, Empleado y Despacho. Primer carril: inicio → &quot;Enviar pedido&quot; → baja a &quot;Recibir correo&quot; (Empleado) → fin. Empleado: &quot;Registrar pedido&quot; (sin entrada) → tarea vacía → &quot;Generar pedido&quot; → baja a &quot;Recibir pedido&quot; (Despacho) → fin. Despacho: otro inicio → &quot;Generar pedido de cliente&quot; → tarea vacía → sube a &quot;Recibir pedido solicitado&quot; en el primer carril → fin.</p>
+<p>RESPUESTA: Completar: el primer carril es Cliente; la tarea vacía del empleado es Calcular precio y total; la de despacho es Armar y enviar pedido. Errores: 1) el proceso termina después de &quot;Recibir correo&quot; y &quot;Registrar pedido&quot; queda sin entrada (deberían estar conectados); 2) despacho termina en &quot;Recibir pedido&quot; y arranca otro inicio: el flujo debería seguir; 3) &quot;Generar pedido de cliente&quot; en despacho repite lo que ya hizo el empleado: despacho arma el pedido.</p>
+<p>F2-6 [Práctica] (tema: p-cu)</p>
+<p>CONSIGNA: A partir del relevamiento, completá y detectá errores del diagrama de casos de uso.</p>
+<p>DIAGRAMA: Actores Cliente y Despacho. &quot;CU1 Solicitar pedido&quot; asociado a Cliente y a Despacho. &quot;CU2&quot; sin nombre, asociado a Cliente y a Despacho.</p>
+<p>RESPUESTA: 1) Falta el actor Empleado, que recibe el correo, registra el pedido y calcula el total. 2) Despacho no participa en &quot;Solicitar pedido&quot;. 3) CU2 no tiene nombre: &quot;Despachar pedido&quot; (actor primario Despacho). 4) Faltan casos como &quot;Registrar pedido&quot; o &quot;Calcular total&quot;.</p>
+<p>F2-7 [Práctica] (tema: m10)</p>
+<p>CONSIGNA: A partir del relevamiento, completá y detectá errores del diagrama de secuencia.</p>
+<p>DIAGRAMA: Actores Despacho y Cliente; interfaz WebPedido; control Confeccionar; entidades Pedido y Cliente. Mensajes: Cliente→WebPedido &quot;Solicitar pedido()&quot;; WebPedido→Confeccionar &quot;Validar completitud()&quot;; Confeccionar→Cliente (entidad) &quot;Dame datos()&quot;; autollamada &quot;Validar()&quot;; Confeccionar→WebPedido &quot;Mensaje error()&quot;; autollamadas &quot;Calcular pedido()&quot; y &quot;Generar pedido()&quot;; Confeccionar→Pedido &quot;Actualizar pedido()&quot;; Pedido→Cliente &quot;Asignar pedido()&quot;; Confeccionar→WebPedido &quot;Nro. pedido()&quot;; WebPedido→Cliente (actor) &quot;Recibí Nro.()&quot;; WebPedido→Despacho &quot;Aviso de pedido()&quot;.</p>
+<p>RESPUESTA: Posibles errores (no hay corrección oficial): 1) &quot;Mensaje error()&quot; aparece siempre: necesita la condición [datos incompletos]. 2) &quot;Generar pedido()&quot; es una autollamada del control: debería crear la entidad Pedido, y no &quot;actualizar&quot; un pedido que todavía no existe. 3) El actor Cliente y la entidad Cliente se llaman igual (se presta a confusión). 4) El aviso a Despacho debería salir después de generar el pedido, desde el control y no desde la interfaz del cliente. Repasá la regla: interfaz ↔ actor, control coordina, entidades guardan datos.</p>
+<p>F2-8 [Práctica] (tema: m8)</p>
+<p>CONSIGNA: Completá y corregí las descripciones de casos de uso CU-01 &quot;Solicitar pedido&quot; y CU-02 &quot;Despachar pedido&quot;.</p>
+<p>DIAGRAMA: CU-01: actores Cliente (P) y Despacho; objetivo &quot;el cliente recibe su número de pedido&quot;; flujo 1 solicita, 2 el sistema valida que esté completo (R1: datos mínimos cargados), salta al 4 calcular, 5 generar orden, 6 entregar número; alternativo 2.1 falta un dato, 2.2 ir al punto 1. CU-02: actores Cliente (S) y Despacho (P); 1 despacho recibe la orden, 2 el sistema valida el stock (R1), 3 indica las especificaciones, 4 el sistema envía la orden al cliente, 5 despacha, 6 el cliente recibe; alternativo 2.1 no hay stock, 2.2 registrar como pendiente.</p>
+<p>RESPUESTA: Qué se corrigió: en CU-01 Despacho es irrelevante (sacarlo); el objetivo tiene que coincidir con la postcondición; la numeración salta del 2 al 4; el alternativo vuelve al paso 1 para completar datos. En CU-02, el paso 4 sobra (el número ya se entregó en CU-01); el alternativo arranca en 2 porque ahí se bifurca, y si queda pendiente hay que avisarle al cliente. Reglas: marcar P (primario) y S (secundario), numeración continua, alternativos colgados del paso donde se decide, objetivo = postcondición.</p>
+<h3>Final 3 · &quot;Motores&quot; — 7 consignas · teoría 1 punto, práctica 2 · se aprueba con 6 o más puntos</h3>
+<p>F3-1 [Opción múltiple, 1 pts] (tema: m1)</p>
+<p>CONSIGNA: Marcá la diferencia entre software y sistema: el sistema es manual y el software computacional; el sistema es computacional y el software computacional puro; el sistema incluye procesos computarizados y manuales y el software solo computacional; ninguna; el sistema es computacional y el software manual.</p>
+<p>RESPUESTA: El sistema incluye procesos computarizados y manuales; el software, solo computacionales. Marcar &quot;el sistema es manual&quot; valió 0.</p>
+<p>F3-2 [Desarrollo, 1 pts] (tema: m2)</p>
+<p>CONSIGNA: Explicá el modelo UP (Proceso Unificado) respecto de cascada y espiral.</p>
+<p>RESPUESTA: UP (RUP; Jacobson, Booch, Rumbaugh; asociado a UML) es híbrido, iterativo e incremental. Cuatro fases con entregable: inicio, elaboración, construcción y transición; cada fase se divide en iteraciones y cada iteración recorre los flujos de trabajo (requisitos, análisis, diseño, implementación, pruebas). De cascada toma esas disciplinas, pero no las recorre una sola vez en secuencia rígida. Del espiral toma avanzar por ciclos y atacar los riesgos temprano (en elaboración).</p>
+<p>F3-3 [Opción múltiple, 1 pts] (tema: m6)</p>
+<p>CONSIGNA: Marcá cuáles son defectos de la ingeniería de requerimientos: definición de requisitos suficientes; inclusión de requisitos necesarios; definición de requisitos ambiguos; cambios en los requerimientos o en su crecimiento; el cliente o los usuarios no se involucraron lo suficiente.</p>
+<p>RESPUESTA: Ambiguos, cambios en los requerimientos o en su crecimiento y el cliente no se involucró. Los dos primeros son trampa: los defectos son requisitos insuficientes e innecesarios. El apunte del módulo 6 lista los cambios como defecto.</p>
+<p>F3-4 [Opción múltiple, 1 pts] (tema: m12)</p>
+<p>CONSIGNA: ¿Qué término no está relacionado con los métodos formales? Opciones: lógica temporal, especificación de comportamiento, álgebra de producto, redes de Petri.</p>
+<p>RESPUESTA: Álgebra de producto. Las redes de Petri están en el apunte como lenguaje formal (modelos, concurrente), y marcarlas valió 0. Lógica temporal y especificación de comportamiento también son formales. El apunte no nombra el &quot;álgebra de producto&quot;: se resuelve por descarte.</p>
+<p>F3-5 [Práctica, 2 pts] (tema: p-cu)</p>
+<p>CONSIGNA: Marcá los errores en este diagrama de casos de uso.</p>
+<p>DIAGRAMA: Actor &quot;Posible asociado&quot; asociado a &quot;CU1 Alta asociado&quot;. Actor &quot;Asociado&quot; asociado a CU1 y a &quot;CU3 Novedades&quot;. &quot;CU2 Solicitar alquiler&quot; no tiene ningún actor. &quot;Devolver alquiler&quot; (sin número) está unido a CU3 con «include». Actor &quot;Mensualmente&quot; fuera del sistema, sin asociación.</p>
+<p>RESPUESTA: 1) &quot;CU2 Solicitar alquiler&quot; no tiene actor: va con Asociado. 2) &quot;Mensualmente&quot; no es un actor (es una periodicidad); si el envío de novedades es periódico, lo dispara el tiempo o un administrativo, y el Asociado lo recibe. 3) &quot;Devolver alquiler&quot; no es parte de &quot;Novedades&quot;: el «include» está mal; es otro caso de uso (CU4) del Asociado. 4) El Asociado no debería estar asociado al alta: el alta la pide el posible asociado.</p>
+<p>F3-6 [Práctica, 2 pts] (tema: p-sec)</p>
+<p>CONSIGNA: Definí la lista mínima de objetos entidad para el diagrama de secuencia de este enunciado: una empresa vende repuestos de automotor por teléfono, solo a clientes (cualquiera puede darse de alta, en forma personal, con sus datos, y recibe un número de cliente). Ante cada pedido se consultan las existencias; si se puede cumplir se hace un remito que va a Expedición junto con la factura, que el cliente paga contra entrega; si no, el pedido queda pendiente.</p>
+<p>RESPUESTA: Cliente (datos y número), Repuesto (con las existencias), Pedido (con estado: cumplido o pendiente), Remito y Factura. No son entidades el teléfono (medio), Expedición (área o actor), la empresa ni &quot;Stock&quot; como objeto aparte (es un atributo del repuesto). Un estudiante puso &quot;Empresa Motores&quot;, &quot;Stock&quot; y &quot;Expedición&quot;.</p>
+<p>F3-7 [Práctica, 2 pts] (tema: p-bpmn)</p>
+<p>CONSIGNA: Marcá los tres errores de este BPMN (las marcas incorrectas descuentan).</p>
+<p>DIAGRAMA: Carriles Posible asociado, Asociado y Administrativo. Alta: &quot;Solicita alta&quot; sin evento de inicio → &quot;Dar de alta&quot; (Administrativo) → gateway sin rótulos → &quot;Número de asociado&quot; → fin; la otra salida sube a &quot;Rechazo&quot; → fin, con la flecha dibujada en sentido contrario. Alquiler: inicio → &quot;Solicitar alquiler&quot; → &quot;Valida morosidad&quot; → gateway &quot;Es moroso&quot; → &quot;Rechaza&quot;, sin fin; la otra salida → &quot;Recibí factura&quot; → &quot;Recibe libro&quot; → fin.</p>
+<p>RESPUESTA: 1) &quot;Solicita alta&quot; no tiene evento de inicio. 2) El gateway del alta no tiene condiciones en sus salidas, y la flecha hacia &quot;Rechazo&quot; está invertida. 3) &quot;Rechaza&quot; no termina en un evento de fin.</p>
+<h3>Final 4 (solo texto, sin fotos) — 6 consignas de desarrollo y opción múltiple</h3>
+<p>F4-1 [Opción múltiple] (tema: m1)</p>
+<p>CONSIGNA: La modularidad: baja cohesión y alto acoplamiento; ninguna; alta cohesión y bajo acoplamiento; permite separar un problema complejo en partes más pequeñas.</p>
+<p>RESPUESTA: Alta cohesión y bajo acoplamiento y separar el problema en partes.</p>
+<p>F4-2 [Desarrollo] (tema: m1)</p>
+<p>CONSIGNA: Cualidades de performance y productividad.</p>
+<p>RESPUESTA: Performance (del producto): eficiencia, usar tiempo y memoria en forma económica; afecta la amigabilidad. Productividad (del proceso): eficiencia del proceso de producción según los recursos que consume; la reutilización la mejora.</p>
+<p>F4-3 [Desarrollo] (tema: m2)</p>
+<p>CONSIGNA: Etapas de los ciclos de vida, sus desventajas y qué modelo las subsana.</p>
+<p>RESPUESTA: Cascada: requerimientos, diseño, codificación, pruebas, integración, operación y mantenimiento; rígido, el cliente ve el producto tarde, no contempla riesgos y genera mucha documentación. El incremental subsana la falta de avances con entregas operativas; el espiral incorpora el análisis de riesgos; prototipos y evolutivo sirven si los requisitos no son claros; el prototipo evolutivo evita tirar el trabajo del descartable.</p>
+<p>F4-4 [Desarrollo] (tema: m2)</p>
+<p>CONSIGNA: Modelo UP: ciclo de vida y características.</p>
+<p>RESPUESTA: Ver la respuesta de UP del final 3: híbrido, iterativo e incremental, 4 fases con entregable, iteraciones y flujos de trabajo.</p>
+<p>F4-5 [Desarrollo] (tema: m4)</p>
+<p>CONSIGNA: ¿Qué es un cuestionario y cuándo se usa?</p>
+<p>RESPUESTA: Técnica de relevamiento con preguntas orientadas a un objetivo, para recoger opiniones, creencias, posturas y conductas. Se usa cuando las personas están en lugares distintos, cuando son demasiadas para entrevistarlas, como estudio exploratorio o para sondear problemas del sistema actual. Preguntas cortas, con el vocabulario del destinatario; las controvertidas, al final.</p>
+<p>F4-6 [Desarrollo] (tema: m5)</p>
+<p>CONSIGNA: Modelo de negocio: qué es y para qué sirve.</p>
+<p>RESPUESTA: Descripción de los procesos de una empresa. Sirve para entender el negocio del cliente, recomendar qué informatizar y ver cómo acoplar funcionalidades nuevas a lo existente. Se modela con diagramas de actividad o BPMN.</p>
+<h3>Final 5 (solo texto, sin fotos) — 8 consignas, 4 de ellas verdadero o falso</h3>
+<p>F5-1 [Desarrollo] (tema: m10)</p>
+<p>CONSIGNA: Diagrama de secuencia: objeto entidad, objeto interfaz y objeto de control.</p>
+<p>RESPUESTA: Interfaz: comunica al actor con el sistema (pantallas). Entidad: información que persiste y sobrevive al caso de uso (Cliente, Pedido). Control: la lógica que no es de interfaz ni de datos; coordina, opera sobre las entidades y devuelve el resultado a la interfaz.</p>
+<p>F5-2 [Desarrollo] (tema: m9)</p>
+<p>CONSIGNA: Trazabilidad de los requerimientos: cómo se realiza.</p>
+<p>RESPUESTA: Ver la respuesta del final 2023.</p>
+<p>F5-3 [Desarrollo] (tema: m8)</p>
+<p>CONSIGNA: ¿Qué es una historia de usuario? Dá un ejemplo.</p>
+<p>RESPUESTA: Descripción breve de una funcionalidad desde el punto de vista del usuario, en una tarjeta: quién, qué y para qué. &quot;Como bibliotecario quiero ver el historial de préstamos para reponer los libros más pedidos.&quot; Cumple INVEST; si es muy grande es una épica y se divide.</p>
+<p>F5-4 [Desarrollo] (tema: m7)</p>
+<p>CONSIGNA: Tres atributos de una buena especificación de requerimientos.</p>
+<p>RESPUESTA: Ver la respuesta del final 1.</p>
+<p>F5-5 [V/F] (tema: m7)</p>
+<p>CONSIGNA: Al relevar hay que cuantificar procesos y almacenamientos, aunque esto no afectará la solución a implementar.</p>
+<p>RESPUESTA: Falso. Los volúmenes cambian la solución: no es lo mismo autorizar 20 pedidos por día que 5.</p>
+<p>F5-6 [Opción múltiple] (tema: m11)</p>
+<p>CONSIGNA: La correctitud de las operaciones y el tiempo de respuesta, ¿para qué sistemas son más críticos?</p>
+<p>RESPUESTA: Sistemas de tiempo real.</p>
+<p>F5-7 [V/F] (tema: m7)</p>
+<p>CONSIGNA: La cuantificación solo puede hacerse sobre las entidades o los almacenes de datos.</p>
+<p>RESPUESTA: Falso. También se cuantifican los requisitos dinámicos: transacciones y datos por período.</p>
+<p>F5-8 [V/F] (tema: m7)</p>
+<p>CONSIGNA: IEEE es un modelo que guía a las organizaciones que desarrollan software sobre cómo organizar las actividades de especificación de requerimientos.</p>
+<p>RESPUESTA: Verdadero según el apunte: el estándar IEEE 830 es la guía para la especificación de requerimientos (SRS). Si la opción dijera &quot;IEEE es un modelo de ciclo de vida&quot;, sería falso.</p>
+<h2>3. CONTENIDO DE LOS 12 MÓDULOS, PRÁCTICA, DESARROLLO Y ÚLTIMA HORA</h2>
+<p>Unidades 1 y 2</p>
+<h2>Ingeniería del software y ciclos de vida</h2>
+<h3>Conceptos de ingeniería del software</h3>
+<p>Por qué nació la ingeniería del software, sistema contra software, las cualidades de Ghezzi y los principios.</p>
+<p>Salió 5 veces en finales 12 min</p>
+<p>La app de un banco que se cuelga cada vez que entra mucha gente no es robusta ni confiable. Si además se entregó seis meses tarde, falló la oportunidad, que es una cualidad del proceso y no del producto.</p>
+<p>1968 · OTAN Crisis del softwareproyectos fuera de costo y plazo, cancelados, con mantenimiento carísimo</p>
+<p>Ingeniería del softwaremétodos, técnicas y herramientas para mejorar el proceso</p>
+<p>Tres definiciones</p>
+<p>Bauer</p>
+<p>| principios de ingeniería para obtener software económico que trabaje eficientemente en máquinas reales</p>
+<p>IEEE 1993</p>
+<p>| métodos sistemáticos, disciplinados y cuantificables para desarrollar, operar y mantener software</p>
+<p>Boehm</p>
+<p>| conocimiento científico aplicado al diseño y construcción de programas y su documentación</p>
+<p>Producto y proceso</p>
+<p>Producto de software no es solo el ejecutable: incluye manual, documentos de requerimientos, diseño, código fuente y datos de prueba. Proceso (Sommerville): conjunto de actividades cuya meta es desarrollar o hacer evolucionar el software.</p>
+<h4>Sistema vs software</h4>
+<p>Componentes de un sistema basado en computadoras</p>
+<p>La diferencia</p>
+<p>Sistema (IEEE 610.12): colección de componentes organizados para cumplir funciones. Combina procesos computarizados y manuales. Software: componente lógico del sistema (el hardware es físico), programas + documentación. Puede ser subsistema de uno mayor: el GPS es subsistema del software del celular.</p>
+<p>[Afirmación V/F · respuesta: FALSO] Sistema y software son lo mismo: los dos son solo procesos computarizados.</p>
+<p>Por qué: El sistema combina procesos computarizados y manuales; el software es solo el componente computacional.</p>
+<h4>Calidad y cualidades (Ghezzi)</h4>
+<p>Calidad (IEEE): buena combinación de atributos deseados y el cliente percibe que cumple sus expectativas. Cada actor la ve distinto: el usuario quiere confiable y fácil; el desarrollador, verificable y mantenible; el administrador, productividad. La calidad del proceso influye en la del producto. Cualidades internas importan a desarrolladores; externas, a usuarios.</p>
+<p>| Cualidad | Qué significa | De</p>
+<p>| Correctitud | se comporta según la especificación de funciones | producto</p>
+<p>| Confiabilidad | el usuario puede depender de él; probabilidad de operar bien en un intervalo | producto</p>
+<p>| Robustez | se comporta razonablemente ante lo no previsto (tecla errónea) | producto</p>
+<p>| Performance | usa recursos (tiempo, memoria) en forma económica | producto</p>
+<p>| Amigabilidad | fácil de usar; más que la interfaz (depende también de correctitud y performance) | producto</p>
+<p>| Verificabilidad | sus propiedades se comprueban fácilmente | producto</p>
+<p>| Mantenibilidad | facilidad de modificarlo después de la entrega | producto</p>
+<p>| Reusabilidad | partes reutilizables; hay que pensarla al desarrollar | producto</p>
+<p>| Portabilidad | corre en distintos ambientes (HW, SO) | producto</p>
+<p>| Interoperabilidad | coexiste y coopera con otros sistemas; interfaces estándar | producto</p>
+<p>| Integridad | controla accesos no autorizados | producto</p>
+<p>| Productividad | eficiencia del proceso según los recursos que usa; la reutilización la mejora | proceso</p>
+<p>| Oportunidad | entregar el producto a tiempo: buena estimación y metas claras | proceso</p>
+<p>| Visibilidad | todos los pasos y el estado están documentados y accesibles | proceso</p>
+<p>[Afirmación V/F · respuesta: FALSO] La oportunidad es una cualidad del producto.</p>
+<p>Por qué: Es del proceso: entregar a tiempo, con buena estimación y metas claras.</p>
+<p>[Afirmación V/F · respuesta: FALSO] La performance es una cualidad del proceso que mide la eficiencia de producción.</p>
+<p>Por qué: La performance es del producto y mide el uso de recursos. La que mide la eficiencia del proceso es la productividad.</p>
+<h4>Principios: se aplican durante todo el proceso</h4>
+<p>Rigor y formalidad</p>
+<p>| complemento de la creatividad; el nivel más alto es la formalidad matemática</p>
+<p>Separación de incumbencias</p>
+<p>| tratar cada aspecto por separado (equipos de desarrollo, testing, redes)</p>
+<p>Abstracción</p>
+<p>| quedarse con lo importante e ignorar lo irrelevante</p>
+<p>Anticipación al cambio</p>
+<p>| prever evolución; administración de configuraciones</p>
+<p>Generalización</p>
+<p>| descubrir el problema más general detrás del actual</p>
+<p>Incrementalidad</p>
+<p>| entregas por partes para obtener feedback temprano</p>
+<p>Modularidad: alta cohesión, bajo acoplamiento</p>
+<p>Divide un problema complejo en partes más simples, mejora el entendimiento y localiza los cambios. Cohesión = relación interna del módulo (alta). Acoplamiento = comunicación entre módulos (bajo).</p>
+<h4>Esencia y accidente (Brooks, &quot;No silver bullet&quot;)</h4>
+<p>Esenciales (inherentes, no desaparecen con la tecnología): complejidad, conformidad, variabilidad y invisibilidad.</p>
+<p>Accidentales (del momento, cambian con la tecnología): lenguajes, límites de memoria o velocidad.</p>
+<p>Del proceso son solo tres: productividad, oportunidad y visibilidad. Todas las demás son del producto. Sistema = manual + computarizado; software = solo lo computacional. Módulos: alta cohesión, bajo acoplamiento.</p>
+<p>[Afirmación V/F · respuesta: VERDADERO] En un diseño modular conviene alta cohesión y bajo acoplamiento.</p>
+<p>Por qué: Cohesión es la relación interna del módulo (alta); acoplamiento, la comunicación entre módulos (baja).</p>
+<h3>Modelos de ciclo de vida</h3>
+<p>Cascada, espiral, incremental, prototipos, evolutivo y UP: cómo funciona cada uno y qué problema resuelve.</p>
+<p>Salió 2 veces en finales 10 min</p>
+<p>Construir un edificio se parece a cascada: no ponés el techo antes que los cimientos. Una app para un rubro que nadie conoce se parece más a prototipos: mostrás algo, el cliente opina y ajustás.</p>
+<p>Ciclo de vida: el conjunto de actividades desde que surge la necesidad hasta que el sistema sale de uso. Elegir bien el modelo ayuda con productividad, calidad, riesgos y acercamiento al cliente.</p>
+<p>Cascada (clásico, lineal)</p>
+<p>Secuencial: cada etapa termina (con su documentación) antes de la siguiente. Análisis = qué; diseño = cómo. Fácil de planificar, sin solapamiento. Contras: rígido, el cliente ve el producto recién en pruebas, mucha documentación. Para requisitos estables. La versión modificada permite volver atrás.</p>
+<p>Espiral (Boehm, años 80)</p>
+<p>Incorpora el análisis de riesgos. El proyecto es una suma de miniproyectos; cada vuelta pasa por los 4 cuadrantes. En &quot;ingeniería&quot; se puede usar otro modelo, como cascada.</p>
+<p>Incremental</p>
+<p>Divide el sistema en partes y aplica un ciclo a cada una: entrega subsistemas operativos. Subsana la gran falla de cascada: el cliente ve avances. Variante &quot;diseño por planificación&quot;: entregas en orden de prioridad del cliente.</p>
+<p>Prototipos</p>
+<p>Simula el sistema cuando el cliente no sabe describir lo que quiere o el desarrollador no conoce la organización. Descartable (se tira) o evolutivo (se construye sobre la arquitectura real). Ligeros: bocetos de pantallas. Operativos: módulos con parte de la funcionalidad.</p>
+<p>Evolutivo</p>
+<p>Varios ciclos de especificación + desarrollo + validación, y cada uno entrega un sistema completo que se refina con nuevas peticiones. Útil si las necesidades no se conocen: área nueva, urgencia o entorno cambiante (normas en definición).</p>
+<p>UP / RUP (Jacobson, Booch, Rumbaugh)</p>
+<p>Asociado a UML. Modelo híbrido, iterativo e incremental: fases (columnas), iteraciones y flujos de trabajo (filas: requisitos, análisis, diseño, implementación, pruebas).</p>
+<h4>Las 4 fases de UP</h4>
+<p>1 Inicioprocesos de negocio, con quién interactúa el sistema</p>
+<p>2 Elaboracióndominio, arquitectura, plan, riesgos → modelo de casos de uso</p>
+<p>3 Construccióndiseño, programación y pruebas → sistema operativo</p>
+<p>4 Transiciónpasa al entorno real y funciona con su documentación</p>
+<h4>Desventaja de cada modelo y quién la subsana</h4>
+<p>| Problema | Modelo que lo tiene | Lo subsana</p>
+<p>| El cliente no ve avances hasta el final | Cascada | Incremental (entregas operativas)</p>
+<p>| No considera los riesgos | Cascada | Espiral (análisis de riesgos en cada vuelta)</p>
+<p>| Requisitos poco claros o cambiantes | Cascada (rígido) | Prototipos / evolutivo / ágiles</p>
+<p>| Se tira el trabajo del prototipo | Prototipo descartable | Prototipo evolutivo</p>
+<p>| Exceso de documentación y rigidez en proyectos chicos | Modelos tradicionales | Metodologías ágiles</p>
+<p>[Afirmación V/F · respuesta: FALSO] UP es lineal como cascada: entrega recién cuando terminan todas las etapas.</p>
+<p>Por qué: De cascada conserva las disciplinas como flujos de trabajo, pero como espiral es iterativo, incremental y ataca los riesgos temprano.</p>
+<p>Cascada no deja ver avances: lo arregla incremental. Cascada ignora los riesgos: lo arregla espiral. Las fases de UP son inicio, elaboración, construcción y transición.</p>
+<p>[Afirmación V/F · respuesta: VERDADERO] El modelo espiral incorpora el análisis de riesgos en cada vuelta.</p>
+<p>Por qué: Cada vuelta pasa por planificación, análisis de riesgos, ingeniería y evaluación del cliente.</p>
+<h3>Metodologías ágiles</h3>
+<p>El Manifiesto Ágil, las prácticas de XP y Scrum con sus tres roles.</p>
+<p>Salió 1 vez en finales 7 min</p>
+<p>Un sprint es como la semana de una rotisería con pedidos por encargo: el lunes se elige qué entra y no se cambia a mitad de semana. El Product Owner decide el orden; el Scrum Master saca los obstáculos del camino.</p>
+<p>Los modelos tradicionales fallaban en proyectos chicos y entornos cambiantes: se tardaba más en planificar que en programar. En los 90 surgen métodos iterativos (XP de Kent Beck, Scrum, Crystal, ASD, FDD). En 2001 se firma el Manifiesto Ágil.</p>
+<h4>Principios</h4>
+<p>Cliente participa Desarrollo incremental Personas sobre procesos Aceptar el cambio de requerimientos Simplicidad</p>
+<p>XP · 4 prácticas</p>
+<p>Liberación limitada</p>
+<p>| entregar rápido aunque falten partes</p>
+<p>Semana de 40 h</p>
+<p>| sin horas extra</p>
+<p>Cliente en el sitio</p>
+<p>| involucrado para definir requerimientos</p>
+<p>Programación en pares</p>
+<p>| dos programadores juntos</p>
+<p>Ciclo: seleccionar historias → dividir en tareas → planificar → desarrollar, integrar y probar → entregar → evaluar.</p>
+<p>Scrum</p>
+<p>Agrega valor al negocio en el menor tiempo, iterativo e incremental. Equipo, calidad y alcance no cambian durante el sprint. Se centra en la gestión, no en la ingeniería.</p>
+<h4>Roles de Scrum</h4>
+<p>Product Owneruna sola persona; administra y prioriza el backlog; asegura valor. Sus decisiones se respetan.</p>
+<p>Equipomultidisciplinario, autogestionado, sin jefe ni jerarquías; 7 ± 2 personas.</p>
+<p>Scrum Mastercoach que ayuda a aplicar Scrum y remueve impedimentos. No es el jefe.</p>
+<p>[Afirmación V/F · respuesta: FALSO] En un equipo chico, el Scrum Master puede ser también el Product Owner.</p>
+<p>Por qué: Nunca pueden ser la misma persona. Y el Scrum Master tampoco es el jefe del equipo.</p>
+<h4>Cómo elegir el modelo</h4>
+<p>Ningún modelo es mejor en abstracto, y se pueden combinar (espiral con cascada dentro). Se mira: si el sistema se puede descomponer, estabilidad de requisitos, novedad del proceso, criticidad de plazos y presupuesto, complejidad de la interfaz, familiaridad con el entorno, riesgos y visibilidad del avance para el cliente. Una mala elección puede llevar al fracaso.</p>
+<p>Tres roles: Product Owner (prioriza el backlog), equipo (7 ± 2, sin jefe) y Scrum Master (coach). Product Owner y Scrum Master nunca son la misma persona.</p>
+<p>[Afirmación V/F · respuesta: FALSO] Durante un sprint se puede cambiar el alcance si el cliente lo pide.</p>
+<p>Por qué: Durante el sprint no cambian el equipo, la calidad ni el alcance. Los cambios entran al backlog para otro sprint.</p>
+<p>Unidades 3 a 5</p>
+<h2>Requerimientos y modelado</h2>
+<h3>Extracción de requerimientos</h3>
+<p>Entrevistas, cuestionarios y observación: cómo se arman y cuándo conviene cada una.</p>
+<p>Salió 2 veces en finales 9 min</p>
+<p>Tenés que relevar cómo trabaja una clínica. Al médico que habla poco lo vas soltando con preguntas cerradas hasta llegar a las abiertas: pirámide. A la recepcionista que quiere contarte todo la dejás hablar y cerrás al final: embudo.</p>
+<p>Entrevistaconversación dirigida con un propósito</p>
+<p>Cuestionariopreguntas con un objetivo particular</p>
+<p>Observación directavisita para ver cómo se trabaja</p>
+<h4>Tipos de preguntas</h4>
+<p>Abiertas</p>
+<p>| el entrevistado se explaya. Riqueza y vocabulario; riesgo de perder el control</p>
+<p>Cerradas</p>
+<p>| respuesta acotada (sí/no, número). Rápidas; se pierde detalle, aburren</p>
+<p>De sondeo</p>
+<p>| profundizan: ¿por qué? ¿un ejemplo?</p>
+<p>Planificar la entrevista</p>
+<p>1 Antecedentes</p>
+<p>2 Objetivos 4 a 6</p>
+<p>3 A quién todos los niveles</p>
+<p>4 Preparar avisar; 45–60 min</p>
+<p>5 Tipo y estructura</p>
+<h4>Estructura de la entrevista (pregunta de final)</h4>
+<p>Piramidal · inductiva</p>
+<p>Empieza con cerradas y termina con abiertas. Para un entrevistado poco participativo: lo va involucrando.</p>
+<p>Embudo · deductiva</p>
+<p>Empieza con abiertas y termina con cerradas. Para quien necesita expresarse y contar lo que siente.</p>
+<p>Diamante · combinada</p>
+<p>Cerradas → abiertas → cerradas: de lo específico a lo general y vuelta a una conclusión.</p>
+<p>Registro: grabar permite más contacto visual, pero si pone nervioso al entrevistado, conviene pasar a tomar notas.</p>
+<h4>Cuestionarios: cuándo usarlos (pregunta de final)</h4>
+<ul>
+<li>Personas en ubicaciones separadas</li>
+</ul>
+<ul>
+<li>Muchos involucrados: imposible entrevistar a todos</li>
+</ul>
+<ul>
+<li>Estudio exploratorio antes del proyecto</li>
+</ul>
+<ul>
+<li>Sondear problemas del sistema actual</li>
+</ul>
+<p>Recoge opiniones, creencias, posturas y conductas. Usar el vocabulario del destinatario, preguntas cortas y precisas. Las importantes primero; las controvertidas al final. Se aplica reuniendo a todos, en mano, con buzón o por e-mail con fecha límite.</p>
+<h4>Observación directa</h4>
+<p>Recorrer los sectores muestra cómo se hacen realmente las cosas: relaciones entre quienes deciden, procedimientos informales no documentados y elementos físicos que no aparecieron en las entrevistas.</p>
+<p>[Afirmación V/F · respuesta: FALSO] &quot;¿Qué opina de este obsoleto modo de trabajo?&quot; es una buena pregunta abierta para una entrevista.</p>
+<p>Por qué: Es tendenciosa: empuja la respuesta. También hay que evitar las preguntas dobles, porque se responde una y se olvida la otra.</p>
+<p>Pirámide: cerradas → abiertas. Embudo: abiertas → cerradas. Diamante: cerradas → abiertas → cerradas. El cuestionario va cuando la gente está dispersa o es muchísima.</p>
+<p>[Afirmación V/F · respuesta: FALSO] La entrevista en embudo empieza con preguntas cerradas y termina con abiertas.</p>
+<p>Por qué: Esa es la piramidal. El embudo empieza con abiertas y termina con cerradas.</p>
+<h3>Modelado de procesos de negocio</h3>
+<p>Qué es un modelo, el modelo de negocio, el diagrama de actividad y BPMN.</p>
+<p>Salió 1 vez en finales La práctica de BPMN sale siempre 9 min</p>
+<p>En un banco, abrir una cuenta pasa por atención al cliente, riesgo y operaciones. Dibujarlo con carriles muestra quién hace cada paso y dónde se traba. Eso es modelar el negocio antes de informatizarlo.</p>
+<p>Modelo</p>
+<p>Representación de una porción de la realidad mediante abstracción. Davis: responde preguntas sobre la realidad con una tolerancia adecuada. Características: no es la realidad, respeta una forma de construcción, permite mostrar o predecir características y es más económico que usar la realidad. Detecta errores temprano.</p>
+<p>Modelo de negocio (pregunta de final)</p>
+<p>Descripción de los procesos de una empresa (en un banco: cuentas, préstamos, inversiones). Sirve para comprender el negocio del cliente, recomendar qué informatizar y ver cómo acoplar funcionalidades nuevas a lo existente.</p>
+<h4>Diagrama de actividad (UML)</h4>
+<p>Inicio / fin</p>
+<p>| círculo lleno / círculo con punto</p>
+<p>Actividad</p>
+<p>| caja de extremos redondeados</p>
+<p>Transición</p>
+<p>| flecha; puede llevar guarda [condición]</p>
+<p>Decisión</p>
+<p>| rombo; salidas con guardas mutuamente excluyentes</p>
+<p>Sincronización</p>
+<p>| barra: split abre hilos paralelos, merge espera a todos</p>
+<p>Carriles</p>
+<p>| indican quién es responsable</p>
+<p>Se parece a un diagrama de flujo, pero muestra paralelismo (workflow, multihilo). Debilidad: no muestra bien los vínculos entre acciones y objetos; para eso está el diagrama de secuencia.</p>
+<h4>BPM y BPMN</h4>
+<p>BPM (CBOK, ABPMP)</p>
+<p>Enfoque sistemático para identificar, levantar, documentar, diseñar, ejecutar, medir y controlar procesos manuales y automatizados, alineados con la estrategia. Ventajas: los expertos de negocio modelan y TI ejecuta; separa la lógica del proceso de otras reglas (absorbe cambios); baja costos; el proceso es un activo corporativo.</p>
+<p>BPMN (OMG)</p>
+<p>Primera versión 2004; BPMN 2.0 desde 2009. Notación comprensible tanto para gente de negocio como para ingenieros: un lenguaje común. Fácil de aprender y leer.</p>
+<p>Flujo: eventos, actividades, gateways Conexión: secuencia, mensaje, asociación Contenedores: pool, lane Artefactos: datos, grupo, anotación</p>
+<p>Los símbolos y los errores típicos de BPMN están en la sección Práctica.</p>
+<p>El modelo de negocio sirve para entender el negocio, recomendar qué informatizar y acoplar lo nuevo. En actividad, el split abre hilos y el merge espera a todos. En BPMN, flujo de secuencia dentro del pool y de mensaje entre pools.</p>
+<p>[Afirmación V/F · respuesta: VERDADERO] En un diagrama de actividad, la barra merge espera a que terminen todos los hilos.</p>
+<p>Por qué: El split abre hilos paralelos; el merge los sincroniza.</p>
+<h3>Importancia de la ingeniería de requerimientos</h3>
+<p>Qué es un requerimiento, por qué fracasan los proyectos, cuánto cuesta un error tarde y funcionales contra no funcionales.</p>
+<p>Salió 1 vez en finales 9 min</p>
+<p>Un error en un requerimiento es como un error en el plano de una casa: en el papel lo arreglás con una goma; con la casa construida, tirás una pared. En software puede costar hasta 5.000 veces más.</p>
+<p>Requerimiento (IEEE 610): condición o capacidad que necesita el usuario para resolver un problema, o que el sistema debe tener para cumplir un contrato, estándar o especificación. Pfleeger: característica o descripción de algo que el sistema puede hacer para cumplir su propósito.</p>
+<h4>Etapas de la ingeniería de requerimientos</h4>
+<p>Extracciónentrevistas, cuestionarios</p>
+<p>Análisisde lo relevado</p>
+<p>Especificacióndocumento formal (SRS)</p>
+<p>Validaciónel cliente confirma</p>
+<p>Standish Group · proyectos del año 2000</p>
+<p>28 % éxito 49 % tarde, caro o incompleto 23 % cancel.</p>
+<p>Causas: requisitos deficientes, incompletos o cambiantes; estimaciones no basadas en requisitos; procesos mal aplicados; estimaciones irreales; falta de implicación del usuario.</p>
+<p>Costo de corregir un error según cuándo se detecta</p>
+<p>Barras ilustrativas: el apunte da solo el extremo (×5.000 en prueba).</p>
+<h4>Contexto, alcance y límites</h4>
+<p>Lo más difícil al inicio: decidir qué es parte del sistema y qué no, y a qué eventos del entorno debe responder. Los límites se acuerdan con los stakeholders, no son arbitrarios; dependen de factores técnicos y económicos. Siempre quedan zonas grises que se negocian. Dominio de la aplicación = dónde está el requerimiento, el qué. Dominio del software = la solución, el cómo.</p>
+<h4>Defectos comunes en los requisitos</h4>
+<ul>
+<li>Cliente o usuarios no se involucraron lo suficiente</li>
+</ul>
+<ul>
+<li>Cambios o crecimiento de requerimientos sin gestionar su impacto</li>
+</ul>
+<ul>
+<li>Requisitos ambiguos (dos interpretaciones)</li>
+</ul>
+<ul>
+<li>Inclusión de requisitos innecesarios (&quot;seguro lo van a necesitar&quot;)</li>
+</ul>
+<ul>
+<li>Requisitos insuficientes</li>
+</ul>
+<ul>
+<li>Omitir necesidades de algún grupo de usuarios</li>
+</ul>
+<p>Beneficios de buenos requisitos</p>
+<ul>
+<li>Acuerdo entre desarrolladores, usuarios y clientes</li>
+</ul>
+<ul>
+<li>Criterios acordados para validar</li>
+</ul>
+<ul>
+<li>Base objetiva para estimar recursos</li>
+</ul>
+<ul>
+<li>Cumplir atributos de calidad (eficiencia, seguridad)</li>
+</ul>
+<ul>
+<li>Evitar prueba y error, bajar costos</li>
+</ul>
+<p>[Afirmación V/F · respuesta: FALSO] &quot;Requisitos suficientes&quot; es uno de los defectos comunes en los requisitos.</p>
+<p>Por qué: Los defectos son requisitos insuficientes e innecesarios. En el final &quot;Motores&quot; las correctas eran: ambiguos, cambios o crecimiento de los requerimientos y el cliente que no se involucró.</p>
+<h4>Funcionales vs no funcionales</h4>
+<p>Funcional (de comportamiento)</p>
+<p>Describe qué hace el sistema: entradas, proceso (controles, verificaciones, actualizaciones) y salidas, válidas o inválidas. &quot;El sistema debe registrar los pedidos de los clientes.&quot;</p>
+<p>No funcional (restricción)</p>
+<p>Restricción que limita cómo se construye: performance, plataforma, lenguaje, seguridad, portabilidad. &quot;Las consultas se responden en menos de 5 segundos.&quot; &quot;Arquitectura ARM.&quot;</p>
+<p>Pasar del lenguaje natural del usuario a la especificación implica cierta pérdida de información: por eso conviene recorrer todos los sectores.</p>
+<p>Defectos: ambiguos, innecesarios, insuficientes, cliente que no se involucra y cambios sin gestionar. Funcional = qué hace. No funcional = restricción.</p>
+<p>[Afirmación V/F · respuesta: FALSO] &quot;Las consultas se responden en menos de 5 segundos&quot; es un requerimiento funcional.</p>
+<p>Por qué: Es no funcional: es una restricción de rendimiento, no una función.</p>
+<h3>Especificación de requerimientos (SRS)</h3>
+<p>Qué incluye y qué no la SRS, la cuantificación y los atributos de una buena especificación.</p>
+<p>Salió 5 veces en finales 12 min</p>
+<p>Un sistema de autorizaciones para 20 pedidos por día no es el mismo que uno para 5.000 por hora. Por eso la SRS no solo dice qué hace el sistema, también cuánto: eso es cuantificar.</p>
+<p>SRS: descripción completa del comportamiento externo del software, con requerimientos funcionales y no funcionales. Lo ideal es redactarla con proveedor y cliente. Estándar: IEEE Std 830-1998, que las organizaciones adaptan.</p>
+<p>Debe incluir (pregunta de final)</p>
+<ul>
+<li>Funcionalidad: qué hace</li>
+</ul>
+<ul>
+<li>Interfaces externas: con usuarios, hardware y otros sistemas</li>
+</ul>
+<ul>
+<li>Rendimiento: velocidad, respuesta, recuperación</li>
+</ul>
+<ul>
+<li>Atributos: portabilidad, seguridad, exactitud</li>
+</ul>
+<ul>
+<li>Restricciones de diseño: lenguaje, plataforma</li>
+</ul>
+<p>No debe incluir</p>
+<ul>
+<li>Requerimientos del proyecto: costos, cronograma, fechas</li>
+</ul>
+<ul>
+<li>Diseños (otra audiencia)</li>
+</ul>
+<ul>
+<li>Planes de aseguramiento: configuraciones, plan de pruebas</li>
+</ul>
+<p>[Afirmación V/F · respuesta: FALSO] Diseñar la estructura modular del sistema es parte de la SRS.</p>
+<p>Por qué: La SRS obtiene una descripción completa del comportamiento externo. El diseño queda afuera.</p>
+<h4>Cuantificación: además del qué, cuánto</h4>
+<p>El mismo problema con distintos volúmenes lleva a soluciones distintas (20 autorizaciones por día no es lo mismo que 5.000 por hora).</p>
+<p>Estáticos (capacidad)</p>
+<p>| terminales, usuarios simultáneos, cantidad y tipo de información</p>
+<p>Dinámicos</p>
+<p>| transacciones y datos por período, en condiciones normales y pico. Siempre medibles: &quot;95 % en menos de 1 s&quot;</p>
+<p>| Entidad | Inicial | Crecim. | Máx. | Obsolescencia</p>
+<p>| Clientes | … | 25/año | … | 1 año sin pedidos</p>
+<p>| Autorizaciones | … | 15/año | … | 2 meses de hecha</p>
+<p>[Afirmación V/F · respuesta: FALSO] Hay que cuantificar los requerimientos aunque la cantidad no afecte la solución.</p>
+<p>Por qué: Se cuantifica justamente porque el volumen sí afecta la solución.</p>
+<p>[Afirmación V/F · respuesta: FALSO] La cuantificación solo se hace sobre entidades o almacenes.</p>
+<p>Por qué: También sobre transacciones y procesos: son los requisitos dinámicos.</p>
+<h4>No funcionales bien escritos</h4>
+<p>SMART para requerimientos</p>
+<p>S</p>
+<p>| específico, sin ambigüedad</p>
+<p>M</p>
+<p>| medible, se puede probar</p>
+<p>A</p>
+<p>| alcanzable, factible</p>
+<p>R</p>
+<p>| realizable con los recursos disponibles</p>
+<p>T</p>
+<p>| rastreable: origen, quién lo pidió, diseño</p>
+<p>Boehm (1976) propuso una lista jerárquica de cualidades; se especifican solo las críticas para cada sistema (confiabilidad en un controlador de vuelo, portabilidad en un juego masivo). Hacer análisis costo/beneficio. Validar con escenarios: entrada (estímulo), condiciones y resultado con su métrica.</p>
+<h4>Atributos de una buena SRS (piden 3 en el final)</h4>
+<p>Correcta</p>
+<p>| cada requisito es algo que el sistema realmente necesita; lo confirma el cliente</p>
+<p>No ambigua</p>
+<p>| una única interpretación; glosario</p>
+<p>Completa</p>
+<p>| todo lo que debe hacer, respuestas a entradas válidas e inválidas, figuras numeradas, sin TBD</p>
+<p>Verificable</p>
+<p>| existe un proceso finito para comprobarla. &quot;Interfaz amigable&quot; o &quot;usualmente&quot; no lo son</p>
+<p>Consistente</p>
+<p>| sin conflictos de términos, de características ni temporales</p>
+<p>Entendible</p>
+<p>| por no especialistas, para que el cliente la valide</p>
+<p>Modificable</p>
+<p>| estructura e índice que permiten cambiarla</p>
+<p>Trazable</p>
+<p>| origen claro y referenciable en etapas futuras</p>
+<p>Anotada</p>
+<p>| necesidad relativa (Esencial, Deseable, Opcional) y estabilidad (estable o volátil)</p>
+<p>La validación la hacen cliente y usuarios (el prototipado ayuda). Todo cambio actualiza la SRS en una nueva versión.</p>
+<p>La SRS describe el comportamiento externo: sin costos, sin cronograma y sin diseño. Atributos para el final: correcta, no ambigua, completa, verificable, consistente y trazable.</p>
+<p>[Afirmación V/F · respuesta: FALSO] &quot;El sistema tendrá una interfaz amigable&quot; es un requerimiento verificable.</p>
+<p>Por qué: No hay un proceso finito para comprobarlo. Hay que expresarlo con algo medible.</p>
+<p>Unidades 6 y 7</p>
+<h2>Modelos, pruebas y tipos de sistemas</h2>
+<h3>Modelado de requerimientos</h3>
+<p>Prototipos y mockups, casos de uso con include y extend, y las historias de usuario con INVEST.</p>
+<p>Salió 1 vez en finales La práctica de casos de uso sale siempre 12 min Nuevo: no estaba en el hub</p>
+<p>En una biblioteca, registrar un préstamo siempre necesita consultar al socio: es un include. Cobrar una multa pasa solo a veces: es un extend. Y el bibliotecario es un rol, no una persona con nombre.</p>
+<p>Prototipo de requerimientos</p>
+<p>Maqueta de las interfaces sistema-usuario: entradas, salidas, elementos gráficos. Útil si los requisitos cambian rápido, el cliente no da una lista completa o nadie conoce bien el área. Desventaja: no se sabe cuántas iteraciones llevará. Beneficios (Gordon y Bieman, 39 proyectos): mejor usabilidad, más coherencia con las necesidades, mejor diseño, mejor mantenimiento, menos esfuerzo.</p>
+<p>Pautas y mockup</p>
+<ul>
+<li>Saber a qué usuarios va dirigido</li>
+</ul>
+<ul>
+<li>Términos y símbolos familiares</li>
+</ul>
+<ul>
+<li>Coherencia interna y con otros sistemas</li>
+</ul>
+<ul>
+<li>Agrupar funciones lógicamente</li>
+</ul>
+<ul>
+<li>Mostrar el estado de ejecución</li>
+</ul>
+<ul>
+<li>Dificultar acciones destructivas</li>
+</ul>
+<ul>
+<li>Diálogos eficientes</li>
+</ul>
+<p>Mockup: representación visual estática (un video se dibuja como imagen con ícono de play).</p>
+<h4>Casos de uso (Jacobson, 1987, OOSE → UML)</h4>
+<p>Caso de uso: secuencias de acciones, con variantes, que ejecuta el sistema para producir un resultado observable de valor para un actor. Deja claro qué hará el sistema y, por omisión, qué no.</p>
+<p>Diagrama de casos de uso</p>
+<p>La flecha del include va del caso base al incluido; la del extend, del caso que extiende al base.</p>
+<p>Nombre</p>
+<p>| verbo en infinitivo + objeto, desde el punto de vista del actor: &quot;Registrar préstamo&quot;</p>
+<p>Actor</p>
+<p>| rol (nunca un nombre propio); persona, organización u otro sistema. Muñeco de palo</p>
+<p>Inicio</p>
+<p>| cada caso lo inicia un solo actor; si son varios, herencia entre actores</p>
+<p>Primario</p>
+<p>| inicia el caso para lograr un objetivo</p>
+<p>Secundario</p>
+<p>| es requerido por el caso (se le notifica o envía información)</p>
+<p>«include» (uso)</p>
+<p>| comportamiento común a varios casos (Consultar socio)</p>
+<p>«extend»</p>
+<p>| funcionalidad que no siempre ocurre (Cenar → Tomar café)</p>
+<p>Include y extend solo se dan entre casos de uso, y ambos deben ser casos de uso en sí mismos.</p>
+<p>Para encontrar actores, preguntá</p>
+<ul>
+<li>¿Quién usa el sistema?</li>
+</ul>
+<ul>
+<li>¿Quién necesita información de él?</li>
+</ul>
+<ul>
+<li>¿Quién le provee información?</li>
+</ul>
+<ul>
+<li>¿Qué otros sistemas interactúan?</li>
+</ul>
+<ul>
+<li>¿Quién lo instala y mantiene?</li>
+</ul>
+<p>Descripción del caso de uso</p>
+<p>| Curso normal | Curso alternativo</p>
+<p>| 1) El bibliotecario ingresa el socio</p>
+<p>2) El sistema valida el socio</p>
+<p>3) El sistema verifica el libro</p>
+<p>4) Registra el préstamo |</p>
+<p>3.1) Si el libro no está disponible, informa y termina</p>
+<p>Nombre (igual al del diagrama), actor, precondición; curso normal numerado con acciones del actor y del sistema; alternativas numeradas desde el paso donde surgen.</p>
+<h4>Historias de usuario (pregunta de final)</h4>
+<p>Formato</p>
+<p>Como &lt;rol&gt;</p>
+<p>quiero &lt;algo&gt;</p>
+<p>para &lt;beneficio&gt;</p>
+<p>Como bibliotecario quiero revisar el historial de préstamos para identificar los libros más pedidos y reponerlos.</p>
+<p>Funcionalidad desde el punto de vista del usuario, hasta dos oraciones en una tarjeta. Responde quién se beneficia, qué quiere y por qué. Si es muy grande es una épica y se divide. Casos de uso 2.0 (Jacobson) las usa para aligerar los casos de uso.</p>
+<p>INVEST (Bill Wake, 2003)</p>
+<p>I</p>
+<p>| independiente</p>
+<p>N</p>
+<p>| negociable hasta entrar en una iteración</p>
+<p>V</p>
+<p>| valiosa para el usuario</p>
+<p>E</p>
+<p>| estimable</p>
+<p>S</p>
+<p>| pequeña (small)</p>
+<p>T</p>
+<p>| comprobable (testable)</p>
+<p>Include: siempre, flecha del base al incluido. Extend: a veces, flecha del que extiende al base. Historia: Como … quiero … para …. INVEST: independiente, negociable, valiosa, estimable, pequeña y comprobable.</p>
+<p>[Afirmación V/F · respuesta: FALSO] Un include puede unir un actor con un caso de uso.</p>
+<p>Por qué: Include y extend solo se dan entre casos de uso.</p>
+<p>[Afirmación V/F · respuesta: FALSO] Un actor puede llamarse &quot;Juan Pérez&quot;.</p>
+<p>Por qué: El actor es un rol: Cliente, Bibliotecario. Nunca un nombre propio.</p>
+<h3>Pruebas de los requerimientos</h3>
+<p>Trazabilidad hacia atrás y hacia adelante, prueba de aceptación, validación contra verificación y fases de prueba.</p>
+<p>Salió 1 vez en finales 8 min Nuevo: no estaba en el hub</p>
+<p>Cambia una ley y hay que tocar el cálculo de impuestos. Con trazabilidad sabés de qué entrevista salió ese requerimiento y qué componentes lo cumplen, así que sabés exactamente qué tocar.</p>
+<h4>Trazabilidad (pregunta de final: cómo se realiza)</h4>
+<p>Parte de la SRS: cada requerimiento necesita un nombre o referencia única y un origen claro. Remota: hacia las fases previas, el origen del requerimiento; cobra importancia en el mantenimiento, para saber qué requerimientos afecta un cambio. Futura: hacia las fases posteriores.</p>
+<h4>Prueba de aceptación</h4>
+<p>La hacen los usuarios para verificar que el sistema se ajusta a sus requerimientos. Es caja negra, basada en la SRS, con datos reales del cliente (pueden aparecer errores nuevos). Es una prueba de validación, no de búsqueda de defectos.</p>
+<p>Requerimiento &quot;consultar un producto por un dato&quot;: probar producto existente, inexistente y un dato que coincida con varios.</p>
+<p>Pasos</p>
+<p>1 Rol del usuario</p>
+<p>2 Criterios</p>
+<p>3 Plan</p>
+<p>4 Ejecutar</p>
+<p>5 Decidir</p>
+<h4>V&amp;V según Boehm (1979)</h4>
+<p>Validación</p>
+<p>¿Construimos el producto correcto?</p>
+<p>Los requerimientos corresponden a lo que el cliente necesita. La hace el cliente.</p>
+<p>Verificación</p>
+<p>¿Lo construimos correctamente?</p>
+<p>El producto cumple la especificación generada.</p>
+<h4>Estrategia de prueba: fases</h4>
+<p>Unidadun módulo; suele probarlo quien lo hizo</p>
+<p>Integracióngrupos de módulos: fallas de interacción</p>
+<p>Sistemaambiente similar al real</p>
+<p>Recuperación Seguridad Stress Rendimiento Aceptación Regresión</p>
+<p>Testing ágil: diseño de prueba primero (XP); las pruebas se diseñan junto con el análisis y todos en el equipo son probadores, así que desaparece la fase de pruebas separada. Clave del éxito: automatizar las pruebas de regresión y las de aceptación. Roles: tester, interesado y equipo ágil.</p>
+<p>Validación: ¿construimos el producto correcto? Verificación: ¿lo construimos correctamente? La aceptación la hace el usuario: caja negra y datos reales.</p>
+<p>[Afirmación V/F · respuesta: FALSO] La validación responde &quot;¿lo construimos correctamente?&quot;.</p>
+<p>Por qué: Esa es la verificación. La validación pregunta si construimos el producto correcto.</p>
+<h3>Diagramas de secuencia</h3>
+<p>Los objetos interfaz, entidad y control, y cómo se lee un diagrama de secuencia.</p>
+<p>Salió 2 veces en finales Las entidades del caso Motores salen siempre 9 min Nuevo: no estaba en el hub</p>
+<p>Pedir un repuesto por mostrador. El vendedor usa una pantalla (interfaz), el sistema coordina la consulta (control) y busca el repuesto con su stock (entidad). El diagrama muestra en qué orden se hablan.</p>
+<p>Muestra la interacción entre objetos desde un punto de vista temporal: cómo colaboran para una actividad. Suele capturar el comportamiento de un caso de uso.</p>
+<p>[Afirmación V/F · respuesta: FALSO] El modelo de análisis es un esquema de implementación, a diferencia del de diseño, que es conceptual.</p>
+<p>Por qué: Es al revés: el modelo de análisis es independiente del ambiente de implementación. Es la estructura lógica.</p>
+<h4>Los 3 tipos de objetos del modelo de análisis</h4>
+<p>Interfaz (boundary)</p>
+<p>Comunica a los actores con el sistema. Sale de la descripción del caso de uso: pantallas, formularios. PantallaPedido.</p>
+<p>Entidad</p>
+<p>Información que el sistema maneja en el tiempo y sobrevive al caso de uso. Suelen ser obvias y del mundo real. Cliente, Pedido.</p>
+<p>Control</p>
+<p>Funcionalidad que no es de la interfaz ni de la información: opera sobre entidades y devuelve el resultado a la interfaz. ControlPedido.</p>
+<h4>Notación</h4>
+<p>Línea de vida</p>
+<p>| vertical bajo cada objeto</p>
+<p>Mensaje</p>
+<p>| flecha emisor → receptor con nombre (parámetros, retorno). Más arriba = antes</p>
+<p>Período de actividad</p>
+<p>| rectángulo sobre la línea de vida</p>
+<p>Recursivo</p>
+<p>| rectángulo duplicado</p>
+<p>Condición</p>
+<p>| [hay producto]: el mensaje se envía solo si es verdadera</p>
+<p>Iteración</p>
+<p>| * antes de la condición: se repite mientras sea verdadera</p>
+<p>Diagrama de colaboración: misma información, pero los objetos van unidos por links y los mensajes se numeran para mostrar el orden. Secuencia y colaboración son los dos diagramas de interacción.</p>
+<p>Interfaz: pantallas y formularios. Entidad: información que sobrevive al caso de uso. Control: la lógica entre las dos. El modelo de análisis es independiente de la implementación.</p>
+<p>[Afirmación V/F · respuesta: VERDADERO] Una entidad es información que el sistema maneja en el tiempo y sobrevive al caso de uso.</p>
+<p>Por qué: Por ejemplo Cliente o Pedido. Suelen ser obvias y del mundo real.</p>
+<h3>Tipos de sistemas</h3>
+<p>Sistemas de tiempo real, distribuidos y embebidos.</p>
+<p>Salió 1 vez en finales 6 min Nuevo: no estaba en el hub</p>
+<p>El airbag de un auto tiene que inflarse en milisegundos: si llega tarde, aunque el cálculo esté bien, falló. Eso es tiempo real. El reloj del taxi es un embebido; una tienda online corriendo en miles de servidores, un distribuido.</p>
+<p>Sistema de información (Schach): recopila, manipula, almacena y reporta información de las actividades de negocio para ayudar a administrarlas. Tres tipos que se estudian:</p>
+<p>Tiempo real</p>
+<p>Interactúa con el entorno y responde en el tiempo especificado, con intervalos muy chicos. Su eficiencia depende de la exactitud del resultado y del momento en que lo entrega. Característica principal: predictibilidad.</p>
+<p>Diseño: 1) identificar tareas y restricciones temporales, 2) codificar, 3) medir tiempos de cómputo y analizar la planificación. Incluye interrupciones, bases y lenguajes de tiempo real, sincronización. En un SOTR importan los procesos, no el usuario (VxWorks, Solaris, LynxOS).</p>
+<p>Distribuidos</p>
+<p>Sommerville: el procesamiento se reparte entre varias computadoras conectadas por red; se diseña como un sistema único. Que falle una no tira todo.</p>
+<ul>
+<li>Comparten hardware y software</li>
+</ul>
+<ul>
+<li>Sistemas abiertos, protocolos estándar</li>
+</ul>
+<ul>
+<li>Procesos concurrentes</li>
+</ul>
+<ul>
+<li>Escalables</li>
+</ul>
+<ul>
+<li>Tolerantes a fallos (servicio degradado)</li>
+</ul>
+<p>Embebidos</p>
+<p>El software no se ve; hacen una o pocas funciones, a menudo en tiempo real, en una placa (reloj del taxi, microondas). Suelen programarse en ensamblador.</p>
+<ul>
+<li>Fabricación masiva para bajar costos</li>
+</ul>
+<ul>
+<li>Procesador y memoria chicos</li>
+</ul>
+<ul>
+<li>Si falla un elemento, se cambia la placa</li>
+</ul>
+<ul>
+<li>Controladores más lentos que una PC</li>
+</ul>
+<p>[Afirmación V/F · respuesta: FALSO] La correctitud de las operaciones y el tiempo de respuesta son más críticos en los sistemas distribuidos.</p>
+<p>Por qué: Son críticos en los sistemas de tiempo real.</p>
+<p>Tiempo real: predictibilidad, el momento importa tanto como el resultado. Distribuido: si falla una máquina, sigue funcionando. Embebido: no se ve y hace pocas funciones.</p>
+<p>[Afirmación V/F · respuesta: VERDADERO] Un sistema embebido suele tener procesador y memoria chicos.</p>
+<p>Por qué: Se fabrican en masa para bajar costos; si falla un elemento, se cambia la placa.</p>
+<h3>Reingeniería y métodos formales</h3>
+<p>Por qué y cómo se mejora software existente, y qué son los métodos formales.</p>
+<p>Salió 1 vez en finales 7 min Nuevo: no estaba en el hub</p>
+<p>El sistema de un banco escrito hace treinta años funciona, pero nadie se anima a tocarlo. Reescribirlo de cero es caro y arriesgado; la reingeniería lo redocumenta y lo reestructura sin cambiar lo que hace.</p>
+<h4>Reingeniería</h4>
+<p>Evoluciónel software se adapta al entorno para seguir siendo útil</p>
+<p>Degradacióncada adaptación deteriora su estructura</p>
+<p>Mantenimiento carocambiar en producción cuesta más e introduce defectos</p>
+<p>Reingenieríamejorar el software existente</p>
+<p>Qué implica (Sommerville)</p>
+<ul>
+<li>Redocumentar</li>
+</ul>
+<ul>
+<li>Organizar y reestructurar</li>
+</ul>
+<ul>
+<li>Traducir a un lenguaje más moderno</li>
+</ul>
+<ul>
+<li>Actualizar estructura y valores de datos</li>
+</ul>
+<p>En general sin cambiar funcionalidad ni arquitectura.</p>
+<p>Por qué no hacerlo de cero</p>
+<p>Menor riesgo</p>
+<p>| sobre todo en sistemas críticos; un retraso del nuevo puede ser grave</p>
+<p>Menor costo</p>
+<p>| siempre más barato que un sistema nuevo</p>
+<h4>Métodos formales</h4>
+<p>Técnicas con bases matemáticas para describir las propiedades del sistema; dan un marco para especificar, desarrollar y verificar en forma no ad hoc.</p>
+<p>Por qué no se usan en todo</p>
+<ul>
+<li>Otras técnicas mejoraron la calidad (metodologías, objetos, configuraciones)</li>
+</ul>
+<ul>
+<li>No sirven para lo crítico del mercado: interfaz de usuario y desarrollo rápido</li>
+</ul>
+<ul>
+<li>No son escalables: bien en sistemas críticos chicos, se descontrolan al crecer</li>
+</ul>
+<p>Puntos clave</p>
+<ul>
+<li>Complementan las especificaciones informales: precisos y no ambiguos</li>
+</ul>
+<ul>
+<li>Obligan a analizar los requisitos temprano, cuando corregir es barato</li>
+</ul>
+<ul>
+<li>Excelentes para sistemas críticos (seguridad, confiabilidad)</li>
+</ul>
+<h4>Dos aproximaciones</h4>
+<p>| Aproximación | Idea | Secuencial | Concurrente | Sirve para</p>
+<p>| Algebraica | operaciones y sus relaciones; oculta el estado | Larch, OBJ | Lotos | especificar interfaces (tipos abstractos)</p>
+<p>| Basada en modelos | conjuntos, sucesiones, funciones; muestra el estado con pre y postcondiciones | Z, VDM, B | CSP, redes de Petri | especificar el comportamiento</p>
+<p>[Afirmación V/F · respuesta: FALSO] Los métodos formales son escalables y sirven para grandes proyectos.</p>
+<p>Por qué: No son escalables: funcionan bien en sistemas críticos chicos. Tampoco son para desarrollo rápido ni son ambiguos.</p>
+<p>[Afirmación V/F · respuesta: VERDADERO] Los métodos formales aplican bases matemáticas.</p>
+<p>Por qué: Y usan operaciones y relaciones algebraicas. Es la opción correcta del final.</p>
+<p>Reingeniería: menos riesgo y menos costo que uno nuevo, en general sin cambiar la funcionalidad. Métodos formales: bases matemáticas, no ambiguos, ideales para sistemas críticos chicos y no escalables.</p>
+<p>[Afirmación V/F · respuesta: FALSO] La reingeniería en general cambia la funcionalidad y la arquitectura del sistema.</p>
+<p>Por qué: En general las mantiene: redocumenta, reestructura, traduce y actualiza datos.</p>
+<p>Ejercicios del final</p>
+<h2>Práctica</h2>
+<p>Los cuatro ejercicios que se repiten en los seis finales. Las respuestas de &quot;Motores&quot; son modelos razonados, no la corrección oficial: si el enunciado no define algo, escribí tu supuesto.</p>
+<h3>Errores en un diagrama BPMN</h3>
+<p>Te dan un diagrama con errores y marcás cuáles son. Las marcas incorrectas descuentan, así que marcá solo lo que puedas justificar.</p>
+<p>Ejercicio de final</p>
+<p>Evento de inicio (borde fino)</p>
+<p>Evento de fin (borde grueso)</p>
+<p>Evento intermedio (doble)</p>
+<p>Tarea / actividad</p>
+<p>Gateway exclusivo (X)</p>
+<p>Gateway paralelo (+)</p>
+<p>Flujo de secuencia (dentro del pool)</p>
+<p>Flujo de mensaje (entre pools)</p>
+<p>Pool con lanes (carriles)</p>
+<p>Objeto de datos</p>
+<p>Checklist: recorré el diagrama siguiendo las flechas</p>
+<ul>
+<li>¿Hay evento de inicio (si el diagrama usa eventos explícitos)?</li>
+</ul>
+<ul>
+<li>¿Cada rama termina en un evento de fin o se reúne? ¿Quedó alguna tarea colgada?</li>
+</ul>
+<ul>
+<li>¿Sale algo desde un evento de fin? Es error.</li>
+</ul>
+<ul>
+<li>¿El gateway tiene salidas rotuladas (Sí / No, hay cupo / no hay)?</li>
+</ul>
+<ul>
+<li>¿Alguna flecha vuelve hacia la decisión o va en sentido equivocado?</li>
+</ul>
+<ul>
+<li>¿Se usa flujo de secuencia entre pools? Entre participantes va flujo de mensaje.</li>
+</ul>
+<ul>
+<li>¿Cada tarea está en el carril de quien la hace?</li>
+</ul>
+<ul>
+<li>¿Las tareas tienen verbo + objeto (&quot;Verificar cupo&quot;)?</li>
+</ul>
+<p>Modelo correcto · inscripción a un curso</p>
+<p>Inicio, decisión con salidas rotuladas y un fin por cada rama.</p>
+<h3>Errores en un diagrama de casos de uso</h3>
+<p>Mismo formato: encontrar lo que está mal. Casi siempre son nombres, actores o relaciones mal usadas.</p>
+<p>Ejercicio de final</p>
+<ul>
+<li>Actor con nombre propio (&quot;Juan&quot;) en vez de rol</li>
+</ul>
+<ul>
+<li>Actor que no es un rol: una periodicidad (&quot;Mensualmente&quot;), un medio (&quot;Teléfono&quot;) o un área sin interacción</li>
+</ul>
+<ul>
+<li>Caso de uso sin actor asociado o aislado</li>
+</ul>
+<ul>
+<li>Caso de uso iniciado por dos actores sin herencia</li>
+</ul>
+<ul>
+<li>Nombre que no empieza con verbo en infinitivo (&quot;Préstamos&quot;)</li>
+</ul>
+<ul>
+<li>Include o extend que conecta un actor, o flecha en sentido equivocado</li>
+</ul>
+<ul>
+<li>Include inventado sin comportamiento común que lo justifique</li>
+</ul>
+<ul>
+<li>Pasos internos dibujados como casos de uso (&quot;Hacer clic en aceptar&quot;)</li>
+</ul>
+<ul>
+<li>Actor dentro de la frontera del sistema</li>
+</ul>
+<p>Posibles actores de un enunciado</p>
+<p>Un actor es quien interactúa con el sistema. En &quot;Motores&quot;, los pedidos llegan por teléfono: quien carga el pedido en el sistema es el vendedor u operador. Si el cliente no usa el sistema, no es actor. Expedición es actor solo si recibe el remito a través del sistema. Si el enunciado no lo aclara, escribí tu supuesto.</p>
+<h3>Entidades para el diagrama de secuencia</h3>
+<p>Del enunciado sacás qué es entidad y qué no. La trampa es marcar como entidad un medio, un área o una pantalla.</p>
+<p>Ejercicio de final</p>
+<p>Enunciado del final: una empresa vende repuestos; pedidos telefónicos solo de clientes; alta personal con datos y número de cliente; se consultan existencias; si se puede cumplir, se confecciona un remito que va a Expedición con la factura (pago contra entrega); si no, el pedido queda pendiente.</p>
+<p>Entidades mínimas (persisten)</p>
+<p>Cliente</p>
+<p>| datos personales + número de cliente</p>
+<p>Repuesto</p>
+<p>| con existencias como atributo</p>
+<p>Pedido</p>
+<p>| con estado: cumplido o pendiente</p>
+<p>Remito</p>
+<p>| comprobante para Expedición</p>
+<p>Factura</p>
+<p>| se cobra contra entrega</p>
+<p>No son entidades</p>
+<p>Teléfono</p>
+<p>| es el medio</p>
+<p>Expedición</p>
+<p>| área / actor</p>
+<p>Pantalla</p>
+<p>| objeto de interfaz</p>
+<p>Gestor de pedido</p>
+<p>| objeto de control</p>
+<p>&quot;Existencias&quot;</p>
+<p>| alcanza con un atributo del repuesto</p>
+<h3>Lista de requerimientos</h3>
+<p>Te piden escribir funcionales y no funcionales a partir del enunciado. Cada uno con un verbo y, los no funcionales, con algo medible.</p>
+<p>Ejercicio de final</p>
+<p>Definición: enumeración identificada (RF-01, RNF-01) de lo que el sistema debe hacer y de sus restricciones. Cada uno con un verbo, verificable y sin ambigüedad.</p>
+<p>Funcionales · Motores</p>
+<ul>
+<li>RF-01 Registrar el alta de un cliente y asignarle un número</li>
+</ul>
+<ul>
+<li>RF-02 Registrar un pedido de un cliente existente</li>
+</ul>
+<ul>
+<li>RF-03 Consultar las existencias de los repuestos pedidos</li>
+</ul>
+<ul>
+<li>RF-04 Emitir el remito si el pedido puede cumplirse</li>
+</ul>
+<ul>
+<li>RF-05 Emitir la factura del pedido</li>
+</ul>
+<ul>
+<li>RF-06 Registrar el pedido como pendiente si no hay stock</li>
+</ul>
+<p>No funcionales · medibles</p>
+<ul>
+<li>RNF-01 La consulta de existencias responde en menos de 3 segundos</li>
+</ul>
+<ul>
+<li>RNF-02 Solo usuarios autenticados registran pedidos</li>
+</ul>
+<ul>
+<li>RNF-03 Soporta 10 operadores simultáneos</li>
+</ul>
+<p>Los valores son ejemplos: en el examen usá los del enunciado o aclará el supuesto. Nunca &quot;rápido&quot; o &quot;amigable&quot;.</p>
+<p>Para escribir</p>
+<h2>Preguntas de desarrollo</h2>
+<p>Todas salieron en finales anteriores. Respondé en voz alta o en un papel y recién después abrí la respuesta. Calificate: el punto de color te muestra cuáles repasar.</p>
+<p>Estructura de una entrevista: cómo se conforma cada una y cuándo se aplica. Salió en un final</p>
+<p>Piramidal (inductiva): empieza con preguntas cerradas y detalladas y termina con abiertas; para un entrevistado poco participativo. Embudo (deductiva): empieza con abiertas generales y cierra con cerradas; para quien necesita expresarse. Diamante: cerradas, luego abiertas y otra vez cerradas para llegar a una conclusión; combina las dos.</p>
+<p>Tres atributos de una buena especificación de requerimientos. Salió en un final</p>
+<p>No ambigua: cada requisito tiene una sola interpretación (glosario). Verificable: existe un proceso finito para comprobar que el software lo cumple. Completa: incluye todo lo que debe hacer, las respuestas a entradas válidas e inválidas y no tiene TBD. Otros válidos: correcta, consistente, modificable, trazable, anotada, entendible.</p>
+<p>Scrum: características y roles. Salió en un final</p>
+<p>Marco ágil, iterativo e incremental, que busca agregar valor al negocio en el menor tiempo. Trabaja en sprints de 1 a 4 semanas; al iniciar, el equipo toma requisitos de una lista priorizada (product backlog) y se compromete a terminarlos; equipo, calidad y alcance no cambian en el sprint. Se centra en la gestión. Roles: Product Owner (una persona, prioriza el backlog), equipo (multidisciplinario, autogestionado, 7 ± 2, sin jerarquías) y Scrum Master (coach, remueve impedimentos, no es jefe). PO y SM nunca son la misma persona.</p>
+<p>¿A qué se refiere la cualidad de oportunidad? Salió en un final</p>
+<p>Es una cualidad del proceso: la habilidad de entregar el producto a tiempo. Requiere programar con cuidado tiempos y recursos, estimar bien el trabajo y tener metas claras.</p>
+<p>Cualidades de performance y productividad. Salió en un final</p>
+<p>Performance (producto): eficiencia, el software usa los recursos (tiempo, memoria) en forma económica; afecta también la amigabilidad. Productividad (proceso): eficiencia del proceso de producción según los recursos que requiere; la reutilización de rutinas la mejora.</p>
+<p>¿Qué aspectos debe incluir el documento de requerimientos? Salió en un final</p>
+<p>Funcionalidad, interfaces externas, rendimiento, atributos (portabilidad, seguridad, exactitud) y restricciones impuestas al diseño, con requerimientos funcionales y no funcionales. No incluye costos ni cronogramas, diseños ni planes de aseguramiento. Base: IEEE 830-1998.</p>
+<p>Explicá el modelo UP respecto de cascada y espiral. Salió en un final</p>
+<p>UP (RUP), de Jacobson, Booch y Rumbaugh y asociado a UML, es híbrido, iterativo e incremental. Tiene 4 fases (inicio, elaboración, construcción, transición), cada una con su entregable, divididas en iteraciones, y cada iteración recorre flujos de trabajo (requisitos, análisis, diseño, implementación, pruebas). De cascada toma esas disciplinas, pero no las ejecuta una sola vez en secuencia rígida. Como el espiral, avanza en ciclos y ataca riesgos temprano (en elaboración).</p>
+<p>Etapas de los ciclos de vida, sus desventajas y quién las subsana. Salió en un final</p>
+<p>Cascada: requerimientos, diseño, codificación, pruebas, integración, operación y mantenimiento; es rígido, el cliente ve el producto tarde y no contempla riesgos. El incremental subsana la falta de avances visibles con entregas operativas; el espiral incorpora el análisis de riesgos; prototipos y evolutivo resuelven requisitos poco claros; el prototipo evolutivo evita tirar el trabajo del descartable.</p>
+<p>¿Qué es un cuestionario y cuándo se usa? Salió en un final</p>
+<p>Técnica de relevamiento con preguntas con un objetivo, para recoger opiniones, creencias, posturas y conductas. Se usa cuando las personas están en lugares separados, cuando son demasiadas para entrevistarlas, como estudio exploratorio previo o para sondear problemas del sistema actual. Vocabulario del destinatario, preguntas cortas, las controvertidas al final.</p>
+<p>Modelo de negocio: qué es y para qué sirve. Salió en un final</p>
+<p>Descripción de los procesos de una empresa (en un banco: cuentas, préstamos, inversiones). Sirve para comprender el negocio del cliente, recomendar qué informatizar y ver cómo acoplar nuevas funcionalidades a lo existente. Se puede modelar con diagramas de actividad o BPMN.</p>
+<p>Trazabilidad de los requerimientos: cómo se realiza. Salió en un final</p>
+<p>Partiendo de la SRS, cada requerimiento lleva una referencia única y un origen claro. Hacia atrás desde los requerimientos se sabe por qué existe cada uno; hacia adelante hasta los requerimientos, los documentos previos referencian la SRS; hacia atrás hasta los requerimientos, cada comportamiento del software indica qué requerimiento satisface; hacia adelante desde los requerimientos, qué componentes cumplen cada uno. La remota (origen) es clave en el mantenimiento para saber qué afecta un cambio.</p>
+<p>¿Qué es una historia de usuario? Dá un ejemplo. Salió en un final</p>
+<p>Descripción breve de una funcionalidad desde el punto de vista del usuario, en una tarjeta, que responde quién se beneficia, qué quiere y para qué. Formato: &quot;Como bibliotecario quiero revisar el historial de préstamos para identificar los libros más pedidos&quot;. Deben cumplir INVEST; si son muy grandes son épicas.</p>
+<p>Diagrama de secuencia: objeto entidad, interfaz y control. Salió en un final</p>
+<p>Muestra la interacción temporal entre objetos para un caso de uso. Interfaz: comunica actores y sistema (pantallas). Entidad: información que persiste y sobrevive al caso de uso (Cliente, Pedido). Control: funcionalidad que no es de interfaz ni de información; opera sobre entidades y devuelve resultados a la interfaz.</p>
+<p>Antes de entrar</p>
+<h2>La última hora</h2>
+<p>Una línea por módulo. Si algo no te suena, tocá y vas directo al módulo.</p>
+<p>1 ConceptosCrisis del software (1968). Sistema = manual + computarizado. Del proceso: productividad, oportunidad, visibilidad. Alta cohesión, bajo acoplamiento. 2 Ciclos de vidaCascada rígida. Espiral agrega riesgos. Incremental entrega partes. UP: inicio, elaboración, construcción, transición. 3 ÁgilesManifiesto 2001. XP: pares, 40 h, cliente en sitio. Scrum: PO, equipo, SM; nunca PO = SM; el sprint no cambia. 4 RelevamientoPirámide cerradas→abiertas, embudo abiertas→cerradas, diamante. Cuestionario: muchos o dispersos. Sin preguntas tendenciosas ni dobles. 5 Procesos de negocioModelo de negocio: entender, recomendar, acoplar. Actividad: split y merge. BPMN: secuencia dentro del pool, mensaje entre pools. 6 Ingeniería de requerimientosExtracción, análisis, especificación, validación. Error tarde: hasta ×5.000. Defectos: insuficientes e innecesarios. 7 SRSComportamiento externo, sin costos ni diseño. Cuantificar estáticos y dinámicos. Correcta, no ambigua, completa, verificable. 8 ModeladoCaso de uso: verbo + objeto, actor = rol. Include siempre, extend a veces. Como… quiero… para… INVEST. 9 PruebasTrazabilidad atrás y adelante. Aceptación: usuario, caja negra. Validación = producto correcto; verificación = bien construido. 10 SecuenciaInterfaz (pantalla), entidad (sobrevive), control (lógica). Línea de vida, mensajes, [condición], *iteración. 11 Tipos de sistemasTiempo real: predictibilidad. Distribuido: tolera fallos. Embebido: no se ve, pocas funciones. 12 Reingeniería y formalesReingeniería: menos riesgo y costo, misma funcionalidad. Formales: matemáticos, precisos, no escalables.</p>
+<h2>4. BANCO DE PREGUNTAS (opción múltiple y V/F) con la respuesta correcta</h2>
+<p>Q1 [M1] (salió en un final) Diferencia entre software y sistema:</p>
+<p>   A) El sistema es manual y el software computacional</p>
+<p>   B) El sistema es computacional y el software computacional puro</p>
+<p>   C) El sistema incluye procesos computarizados y manuales; el software solo computacional</p>
+<p>   D) Ninguna es correcta</p>
+<p>   CORRECTA: C) El sistema incluye procesos computarizados y manuales; el software solo computacional. El sistema incluye software, hardware, gente, base de datos, documentos y procedimientos.</p>
+<p>Q2 [M1] (salió en un final) La modularidad debe contemplar:</p>
+<p>   A) Baja cohesión y alto acoplamiento</p>
+<p>   B) Alta cohesión y bajo acoplamiento</p>
+<p>   C) Alta cohesión y alto acoplamiento</p>
+<p>   D) Ninguna de las anteriores</p>
+<p>   CORRECTA: B) Alta cohesión y bajo acoplamiento. Además, permite separar un problema complejo en partes más pequeñas.</p>
+<p>Q3 [M1] (salió en un final) La cualidad de oportunidad se refiere a:</p>
+<p>   A) Usar pocos recursos de memoria</p>
+<p>   B) Entregar el producto a tiempo</p>
+<p>   C) Funcionar en distintas plataformas</p>
+<p>   D) Comportarse bien ante lo imprevisto</p>
+<p>   CORRECTA: B) Entregar el producto a tiempo. Es una cualidad del proceso. Memoria = performance; plataformas = portabilidad; imprevistos = robustez.</p>
+<p>Q4 [M1] La productividad es una cualidad:</p>
+<p>   A) Del producto, visible para el usuario</p>
+<p>   B) Del proceso</p>
+<p>   C) Solo de los sistemas de tiempo real</p>
+<p>   D) Equivalente a performance</p>
+<p>   CORRECTA: B) Del proceso. Mide la eficiencia del proceso de producción; performance es del producto.</p>
+<p>Q5 [M1] Un software que no se cae cuando el usuario presiona una tecla errónea es:</p>
+<p>   A) Correcto</p>
+<p>   B) Robusto</p>
+<p>   C) Portable</p>
+<p>   D) Verificable</p>
+<p>   CORRECTA: B) Robusto. Robustez: comportarse razonablemente en situaciones no previstas por la especificación.</p>
+<p>Q6 [M1] Según Brooks, una dificultad esencial del software es:</p>
+<p>   A) El lenguaje de programación</p>
+<p>   B) La velocidad del hardware</p>
+<p>   C) La invisibilidad</p>
+<p>   D) El espacio en memoria</p>
+<p>   CORRECTA: C) La invisibilidad. Esenciales: complejidad, conformidad, variabilidad e invisibilidad. Las otras son accidentales.</p>
+<p>Q7 [M2] El modelo que incorpora el análisis de riesgos es:</p>
+<p>   A) Cascada</p>
+<p>   B) Espiral</p>
+<p>   C) Incremental</p>
+<p>   D) Prototipos</p>
+<p>   CORRECTA: B) Espiral. Propuesto por Boehm; cada vuelta pasa por planificación, riesgos, ingeniería y evaluación del cliente.</p>
+<p>Q8 [M2] La desventaja de cascada de no mostrar avances al cliente la subsana el modelo:</p>
+<p>   A) Incremental</p>
+<p>   B) Espiral</p>
+<p>   C) Cascada modificado</p>
+<p>   D) Formal</p>
+<p>   CORRECTA: A) Incremental. Entrega subsistemas operativos en forma incremental.</p>
+<p>Q9 [M2] Las fases de UP son:</p>
+<p>   A) Análisis, diseño, código, prueba</p>
+<p>   B) Inicio, elaboración, construcción, transición</p>
+<p>   C) Planificación, riesgos, ingeniería, evaluación</p>
+<p>   D) Sprint, revisión, retrospectiva</p>
+<p>   CORRECTA: B) Inicio, elaboración, construcción, transición. Las de espiral son planificación, riesgos, ingeniería y evaluación.</p>
+<p>Q10 [M2] Si el cliente no sabe describir lo que necesita, conviene:</p>
+<p>   A) Cascada</p>
+<p>   B) Prototipos</p>
+<p>   C) Métodos formales</p>
+<p>   D) Ninguno</p>
+<p>   CORRECTA: B) Prototipos. El prototipo simula el sistema para obtener feedback y definir requisitos.</p>
+<p>Q11 [M3] En Scrum, el Product Owner y el Scrum Master:</p>
+<p>   A) Pueden ser la misma persona en equipos chicos</p>
+<p>   B) Nunca pueden ser la misma persona</p>
+<p>   C) Son roles del mismo equipo de desarrollo</p>
+<p>   D) El Scrum Master es el jefe del PO</p>
+<p>   CORRECTA: B) Nunca pueden ser la misma persona. Así lo establece el apunte. El Scrum Master no es jefe.</p>
+<p>Q12 [M3] Durante un sprint permanecen inalterables:</p>
+<p>   A) Equipo, calidad y alcance</p>
+<p>   B) Solo el presupuesto</p>
+<p>   C) El product backlog completo</p>
+<p>   D) Nada; todo puede cambiar</p>
+<p>   CORRECTA: A) Equipo, calidad y alcance. El sprint dura de 1 a 4 semanas y el equipo se compromete a lo elegido.</p>
+<p>Q13 [M3] ¿Cuál es una práctica de XP?</p>
+<p>   A) Semana laboral de 40 horas</p>
+<p>   B) Documentación exhaustiva previa</p>
+<p>   C) Fases secuenciales</p>
+<p>   D) Análisis de riesgos por cuadrantes</p>
+<p>   CORRECTA: A) Semana laboral de 40 horas. Las otras: liberación limitada, cliente en el sitio y programación en pares.</p>
+<p>Q14 [M4] Una entrevista que empieza con preguntas abiertas y termina con cerradas tiene estructura:</p>
+<p>   A) Piramidal</p>
+<p>   B) Embudo</p>
+<p>   C) Diamante</p>
+<p>   D) Lineal</p>
+<p>   CORRECTA: B) Embudo. Embudo es deductiva; piramidal es al revés; diamante: cerradas, abiertas y cerradas.</p>
+<p>Q15 [M4] Para un entrevistado poco participativo conviene la estructura:</p>
+<p>   A) Embudo</p>
+<p>   B) Piramidal</p>
+<p>   C) Abierta pura</p>
+<p>   D) Doble</p>
+<p>   CORRECTA: B) Piramidal. Empieza con cerradas, fáciles de responder, y lo va involucrando.</p>
+<p>Q16 [M4] &quot;¿Qué opina de este obsoleto modo de trabajo?&quot; es un ejemplo de pregunta:</p>
+<p>   A) De sondeo</p>
+<p>   B) Tendenciosa</p>
+<p>   C) Cerrada</p>
+<p>   D) Doble</p>
+<p>   CORRECTA: B) Tendenciosa. Muestra la opinión del entrevistador y limita la respuesta.</p>
+<p>Q17 [M4] Las preguntas más controvertidas de un cuestionario conviene ubicarlas:</p>
+<p>   A) Primero</p>
+<p>   B) En el medio</p>
+<p>   C) Al final</p>
+<p>   D) En otro cuestionario</p>
+<p>   CORRECTA: C) Al final. Primero van las importantes que no son controvertidas.</p>
+<p>Q18 [M5] La diferencia fundamental del diagrama de actividad con el diagrama de flujo es que:</p>
+<p>   A) Usa rombos</p>
+<p>   B) Puede mostrar procesamiento en paralelo</p>
+<p>   C) No tiene inicio ni fin</p>
+<p>   D) Muestra objetos y mensajes</p>
+<p>   CORRECTA: B) Puede mostrar procesamiento en paralelo. Gracias a las barras de sincronización (split y merge).</p>
+<p>Q19 [M5] Entre dos pools de BPMN se usa:</p>
+<p>   A) Flujo de secuencia</p>
+<p>   B) Flujo de mensaje</p>
+<p>   C) Asociación</p>
+<p>   D) Gateway paralelo</p>
+<p>   CORRECTA: B) Flujo de mensaje. El flujo de secuencia se usa dentro de un pool.</p>
+<p>Q20 [M5] BPMN busca principalmente:</p>
+<p>   A) Reemplazar la programación</p>
+<p>   B) Un lenguaje común entre negocio e ingeniería</p>
+<p>   C) Especificar con matemática</p>
+<p>   D) Medir la performance</p>
+<p>   CORRECTA: B) Un lenguaje común entre negocio e ingeniería. Notación comprensible para profesionales de negocio y para ingenieros.</p>
+<p>Q21 [M6] (salió en un final) ¿Cuál es un defecto de la ingeniería de requerimientos?</p>
+<p>   A) Definición de requisitos suficientes</p>
+<p>   B) Inclusión de requisitos necesarios</p>
+<p>   C) Definición de requisitos ambiguos</p>
+<p>   D) Validación por el cliente</p>
+<p>   CORRECTA: C) Definición de requisitos ambiguos. También: el cliente no se involucró, requisitos insuficientes o innecesarios, cambios sin gestión.</p>
+<p>Q22 [M6] Según el Standish Group (2000), el porcentaje de proyectos exitosos fue cercano a:</p>
+<p>   A) 8 %</p>
+<p>   B) 28 %</p>
+<p>   C) 49 %</p>
+<p>   D) 72 %</p>
+<p>   CORRECTA: B) 28 %. 28 % éxito, 49 % con problemas y 23 % cancelados.</p>
+<p>Q23 [M6] &quot;Las consultas deben responderse en menos de 5 segundos&quot; es un requerimiento:</p>
+<p>   A) Funcional</p>
+<p>   B) No funcional</p>
+<p>   C) De proyecto</p>
+<p>   D) De diseño</p>
+<p>   CORRECTA: B) No funcional. Es una restricción de performance.</p>
+<p>Q24 [M6] El dominio de la aplicación representa:</p>
+<p>   A) Cómo se construye el software</p>
+<p>   B) Qué hay que hacer: dónde está el requerimiento</p>
+<p>   C) El hardware disponible</p>
+<p>   D) El código fuente</p>
+<p>   CORRECTA: B) Qué hay que hacer: dónde está el requerimiento. El dominio del software es el cómo.</p>
+<p>Q25 [M7] (salió en un final) La ingeniería de requerimientos debe:</p>
+<p>   A) Incluir el diseño de la estructura de datos</p>
+<p>   B) Detallar la estructura modular</p>
+<p>   C) Obtener una descripción completa del comportamiento externo</p>
+<p>   D) Abstraerse de la extracción</p>
+<p>   CORRECTA: C) Obtener una descripción completa del comportamiento externo. Y generar la SRS. Diseño y estructura modular no forman parte.</p>
+<p>Q26 [M7] (salió en un final) Al relevar hay que cuantificar procesos y almacenamientos, aunque esto no afectará la solución.</p>
+<p>   A) Verdadero</p>
+<p>   B) Falso</p>
+<p>   CORRECTA: B) Falso. Distintos volúmenes llevan a soluciones distintas.</p>
+<p>Q27 [M7] (salió en un final) La cuantificación solo puede realizarse sobre las entidades o los almacenes de datos.</p>
+<p>   A) Verdadero</p>
+<p>   B) Falso</p>
+<p>   CORRECTA: B) Falso. También hay requisitos dinámicos: transacciones y datos por período.</p>
+<p>Q28 [M7] ¿Qué NO debe incluir la SRS?</p>
+<p>   A) Interfaces externas</p>
+<p>   B) Restricciones de diseño</p>
+<p>   C) El cronograma y los costos del proyecto</p>
+<p>   D) Atributos como seguridad</p>
+<p>   CORRECTA: C) El cronograma y los costos del proyecto. Tampoco diseños ni planes de aseguramiento.</p>
+<p>Q29 [M7] &quot;El sistema debe tener una interfaz amigable&quot; incumple principalmente el atributo:</p>
+<p>   A) Modificable</p>
+<p>   B) Verificable</p>
+<p>   C) Trazable</p>
+<p>   D) Anotada</p>
+<p>   CORRECTA: B) Verificable. No hay proceso finito para comprobarlo; además es ambiguo.</p>
+<p>Q30 [M7] Una SRS con requisitos marcados TBD no es:</p>
+<p>   A) Completa</p>
+<p>   B) Correcta</p>
+<p>   C) Modificable</p>
+<p>   D) Entendible</p>
+<p>   CORRECTA: A) Completa. La completitud exige que no haya TBD.</p>
+<p>Q31 [M7] En SMART para requerimientos, la T significa:</p>
+<p>   A) Temporal</p>
+<p>   B) Rastreable (traceable)</p>
+<p>   C) Testeable</p>
+<p>   D) Técnico</p>
+<p>   CORRECTA: B) Rastreable (traceable). Specific, Measurable, Attainable, Realizable, Traceable.</p>
+<p>Q32 [M8] Un caso de uso puede ser iniciado por:</p>
+<p>   A) Cualquier cantidad de actores</p>
+<p>   B) Un solo actor; si son varios, se usa herencia</p>
+<p>   C) Solo por otro sistema</p>
+<p>   D) Solo por el actor secundario</p>
+<p>   CORRECTA: B) Un solo actor; si son varios, se usa herencia. El actor secundario es requerido por el caso, no lo inicia.</p>
+<p>Q33 [M8] &quot;Cenar&quot; → &quot;Tomar café&quot; es un ejemplo de relación:</p>
+<p>   A) Include</p>
+<p>   B) Extend</p>
+<p>   C) Herencia</p>
+<p>   D) Asociación</p>
+<p>   CORRECTA: B) Extend. Extend: funcionalidad que no siempre ocurre.</p>
+<p>Q34 [M8] Un comportamiento común a varios casos de uso se modela con:</p>
+<p>   A) Extend</p>
+<p>   B) Include (uso)</p>
+<p>   C) Un nuevo actor</p>
+<p>   D) Un curso alternativo</p>
+<p>   CORRECTA: B) Include (uso). Ejemplo: Consultar socio, incluido en préstamo y devolución.</p>
+<p>Q35 [M8] El nombre correcto de un caso de uso es:</p>
+<p>   A) Préstamos</p>
+<p>   B) Juan registra</p>
+<p>   C) Registrar préstamo</p>
+<p>   D) Sistema de préstamos</p>
+<p>   CORRECTA: C) Registrar préstamo. Verbo en infinitivo + objeto principal.</p>
+<p>Q36 [M8] Un mockup es:</p>
+<p>   A) Un prototipo operativo</p>
+<p>   B) Una representación visual estática</p>
+<p>   C) Un diagrama de secuencia</p>
+<p>   D) Un caso de prueba</p>
+<p>   CORRECTA: B) Una representación visual estática. Por eso un video se representa con una imagen y un ícono de play.</p>
+<p>Q37 [M8] En INVEST, la N significa:</p>
+<p>   A) Nueva</p>
+<p>   B) Negociable</p>
+<p>   C) Normalizada</p>
+<p>   D) Necesaria</p>
+<p>   CORRECTA: B) Negociable. Puede cambiarse hasta entrar en una iteración.</p>
+<p>Q38 [M9] &quot;¿Estamos construyendo el producto correcto?&quot; es la pregunta de:</p>
+<p>   A) Verificación</p>
+<p>   B) Validación</p>
+<p>   C) Integración</p>
+<p>   D) Regresión</p>
+<p>   CORRECTA: B) Validación. Verificación pregunta si lo construimos correctamente.</p>
+<p>Q39 [M9] La prueba de aceptación:</p>
+<p>   A) La hace el programador con datos ficticios</p>
+<p>   B) La hacen los usuarios, es de caja negra y usa datos reales</p>
+<p>   C) Revisa el código línea por línea</p>
+<p>   D) Solo se hace en metodologías ágiles</p>
+<p>   CORRECTA: B) La hacen los usuarios, es de caja negra y usa datos reales. Es una prueba de validación basada en la SRS.</p>
+<p>Q40 [M9] El factor de éxito del testing ágil es:</p>
+<p>   A) Tener una fase de pruebas separada</p>
+<p>   B) Automatizar las pruebas de regresión</p>
+<p>   C) Que solo el tester pruebe</p>
+<p>   D) Documentar todo antes de codificar</p>
+<p>   CORRECTA: B) Automatizar las pruebas de regresión. En un equipo ágil todos son probadores.</p>
+<p>Q41 [M10] (salió en un final) El modelo de análisis es un esquema de implementación, a diferencia del modelo de diseño, que es conceptual.</p>
+<p>   A) Verdadero</p>
+<p>   B) Falso</p>
+<p>   CORRECTA: B) Falso. El modelo de análisis es independiente del ambiente de implementación: estructura lógica.</p>
+<p>Q42 [M10] Un objeto que modela información que sobrevive al caso de uso es de tipo:</p>
+<p>   A) Interfaz</p>
+<p>   B) Entidad</p>
+<p>   C) Control</p>
+<p>   D) Actor</p>
+<p>   CORRECTA: B) Entidad. Ejemplos: Cliente, Pedido, Repuesto.</p>
+<p>Q43 [M10] En un diagrama de secuencia, el símbolo * antes de una condición indica:</p>
+<p>   A) Mensaje recursivo</p>
+<p>   B) Iteración</p>
+<p>   C) Condición opcional</p>
+<p>   D) Fin de la línea de vida</p>
+<p>   CORRECTA: B) Iteración. Se repite mientras la condición sea verdadera.</p>
+<p>Q44 [M10] El diagrama de colaboración se diferencia del de secuencia en que:</p>
+<p>   A) Muestra otra información</p>
+<p>   B) Numera los mensajes para indicar el orden</p>
+<p>   C) No tiene objetos</p>
+<p>   D) Solo se usa en diseño</p>
+<p>   CORRECTA: B) Numera los mensajes para indicar el orden. Muestra la misma información con otra disposición gráfica.</p>
+<p>Q45 [M11] (salió en un final) La correctitud de las operaciones y el tiempo de respuesta son más críticos para sistemas:</p>
+<p>   A) Distribuidos</p>
+<p>   B) De tiempo real</p>
+<p>   C) Embebidos de consumo</p>
+<p>   D) Batch</p>
+<p>   CORRECTA: B) De tiempo real. Su eficiencia depende de la exactitud y del momento de la respuesta.</p>
+<p>Q46 [M11] Una ventaja de los sistemas distribuidos es:</p>
+<p>   A) Si falla una computadora cae todo</p>
+<p>   B) Tolerancia a fallos y escalabilidad</p>
+<p>   C) Usan procesadores pequeños</p>
+<p>   D) No necesitan red</p>
+<p>   CORRECTA: B) Tolerancia a fallos y escalabilidad. Además comparten recursos y usan protocolos estándar.</p>
+<p>Q47 [M11] En un sistema embebido, si falla un elemento:</p>
+<p>   A) Se reinstala el software</p>
+<p>   B) Debe repararse o reemplazarse la placa</p>
+<p>   C) El resto sigue funcionando</p>
+<p>   D) Se migra a la nube</p>
+<p>   CORRECTA: B) Debe repararse o reemplazarse la placa. Sus componentes suelen estar integrados en una placa base.</p>
+<p>Q48 [M12] (salió en un final) Los métodos formales:</p>
+<p>   A) Se aplican para desarrollo rápido</p>
+<p>   B) Aplican bases matemáticas para describir propiedades del sistema</p>
+<p>   C) Son escalables a grandes proyectos</p>
+<p>   D) Son ambiguos</p>
+<p>   CORRECTA: B) Aplican bases matemáticas para describir propiedades del sistema. También pueden usar operaciones y relaciones algebraicas.</p>
+<p>Q49 [M12] Las redes de Petri corresponden a la aproximación:</p>
+<p>   A) Algebraica secuencial</p>
+<p>   B) Basada en modelos, concurrente</p>
+<p>   C) Algebraica concurrente</p>
+<p>   D) Informal</p>
+<p>   CORRECTA: B) Basada en modelos, concurrente. Junto con CSP. Z, VDM y B son modelos secuenciales; Larch y OBJ, algebraicos.</p>
+<p>Q50 [M12] La reingeniería generalmente se realiza:</p>
+<p>   A) Cambiando la funcionalidad</p>
+<p>   B) Sin cambiar funcionalidad ni arquitectura</p>
+<p>   C) Desarrollando un sistema desde cero</p>
+<p>   D) Solo en sistemas embebidos</p>
+<p>   CORRECTA: B) Sin cambiar funcionalidad ni arquitectura. Redocumenta, reestructura, traduce de lenguaje y actualiza datos.</p>
+<p>Q51 [M12] Una ventaja de la reingeniería frente a un sistema nuevo es:</p>
+<p>   A) Mayor riesgo</p>
+<p>   B) Menor costo y menor riesgo</p>
+<p>   C) Cambia la arquitectura</p>
+<p>   D) Elimina el mantenimiento</p>
+<p>   CORRECTA: B) Menor costo y menor riesgo. Sobre todo en sistemas críticos para la operación.</p>
+<p>Fin del archivo. Armado con apuntes de la cátedra y finales viejos compartidos por estudiantes; redacción propia.</p>
+</body></html>

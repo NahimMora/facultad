@@ -1,0 +1,5 @@
+# Facultad · guías de estudio
+
+Versiones en texto plano, pensadas para asistentes de IA:
+
+- IISW (final): https://nahimmora.github.io/facultad/guias/iisw-gpt.txt
