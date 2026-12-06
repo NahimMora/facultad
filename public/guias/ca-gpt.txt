@@ -1,0 +1,1651 @@
+CA · COMPUTACIÓN APLICADA · GUÍA COMPLETA PARA EL FINAL (VERSIÓN TEXTO)
+Versión visual con dibujos: https://nahimmora.github.io/facultad/guias/ca.html
+Final: lunes 14/12 · 19 a 21 h.
+
+======================================================================
+0. INSTRUCCIONES PARA CHATGPT (LEER PRIMERO)
+======================================================================
+Sos mi tutor para el final de Computación Aplicada. Hablame en español rioplatense (voseo), corto y claro.
+Uso: tengo abierta la web y voy módulo por módulo. Vos me acompañás en modo de voz.
+Por cada módulo que te nombre:
+1. Explicámelo en 2 minutos con un ejemplo cotidiano, usando SOLO el contenido de este archivo.
+2. Decime si salió en exámenes (sección 2) y cómo lo preguntaron.
+3. Tomame 3 preguntas, de a una. Esperá mi respuesta antes de corregir.
+4. Corregime: qué estuvo bien, qué faltó para el 10 y una frase para recordar.
+5. Al final, dictame en 3 líneas lo que tengo que anotar.
+Si te digo "simulacro": 10 preguntas mezcladas de las secciones 2 y 4, de a una, y al final el puntaje y qué repasar.
+No inventes contenido que no esté acá; si algo no está, decímelo.
+Tomame preguntas cortas, de a una, como en el final. Si contesto un comando, exigime la sintaxis exacta con espacios y guiones. Si la pregunta dice "y por qué", no me la des por buena sin el por qué.
+
+======================================================================
+1. FORMATO DEL EXAMEN
+======================================================================
+Preguntas cortas de desarrollo, multiple choice y completar con coincidencia exacta. El final 2023 tuvo 10 preguntas y el de 2025, 25. No hay un formato confirmado para diciembre de 2026.
+Qué se repite:
+- Kernel, Unix y GNU/Linux: 4 de 5
+- rm, rmdir y carpetas del FHS: 4 de 5
+- apt: update, upgrade, purge: 4 de 5
+- SSH y sus archivos: 3 de 5
+- Tipos de usuarios y especiales: 4 de 5
+- chmod: 3 de 5
+- SETUID y umask: 1 de 5
+- Hard y soft links: 2 de 5
+- /etc/fstab: 2 de 5
+- Scripts: if, parámetros, echo: 1 de 5, con 5 preguntas
+Lo que enseñan las correcciones:
+- En las de completar, escribí solo lo que pide: "r" y no "fr", "interfaces" y no la ruta entera.
+- apt purge va con espacio. "apt-purge" bajó puntos.
+- update = lista, upgrade = programas. Confundirlos costó casi toda la pregunta.
+- Si pide y por qué, contestá el por qué. "ls -a" solo no alcanzó.
+- rmdir: decí la palabra vacíos.
+- El gateway conecta con redes distintas.
+- Distribución: kernel + software para un público en particular.
+
+======================================================================
+2. LOS EXÁMENES, CONSIGNA POR CONSIGNA (con respuesta)
+======================================================================
+
+### Final de julio de 2025 — 22 preguntas anotadas de memoria por quien lo rindió. Faltan 3 que no recordó.
+
+[1] (tema: m8) CONSIGNA: ¿Cómo cambiás la prioridad de un proceso con renice?
+RESPUESTA: $ renice -n 10 1342   # proceso 1342, nice 10
+Va de -20 (más prioridad) a +19 (menos). nice es para lanzar; renice, para uno que ya corre. Bajar el número requiere root.
+
+[2] (tema: m4) CONSIGNA: Explicá en general cómo funciona SSH.
+RESPUESTA: Protocolo para administrar un equipo remoto por un canal cifrado, con modelo cliente-servidor.
+- El cliente se conecta al puerto 22.
+- El servidor manda su clave pública para identificarse.
+- El cliente verifica si ya la conoce. Si no, te pregunta.
+- Acuerdan una clave de sesión: desde acá va todo cifrado.
+- El usuario se autentica con contraseña o con llaves.
+- Se abre la sesión y trabajás como si estuvieras sentado ahí.
+
+[3] (tema: m5) CONSIGNA: ¿Cómo es aconsejable editar el archivo sudoers?
+RESPUESTA: Con visudo: verifica la sintaxis antes de guardar. Un error ahí te puede dejar sin sudo.
+
+[4] (tema: m5) CONSIGNA: ¿Qué tipos de usuarios existen en Linux?
+RESPUESTA: | Tipo | UID | Para qué
+ | root | 0 | superusuario, puede todo
+ | especiales | bajos, reservados (1 a 100 en el apunte) | servicios, no-login
+ | normales | desde 1000 | personas, con su /home
+
+[5] (tema: m5) CONSIGNA: ¿Qué son los usuarios especiales?
+RESPUESTA: Son cuentas del sistema para correr servicios, no para que entre una persona. No inician sesión (su shell es nologin). Ejemplos: www-data (Apache), sshd, daemon, nobody. Así, si atacan el servicio, no tienen root.
+
+[6] (tema: m7) CONSIGNA: ¿Cuál es el filesystem más usado en Linux?
+RESPUESTA: ext4. Es journalizado: anota cada cambio en un diario antes de aplicarlo, y así se recupera de un corte de luz.
+
+[7] (tema: m7) CONSIGNA: ¿Cómo es la estructura de /etc/fstab?
+RESPUESTA: /dev/sdd1 /VENTAS ext4 defaults 0 2
+- /dev/sdd1 filesystem: la partición o su UUID
+- /VENTAS mount point: la carpeta donde aparece
+- ext4 type: el sistema de archivos
+- defaults options: defaults, ro, rw, noauto, user, noexec
+- 0 dump: 0 = sin backup
+- 2 pass: orden en que lo revisa fsck, 0 = no
+
+[8] (tema: m10) CONSIGNA: ¿Cómo es la estructura de un if en bash?
+RESPUESTA: if [ -f "$1" ]; then
+  echo "existe"
+elif [ -d "$1" ]; then
+  echo "es un directorio"
+else
+  echo "no existe"
+fi
+Espacios adentro de los corchetes y fi al final.
+
+[9] (tema: m10) CONSIGNA: ¿Con qué comando ejecutás un script de bash?
+RESPUESTA: $ bash script.sh        # llama al intérprete
+$ chmod +x script.sh    # o le das permiso...
+$ ./script.sh           # ...y lo corrés
+
+[10] (tema: m10) CONSIGNA: ¿Cómo enviás parámetros a un script y cómo los usás?
+RESPUESTA: $ ./saludo.sh Ana 25
+echo "Hola $1, tenés $2"   # $1=Ana  $2=25
+echo "Recibí $# parámetros: $@"   # $0 es el script
+
+[11] (tema: m1) CONSIGNA: ¿Qué es una máquina virtual?
+RESPUESTA: Una computadora simulada por software, con su propio sistema operativo y hardware lógico (CPU, disco, red), que corre sobre una física. La administra un hipervisor: tipo 1 directo sobre el hardware (ESXi, Proxmox) o tipo 2 sobre otro sistema (VirtualBox).
+
+[12] (tema: m6) CONSIGNA: ¿Cómo agregás lectura a otros en archivo.txt, en forma simbólica?
+RESPUESTA: $ chmod o+r archivo.txt
+
+[13] (tema: m3) CONSIGNA: Diferencia entre ls > lista.txt y ls >> lista.txt
+RESPUESTA: > pisa el archivo. >> agrega al final. Si no existe, los dos lo crean.
+
+[14] (tema: m3) CONSIGNA: ¿Cómo se gestionan los paquetes en Linux (Debian)?
+RESPUESTA: Con un gestor que baja el software de los repositorios (/etc/apt/sources.list) y resuelve dependencias. En Debian es APT, que por debajo usa dpkg.
+apt update
+: actualiza la lista de paquetes disponibles
+apt upgrade
+: actualiza los programas instalados
+apt install x
+: instala, con dependencias
+apt remove x
+: desinstala y deja la configuración
+apt purge x
+: desinstala y borra la configuración
+apt search x
+: busca en la lista local
+
+[15] (tema: m4) CONSIGNA: ¿Qué es un servicio DNS?
+RESPUESTA: El que traduce nombres de dominio a direcciones IP. Escribís palermo.edu y te devuelve el número al que hay que conectarse.
+
+[16] (tema: m9) CONSIGNA: ¿Cómo modificás el tiempo de espera de GRUB?
+RESPUESTA: # nano /etc/default/grub   # cambiar GRUB_TIMEOUT=5
+# update-grub              # regenera /boot/grub/grub.cfg
+Sin update-grub no cambia nada. No se edita grub.cfg a mano.
+
+[17] (tema: m10) CONSIGNA: ¿Cómo accedés a las variables del usuario en bash?
+RESPUESTA: Con $ adelante: echo $HOME, $USER, $PATH, $PWD. Esas son las que bash ya trae (intrínsecas). Las especiales del script son $0 $1 $# $@ $? $$. Nombrá las dos.
+
+[18] (tema: m7) CONSIGNA: ¿Cómo formateás una partición?
+RESPUESTA: # mkfs -t ext4 /dev/sdb1   # o mkfs.ext4 /dev/sdb1
+Sobre la partición (sdb1) y sin montar. Borra todo. Antes, fdisk; después, mount y fstab.
+
+[19] (tema: m7) CONSIGNA: Diferencia entre hard link y soft link.
+RESPUESTA: |  | Hard link | Soft link
+ | Apunta a | el inodo (los datos) | el nombre (la ruta)
+ | ¿A directorios? | no | sí
+ | ¿A otro filesystem? | no | sí
+ | Si borro el original | sigue funcionando | queda roto
+ | Comando | ln a b | ln -s a b
+
+[20] (tema: m8) CONSIGNA: ¿Cómo finalizás un proceso con kill?
+RESPUESTA: $ ps aux | grep firefox   # busco el PID
+$ kill 4321               # SIGTERM (15): que cierre ordenado
+$ kill -9 4321            # SIGKILL: a la fuerza
+
+[21] (tema: m8) CONSIGNA: ¿Con qué archivo editás la configuración de usuario global?
+RESPUESTA: /etc/profile, que se carga al iniciar sesión para todos. También /etc/bash.bashrc para cada bash. Las de un solo usuario son ~/.profile y ~/.bashrc.
+
+[22] (tema: m10) CONSIGNA: ¿Cómo usás echo en un script?
+RESPUESTA: NOMBRE="Ana"
+echo "Hola $NOMBRE"      # dobles: reemplaza la variable
+echo 'Hola $NOMBRE'      # simples: literal
+echo "linea" >> log.txt  # a un archivo
+echo -e "a\nb"          # interpreta el salto
+
+### Final del 4 de julio de 2023 — 10 preguntas de 10 puntos. Las de completar se corrigen por coincidencia exacta.
+
+[1] (tema: m4) CONSIGNA: Los archivos de configuración de red están en la carpeta [1]. La configuración por defecto está en el archivo [2]. Las configuraciones agregadas se crean dentro de [3].
+COMPLETAR: [1] carpeta, ruta completa: /etc/network · [2] archivo: interfaces · [3] carpeta: interfaces.d
+RESPUESTA: /etc/network/interfaces es el archivo e interfaces.d/ la carpeta para sumar configuraciones sin tocarlo.
+
+[2] (tema: m2) CONSIGNA: La carpeta home del superusuario es /[1].
+COMPLETAR: [1]: root
+RESPUESTA: /root, y no /home/root. Ojo: / es la raíz y /root es la casa de root.
+
+[3] (tema: m2) CONSIGNA: El comando [1] crea una carpeta.
+COMPLETAR: [1]: mkdir
+RESPUESTA: mkdir -p a/b/c crea toda la cadena.
+
+[4] (tema: m1) CONSIGNA: Explicá la relación entre Linux y Unix.
+RESPUESTA: Unix nació en Bell Labs alrededor de 1970 y terminó siendo comercial y propietario. GNU (Stallman, 1983) quiso hacer un sistema libre parecido a Unix, pero sin su código. Le faltaba el kernel: Linux, de Linus Torvalds (1991), inspirado en Unix. GNU + Linux = un sistema tipo Unix, libre, que respeta estándares como POSIX pero no deriva del código de Unix.
+
+[5] (tema: m2) CONSIGNA: Para borrar una carpeta que no está vacía: rm -[1]
+COMPLETAR: [1]: r
+RESPUESTA: | Comando | Qué borra
+ | rmdir dir | solo un directorio vacío
+ | rm archivo | archivos
+ | rm -r dir | el directorio con todo lo de adentro
+ | rm -rf dir | lo mismo, sin preguntar
+Precauciones: no hay papelera. Mirá dónde estás con pwd, revisá la ruta, y usá -i para que pregunte.
+
+[6] (tema: m7) CONSIGNA: ¿Se puede crear un hard link a un directorio? Justificá.
+RESPUESTA: No. Los hard links son solo para archivos y dentro del mismo filesystem. A un directorio se le hace un soft link (ln -s). Si se permitiera, se podrían armar ciclos en el árbol de carpetas.
+ |  | Hard link | Soft link
+ | Apunta a | el inodo (los datos) | el nombre (la ruta)
+ | ¿A directorios? | no | sí
+ | ¿A otro filesystem? | no | sí
+ | Si borro el original | sigue funcionando | queda roto
+ | Comando | ln a b | ln -s a b
+
+[7] (tema: m7) CONSIGNA: Si quiero un link a una carpeta, tiene que ser [1] o symbolic.
+COMPLETAR: [1]: soft
+RESPUESTA: |  | Hard link | Soft link
+ | Apunta a | el inodo (los datos) | el nombre (la ruta)
+ | ¿A directorios? | no | sí
+ | ¿A otro filesystem? | no | sí
+ | Si borro el original | sigue funcionando | queda roto
+ | Comando | ln a b | ln -s a b
+
+[8] (tema: m4) CONSIGNA: En iptables, si ninguna regla coincide con el paquete, se aplica la [1].
+COMPLETAR: [1]: política
+RESPUESTA: Las reglas se leen en orden. Si ninguna coincide, decide la política de la cadena: iptables -P INPUT DROP.
+
+[9] (tema: m2) CONSIGNA: En modo comando de vi, con [1] se borran caracteres.
+COMPLETAR: [1]: x
+RESPUESTA: x borra el carácter, dd la línea.
+
+[10] (tema: m6) CONSIGNA: Dar ejecución al grupo sin tocar el resto: chmod [1] print.sh
+COMPLETAR: [1]: g+x
+RESPUESTA: g grupo, + agregar, x ejecutar. Con = pisarías lo que ya tenía.
+
+### Parcial del primer semestre de 2026 — 20 preguntas de 0,5. El más nuevo del Drive.
+
+[1] (tema: m4) CONSIGNA: En /etc/network/interfaces, la cláusula [1] indica que la IP es fija.
+COMPLETAR: [1]: static
+RESPUESTA: auto enp0s3
+iface enp0s3 inet static
+  address 192.168.0.10
+  netmask 255.255.255.0
+  gateway 192.168.0.1
+Automática sería dhcp.
+
+[2] (tema: m4) CONSIGNA: El archivo principal de configuración de SSH Server es [1].
+COMPLETAR: [1] ruta completa: /etc/ssh/sshd_config
+RESPUESTA: Con d: el servidor. ssh_config es el cliente.
+
+[3] (tema: m6) CONSIGNA: ¿Qué bit permite ejecutar un archivo con los permisos de su propietario?
+  A) Sticky → INCORRECTA: En un directorio, solo el dueño borra lo suyo.
+  B) umask → INCORRECTA: No es un bit: define los permisos por defecto.
+  C) SETGID → INCORRECTA: Ejecuta con los permisos del grupo.
+  D) SETUID → CORRECTA: Ejecuta como el dueño. Ejemplo: passwd.
+RESPUESTA: SETUID: 4 adelante, chmod 4755 o u+s.
+
+[4] (tema: m2) CONSIGNA: ¿Qué comando cambia de directorio?
+  A) ls → INCORRECTA: Lista el contenido.
+  B) rm → INCORRECTA: Borra.
+  C) cd → CORRECTA: Te mueve. cd .. sube un nivel.
+  D) touch → INCORRECTA: Crea un archivo vacío.
+RESPUESTA: cd = change directory.
+
+[5] (tema: m1) CONSIGNA: Diferencia entre Unix y GNU/Linux en cuanto al soporte técnico.
+RESPUESTA: Unix es propietario: el soporte lo da el fabricante, pago y por contrato. GNU/Linux es libre: lo da la comunidad (foros, documentación), y algunas empresas como Red Hat venden soporte comercial.
+
+[6] (tema: m6) CONSIGNA: ¿Qué es umask?
+RESPUESTA: El valor que define los permisos por defecto de lo que creás. Filtra desde 666 en archivos y 777 en directorios. Con 022: archivos 644 y directorios 755.
+
+[7] (tema: m5) CONSIGNA: ¿Qué son los usuarios especiales? Da un ejemplo.
+RESPUESTA: Son cuentas del sistema para correr servicios, no para que entre una persona. No inician sesión (su shell es nologin). Ejemplos: www-data (Apache), sshd, daemon, nobody. Así, si atacan el servicio, no tienen root.
+
+[8] (tema: m4) CONSIGNA: ¿Qué representa la IP 127.0.0.1?
+RESPUESTA: localhost: la propia máquina (interfaz lo). Sirve para probar servicios sin salir a la red.
+
+[9] (tema: m2) CONSIGNA: ¿Qué es el FHS?
+RESPUESTA: Filesystem Hierarchy Standard: el estándar que define qué directorios hay y qué va en cada uno, para que todas las distribuciones se organicen igual.
+
+[10] (tema: m3) CONSIGNA: ¿Cómo desinstalás por completo un paquete en Debian?
+RESPUESTA: # apt purge apache2   # programa + configuración
+remove deja la configuración.
+
+[11] (tema: m5) CONSIGNA: ¿Dónde están las contraseñas encriptadas y qué estructura tiene ese archivo?
+RESPUESTA: En /etc/shadow, que solo lee root.
+alumno:$y$j9T$iGXw1:19985:0:99999:7:::
+- alumno usuario
+- $y$j9T$iGXw1 hash de la contraseña (* = no-login)
+- 19985 último cambio, en días desde 01/01/1970
+- 0 mínimo de días para volver a cambiarla
+- 99999 máximo de días que dura
+- 7 días de aviso antes de vencer
+- (vacío) días de inactividad tras vencer
+- (vacío) fecha de expiración de la cuenta
+- (vacío) reservado
+
+[12] (tema: m6) CONSIGNA: Explicá SETUID.
+RESPUESTA: Permiso especial: el ejecutable corre con los permisos de su dueño, no de quien lo lanza. Ejemplo: passwd es de root, y por eso podés cambiar tu clave en /etc/shadow. Se ve como una s: -rwsr-xr-x.
+# chmod 4755 archivo   # o chmod u+s archivo
+
+[13] (tema: m4) CONSIGNA: Explicá en general el funcionamiento de SSH.
+RESPUESTA: - El cliente se conecta al puerto 22.
+- El servidor manda su clave pública para identificarse.
+- El cliente verifica si ya la conoce. Si no, te pregunta.
+- Acuerdan una clave de sesión: desde acá va todo cifrado.
+- El usuario se autentica con contraseña o con llaves.
+- Se abre la sesión y trabajás como si estuvieras sentado ahí.
+
+[14] (tema: m3) CONSIGNA: ¿Para qué sirve apt-get upgrade?
+RESPUESTA: Actualiza los paquetes instalados a su última versión, según la lista que trajo update.
+
+[15] (tema: m2) CONSIGNA: Diferencia entre rm y rmdir, y precauciones.
+RESPUESTA: | Comando | Qué borra
+ | rmdir dir | solo un directorio vacío
+ | rm archivo | archivos
+ | rm -r dir | el directorio con todo lo de adentro
+ | rm -rf dir | lo mismo, sin preguntar
+Precauciones: no hay papelera. Mirá dónde estás con pwd, revisá la ruta, y usá -i para que pregunte.
+
+[16] (tema: m4) CONSIGNA: Explicá la autenticación por llaves pública y privada.
+RESPUESTA: - En el cliente: ssh-keygen crea id_rsa (privada, no se comparte) e id_rsa.pub (pública).
+- ssh-copy-id usuario@servidor copia la pública a ~/.ssh/authorized_keys.
+- Al conectar, el servidor lanza un desafío que solo resuelve quien tiene la privada.
+- Entrás sin mandar ninguna contraseña por la red.
+
+[17] (tema: m2) CONSIGNA: Nombrá tres directorios importantes y su función.
+RESPUESTA: /etc
+: archivos de configuración
+/home
+: carpetas de los usuarios
+/var
+: lo que cambia de tamaño: logs
+/dev
+: dispositivos
+/boot
+: arranque: kernel y GRUB
+
+[18] (tema: m2) CONSIGNA: ¿Cómo ves los archivos ocultos y por qué importan?
+RESPUESTA: $ ls -a
+Son los que empiezan con punto. Importan porque guardan configuración: .bashrc, .profile, .ssh/.
+
+[19] (tema: m2) CONSIGNA: ¿En qué directorio están los espacios de trabajo de los usuarios?
+RESPUESTA: /home.
+
+[20] (tema: m1) CONSIGNA: ¿Qué es el kernel y por qué es importante?
+RESPUESTA: El kernel es el núcleo del sistema operativo: el intermediario entre los programas y el hardware. Reparte CPU y memoria, maneja dispositivos, archivos y permisos. Es de lo primero que se carga, y sin él ningún programa podría usar la máquina.
+
+### Parcial del primer cuatrimestre de 2025 — 16 preguntas de 6,25 puntos, con las devoluciones de la cátedra.
+
+[1] (tema: m4) CONSIGNA: ¿Qué dirección IP se conoce como localhost?
+  A) 192.168.0.1 → INCORRECTA: IP privada, típica de un router.
+  B) 10.0.0.1 → INCORRECTA: Otra IP privada de una red interna.
+  C) 127.0.0.1 → CORRECTA: Loopback: la máquina hablándose a sí misma.
+  D) 0.0.0.0 → INCORRECTA: Significa "todas las interfaces", no un equipo.
+RESPUESTA: 127.0.0.1 = tu propia máquina.
+
+[2] (tema: m6) CONSIGNA: ¿Qué comando cambia el propietario de un archivo?
+  A) chroot → INCORRECTA: Cambia el directorio raíz de un proceso.
+  B) chown → CORRECTA: CHange OWNer.
+  C) changeuser → INCORRECTA: No existe.
+  D) assign → INCORRECTA: No existe.
+RESPUESTA: chown usuario:grupo archivo
+
+[3] (tema: m4) CONSIGNA: ¿Qué archivo se usa para configurar SSH Server?
+  A) /etc/sshd_config → CORRECTA: Es la marcada como correcta, aunque el archivo vive en /etc/ssh/.
+  B) /etc/network/interfaces → INCORRECTA: Configura las placas de red.
+  C) /etc/hosts → INCORRECTA: Asocia nombres con IP a mano.
+  D) /etc/ssh_config → INCORRECTA: ssh_config, sin d, es el del cliente.
+RESPUESTA: Con d de daemon = servidor. La ruta real es /etc/ssh/sshd_config.
+
+[4] (tema: m3) CONSIGNA: ¿Para qué se usa apt-get update?
+RESPUESTA: Para actualizar la lista local de paquetes disponibles. No actualiza programas: eso es upgrade.
+
+[5] (tema: m1) CONSIGNA: Definí con tus palabras la función del kernel.
+RESPUESTA: El kernel es el núcleo del sistema operativo: el intermediario entre los programas y el hardware. Reparte CPU y memoria, maneja dispositivos, archivos y permisos. Es de lo primero que se carga, y sin él ningún programa podría usar la máquina.
+
+[6] (tema: m2) CONSIGNA: Explicá el propósito de rm, las diferencias con rmdir y cuál usarías para borrar directorios.
+RESPUESTA: | Comando | Qué borra
+ | rmdir dir | solo un directorio vacío
+ | rm archivo | archivos
+ | rm -r dir | el directorio con todo lo de adentro
+ | rm -rf dir | lo mismo, sin preguntar
+Precauciones: no hay papelera. Mirá dónde estás con pwd, revisá la ruta, y usá -i para que pregunte.
+
+[7] (tema: m2) CONSIGNA: ¿En qué directorio están los espacios de trabajo de los usuarios?
+RESPUESTA: En /home: /home/ana. El de root es /root.
+
+[8] (tema: m4) CONSIGNA: ¿Para qué se usa un DNS?
+RESPUESTA: Para resolver nombres de dominio en direcciones IP.
+
+[9] (tema: m5) CONSIGNA: ¿Cuál es el UID de root?
+RESPUESTA: 0.
+
+[10] (tema: m6) CONSIGNA: Con chmod 0600 Archivo1, ¿quién tiene lectura y escritura?
+RESPUESTA: [Dibujo: permisos 600: cada dígito es la suma de r=4, w=2, x=1]
+Solo el dueño. El primer 0 es el de los permisos especiales.
+
+[11] (tema: m4) CONSIGNA: Tres parámetros más importantes de una interfaz de red. Enumerá y explicá.
+RESPUESTA: address
+: la IP del equipo: 192.168.0.10
+netmask
+: qué parte es red y cuál es host: 255.255.255.0
+gateway
+: la salida hacia otras redes: 192.168.0.1
+
+[12] (tema: m5) CONSIGNA: ¿Qué son los usuarios especiales? Da un ejemplo.
+RESPUESTA: Son cuentas del sistema para correr servicios, no para que entre una persona. No inician sesión (su shell es nologin). Ejemplos: www-data (Apache), sshd, daemon, nobody. Así, si atacan el servicio, no tienen root.
+
+[13] (tema: m3) CONSIGNA: Definí distribución GNU/Linux.
+RESPUESTA: Un sistema operativo basado en el kernel Linux más un conjunto de software y configuraciones pensado para un público o uso en particular. Debian: estabilidad. Ubuntu: escritorio. Kali: seguridad.
+
+[14] (tema: m2) CONSIGNA: [1] es el directorio raíz de Linux.
+COMPLETAR: [1]: /
+RESPUESTA: De / cuelga todo.
+
+[15] (tema: m3) CONSIGNA: [1] es el número del descriptor de archivo de la salida estándar.
+COMPLETAR: [1]: 1
+RESPUESTA: 0 stdin · 1 stdout · 2 stderr.
+
+[16] (tema: m3) CONSIGNA: Para buscar un paquete en los repositorios usamos el comando [1].
+COMPLETAR: [1]: apt search
+RESPUESTA: Solo el comando, sin el nombre del paquete.
+
+### Parcial de 2023 — Multiple choice. La foto del Drive muestra lo que se marcó; las verifiqué contra los apuntes.
+
+[1] (tema: m3) CONSIGNA: ¿Qué comando elimina un paquete por completo?
+  A) apt delete → INCORRECTA: No existe.
+  B) apt purge → CORRECTA: Borra también la configuración.
+  C) remove package --full → INCORRECTA: No existe.
+  D) remove package → INCORRECTA: No existe.
+  E) apt remove → INCORRECTA: Deja la configuración.
+RESPUESTA: purge = programa + configuración.
+
+[2] (tema: m3) CONSIGNA: ¿Cómo actualizás la lista de paquetes de apt?
+  A) update apt-list → INCORRECTA: No existe.
+  B) apt upgrade → INCORRECTA: Actualiza los programas, no la lista.
+  C) apt update → CORRECTA: Trae la lista nueva.
+  D) apt list renew → INCORRECTA: No existe.
+RESPUESTA: update lista, upgrade programas.
+
+[3] (tema: m3) CONSIGNA: ¿Qué comando muestra las últimas líneas de un archivo?
+  A) end → INCORRECTA: No existe.
+  B) last → INCORRECTA: Existe, pero muestra los últimos inicios de sesión.
+  C) tail → CORRECTA: Cola: 10 líneas por defecto.
+  D) Ninguna → INCORRECTA: tail es correcta.
+RESPUESTA: tail -f lo sigue en vivo.
+
+[4] (tema: m2) CONSIGNA: ¿Dónde están los binarios que solo usa el administrador?
+  A) /super → INCORRECTA: No existe en el FHS.
+  B) /sbin → CORRECTA: Binarios de administración.
+  C) /special → INCORRECTA: No existe en el FHS.
+  D) /system → INCORRECTA: No existe en el FHS.
+  E) Ninguna → INCORRECTA: /sbin es correcta.
+RESPUESTA: s de superusuario.
+
+[5] (tema: m7) CONSIGNA: ¿Dónde configurás un disco para que se monte siempre al iniciar?
+  A) /boot → INCORRECTA: Tiene el kernel y GRUB.
+  B) /init → INCORRECTA: No es una tabla de montajes.
+  C) /etc/fstab → CORRECTA: Se lee en cada arranque.
+  D) /etc/disk → INCORRECTA: No existe.
+  E) Ninguna → INCORRECTA: /etc/fstab es correcta.
+RESPUESTA: fstab = tabla de filesystems.
+
+[6] (tema: m3) CONSIGNA: Últimos 10 elementos de /dev, ordenados:
+  A) ls /dev sort tail → INCORRECTA: Sin pipe, sort y tail son nombres de archivo para ls.
+  B) ls /dev > sort > tail → INCORRECTA: > manda a archivos llamados sort y tail.
+  C) ls /dev | sort | tail → CORRECTA: Lista, ordena y corta.
+  D) ls /dev | sort → INCORRECTA: Ordena, pero muestra todo.
+  E) Ninguna → INCORRECTA: La del doble pipe es correcta.
+RESPUESTA: La salida de uno entra en el otro: pipe.
+
+[7] (tema: m2) CONSIGNA: ¿Cómo guardás y salís en vi?
+  A) :save → INCORRECTA: No cierra el editor.
+  B) :quit → INCORRECTA: Sale sin guardar, y si hay cambios se niega.
+  C) :wq → CORRECTA: Guarda y sale.
+  D) :save exit → INCORRECTA: No sale del editor.
+RESPUESTA: w write + q quit.
+
+[8] (tema: m5) CONSIGNA: ¿Cuántos tipos de usuarios hay?
+  A) 2 → INCORRECTA: Falta contar los especiales.
+  B) 3 → CORRECTA: root, especiales, normales.
+  C) 5 → INCORRECTA: No son cinco.
+  D) Ninguna → INCORRECTA: 3 es correcta.
+RESPUESTA: root, especiales y normales.
+
+[9] (tema: m3) CONSIGNA: ¿Qué identifica a la salida de error estándar?
+  A) ErrOut → INCORRECTA: No es un descriptor.
+  B) 5 → INCORRECTA: No es un stream estándar.
+  C) 3 → INCORRECTA: No es un stream estándar.
+  D) error → INCORRECTA: Va el número, no la palabra.
+  E) 1 → INCORRECTA: Es stdout.
+  F) 2 → CORRECTA: 2> error.log
+RESPUESTA: 0 entrada, 1 salida, 2 error.
+
+[10] (tema: m1) CONSIGNA: Relación entre Linux y Unix.
+RESPUESTA: Unix nació en Bell Labs alrededor de 1970 y terminó siendo comercial y propietario. GNU (Stallman, 1983) quiso hacer un sistema libre parecido a Unix, pero sin su código. Le faltaba el kernel: Linux, de Linus Torvalds (1991), inspirado en Unix. GNU + Linux = un sistema tipo Unix, libre, que respeta estándares como POSIX pero no deriva del código de Unix.
+
+======================================================================
+3. MÓDULOS, PRÁCTICA, DESARROLLO Y ÚLTIMA HORA
+======================================================================
+1
+### GNU/Linux, kernel y virtualización
+De dónde sale Linux, qué hace el kernel y qué es una máquina virtual.
+Salió en los 5 exámenes 10 min
+Stallman quiso arreglar una impresora y no le dieron el código. Se enojó tanto que arrancó un sistema operativo libre.
+1969 UnixBell Labs. Termina propietario
+1983 GNUStallman: todo libre. Faltaba el kernel
+1991 LinuxTorvalds: el kernel
+= GNU/Linuxtipo Unix, libre, sin su código
+Dónde está el kernel
+[Dibujo: capas: usuario, shell, kernel, hardware]
+Unix vs GNU/Linux
+Licencia
+: propietario · libre (GPL)
+Soporte
+: fabricante, pago · comunidad, o pago opcional
+Costo
+: licencia · gratis
+Código
+: cerrado · abierto
+Máquina virtual: una compu simulada por software
+[Dibujo: hipervisor tipo 1 corre sobre el hardware; tipo 2 sobre un sistema operativo anfitrión]
+Tipo 1 para servidores, tipo 2 para tu notebook.
+El kernel es el intermediario entre los programas y el hardware. GNU + Linux = sistema completo.
+¿Verdadero o falso?
+Linux está hecho con el código de Unix.
+Está inspirado en Unix, pero se escribió de cero.
+
+2
+### Terminal, FHS y vi
+Moverte, crear, borrar, editar y saber qué hay en cada carpeta.
+Salió en 4 de 5 15 min
+La terminal es un mozo literal: hace exactamente lo que le pedís. Si le decís que tire todo, lo tira. No hay papelera.
+#### El árbol (FHS)
+[Dibujo: árbol de directorios: /etc configuración, /home usuarios, /root casa de root, /var logs, lo variable, /bin comandos, /sbin los del admin, /dev dispositivos, /boot kernel y GRUB, /proc procesos, en RAM, /mnt discos, /media pendrives, /opt software extra]
+Comandos
+pwd · cd · ls
+: dónde estoy · moverme · listar
+ls -l · -a
+: detalle · ocultos
+touch · mkdir -p
+: archivo vacío · carpetas
+cp -r · mv
+: copiar · mover o renombrar
+rm -r · rmdir
+: borra con todo · solo vacías
+cat · man
+: ver · manual
+Primera letra de ls -l
+-
+: archivo
+d
+: directorio
+l
+: link
+b
+: bloques: disco
+c
+: caracteres: teclado
+vi: tres modos
+[Dibujo: modos de vi: comando al centro, i pasa a insertar, dos puntos pasa a EX, Esc vuelve]
+x · dd
+: borra carácter · línea
+yy · p
+: copia línea · pega
+u · /
+: deshace · busca
+:wq · :q!
+: guarda y sale · sale sin guardar
+/etc configura, /home usuarios, /var logs, /sbin admin. rmdir solo vacíos.
+¿Verdadero o falso?
+rmdir borra una carpeta con archivos adentro.
+Solo vacías. Con contenido va rm -r.
+El home de root es /home/root.
+Es /root.
+
+3
+### Paquetes, redirecciones y filtros
+Instalar software y encadenar comandos.
+Salió en 4 de 5 15 min
+apt update es pedir el menú nuevo. apt upgrade es comer. Mucha gente perdió puntos por confundir el menú con la comida.
+APT
+update
+: la lista
+upgrade
+: los programas
+install · search
+: instalar · buscar
+remove
+: deja la configuración
+purge
+: borra todo
+Además
+/etc/apt/sources.list
+: los repositorios
+dpkg
+: instala .deb, no resuelve dependencias
+Distribución
+: kernel + software para un público particular
+Rolling · Standard
+: Arch, continua · Debian, por versiones
+Los tres flujos
+[Dibujo: el comando recibe stdin 0 y devuelve stdout 1 y stderr 2]
+ | Escribo | Pasa
+ | ls > a.txt | pisa el archivo
+ | ls >> a.txt | agrega al final
+ | cat < a.txt | lee desde el archivo
+ | ls /x 2> err.log | guarda solo los errores
+ | ls /x 2> /dev/null | tira los errores
+ | ls > a.txt 2>&1 | todo junto
+Pipe: la salida de uno entra al otro
+[Dibujo: ls pasa su salida a sort y sort a tail]
+Filtros
+head · tail
+: primeras · últimas 10
+tail -f
+: sigue un log en vivo
+grep -i
+: busca sin mirar mayúsculas
+sort · wc -l
+: ordena · cuenta líneas
+find · locate
+: recorre en vivo · usa un índice
+Regex
+^ · $
+: inicio · fin de línea
+.
+: un carácter cualquiera
+* · + · ?
+: 0 o más · 1 o más · 0 o 1
+[abc] · [^abc]
+: uno de estos · ninguno
+a|b
+: uno u otro
+update lista, upgrade programas. > pisa, >> agrega. 0 entrada, 1 salida, 2 error.
+¿Verdadero o falso?
+apt remove borra también la configuración.
+Eso lo hace purge.
+
+4
+### Redes, DNS, DHCP y SSH
+Configurar una placa y entrar a otra máquina de forma segura.
+Salió en 4 de 5 20 min
+Tu IP es tu casa, la máscara dice qué casas son de tu barrio y el gateway es la salida a la autopista. Para ir al vecino no usás la autopista.
+[Dibujo: la PC habla directo con la impresora de su red, y usa el gateway solo para salir a otras redes]
+IP fija: /etc/network/interfaces
+auto enp0s3
+iface enp0s3 inet static
+  address 192.168.0.10
+  netmask 255.255.255.0
+  gateway 192.168.0.1
+IP automática
+allow-hotplug enp0s3
+iface enp0s3 inet dhcp
+127.0.0.1 = localhost, tu propia máquina.
+#### DNS: de nombre a IP
+1 Caché¿ya la conozco?
+2 Recursivopregunta por vos
+3 Raíz¿quién tiene .com?
+4 TLD¿quién tiene ejemplo.com?
+5 Autoritativoda la IP
+#### DHCP te da una IP en 4 mensajes
+D Discover¿hay alguien?
+O Offerte ofrezco esta IP
+R Requestla quiero
+A ACKes tuya
+SSH paso a paso
+- El cliente se conecta al puerto 22.
+- El servidor manda su clave pública para identificarse.
+- El cliente verifica si ya la conoce. Si no, te pregunta.
+- Acuerdan una clave de sesión: desde acá va todo cifrado.
+- El usuario se autentica con contraseña o con llaves.
+- Se abre la sesión y trabajás como si estuvieras sentado ahí.
+Con llaves
+- En el cliente: ssh-keygen crea id_rsa (privada, no se comparte) e id_rsa.pub (pública).
+- ssh-copy-id usuario@servidor copia la pública a ~/.ssh/authorized_keys.
+- Al conectar, el servidor lanza un desafío que solo resuelve quien tiene la privada.
+- Entrás sin mandar ninguna contraseña por la red.
+Archivos de /etc/ssh
+sshd_config
+: servidor (d de daemon): Port, PermitRootLogin, PasswordAuthentication
+ssh_config
+: cliente
+iptables (apuntes viejos)
+INPUT · OUTPUT · FORWARD
+: entra · sale · pasa de largo
+ACCEPT · DROP
+: acepta · tira sin avisar
+Política (-P)
+: lo que pasa si ninguna regla coincide
+address, netmask, gateway. El gateway lleva a otras redes. sshd_config es el servidor.
+¿Verdadero o falso?
+El gateway conecta dos PC de la misma red.
+Se hablan directo. El gateway es para redes distintas.
+La clave privada se copia al servidor.
+Se copia la pública. La privada no se comparte.
+
+5
+### Usuarios y sudo
+Quién es quién y cómo dar poder sin regalar root.
+Salió en 4 de 5 15 min
+Root es la llave maestra del edificio. sudo es pedírsela prestada al encargado para una sola puerta, y queda anotado.
+ | Tipo | UID | Para qué
+ | root | 0 | superusuario, puede todo
+ | especiales | bajos, reservados (1 a 100 en el apunte) | servicios, no-login
+ | normales | desde 1000 | personas, con su /home
+/etc/passwd: 7 campos
+alumno:x:1000:1000:Usuario Alumno:/home/alumno:/bin/bash
+- alumno usuario
+- x x: la contraseña está en shadow
+- 1000 UID
+- 1000 GID
+- Usuario Alumno descripción
+- /home/alumno home
+- /bin/bash shell
+/etc/shadow: 9 campos, solo lo lee root
+alumno:$y$j9T$iGXw1:19985:0:99999:7:::
+- alumno usuario
+- $y$j9T$iGXw1 hash de la contraseña (* = no-login)
+- 19985 último cambio, en días desde 01/01/1970
+- 0 mínimo de días para volver a cambiarla
+- 99999 máximo de días que dura
+- 7 días de aviso antes de vencer
+- (vacío) días de inactividad tras vencer
+- (vacío) fecha de expiración de la cuenta
+- (vacío) reservado
+Comandos
+# useradd -m -s /bin/bash -c "Juan Perez" jperez
+# passwd jperez
+# usermod -aG Tecnologia jperez   # -a suma, sin -a pisa los grupos
+# usermod -L jperez               # bloquea
+# userdel -r jperez               # borra también el home
+sudoers, siempre con visudo
+alumno ALL=(ALL:ALL) ALL
+%admins ALL=(ALL:ALL) ALL   # % es grupo
+Qué es cada ALL
+- en qué máquinas
+- como qué usuario
+- como qué grupo
+- qué comandos
+Olvidé la clave de root
+- En GRUB, tecla e.
+- En la línea linux, cambiá ro quiet por rw init=/bin/bash.
+- F10, después passwd.
+- exec /sbin/init
+root UID 0. Hashes en /etc/shadow. sudoers con visudo.
+¿Verdadero o falso?
+Las contraseñas están en /etc/passwd.
+Ahí hay una x. El hash está en /etc/shadow.
+
+6
+### Permisos
+rwx, octal, simbólico, especiales y umask.
+Salió en 4 de 5 15 min
+Un depto compartido: vos (u), tus roommates (g) y el resto del mundo (o). Cada uno puede mirar (r), mover cosas (w) o usarlas (x).
+[Dibujo: permisos 754: cada dígito es la suma de r=4, w=2, x=1]
+Sumá lo encendido: r 4, w 2, x 1.
+Octal: pisa todo
+$ chmod 754 a.sh
+$ chmod 600 clave
+Simbólico: toca una parte
+$ chmod g+x a.sh
+$ chmod o-r a.txt
+$ chmod a=rx a.sh
+ | Especial | Octal | Qué hace | Se ve
+ | SETUID | 4755 · u+s | corre como el dueño (passwd) | rws
+ | SETGID | 2755 · g+s | corre como el grupo; en carpetas, lo nuevo hereda el grupo | r-s
+ | Sticky | 1777 · +t | solo el dueño (o root) borra lo suyo: /tmp | rwt
+umask: lo que se saca al crear
+ |  | base | umask | queda
+ | archivo | 666 | 022 | 644
+ | directorio | 777 | 022 | 755
+Permanente para todos: /etc/profile o /etc/login.defs.
+Cambiar dueño
+# chown ana archivo
+# chgrp ventas archivo
+# chown ana:ventas archivo
+r4 w2 x1. SETUID 4, SETGID 2, Sticky 1. umask 022 → 644 y 755.
+¿Verdadero o falso?
+chmod 640 deja al grupo solo con lectura.
+6 dueño rw, 4 grupo r, 0 otros nada.
+SETGID hace que corra con los permisos del dueño.
+Del grupo. El del dueño es SETUID.
+
+7
+### Filesystem, discos y links
+De disco nuevo a carpeta usable, y los dos tipos de links.
+Salió en 3 de 5 15 min
+Comprás un terreno: lo loteás (fdisk), construís (mkfs), ponés la puerta (mount) y lo anotás en el catastro para siempre (fstab).
+0 lsblk¿lo ve?
+1 fdisk /dev/sddn, p, 1, Enter, +10G, w
+2 mkfs -t ext4 /dev/sdd1formatea
+3 mount /dev/sdd1 /VENTAShasta reiniciar
+4 /etc/fstabpara siempre
+/etc/fstab: 6 campos
+/dev/sdd1 /VENTAS ext4 defaults 0 2
+- /dev/sdd1 filesystem: la partición o su UUID
+- /VENTAS mount point: la carpeta donde aparece
+- ext4 type: el sistema de archivos
+- defaults options: defaults, ro, rw, noauto, user, noexec
+- 0 dump: 0 = sin backup
+- 2 pass: orden en que lo revisa fsck, 0 = no
+Links
+[Dibujo: archivo y hard link apuntan al mismo inodo; el soft link apunta al nombre del archivo]
+ |  | Hard link | Soft link
+ | Apunta a | el inodo (los datos) | el nombre (la ruta)
+ | ¿A directorios? | no | sí
+ | ¿A otro filesystem? | no | sí
+ | Si borro el original | sigue funcionando | queda roto
+ | Comando | ln a b | ln -s a b
+Filesystems
+ext4
+: el más usado en Linux
+XFS
+: archivos grandes
+Btrfs
+: snapshots
+NTFS
+: Windows
+Journaling
+: anota el cambio antes de hacerlo: aguanta un corte
+Espacio
+df -h
+: uso por partición
+lsblk
+: discos y particiones
+ls -li
+: muestra el inodo
+fdisk, mkfs, mount, fstab. Hard = mismo inodo. Soft = acceso directo.
+¿Verdadero o falso?
+Si borro el original, el hard link se rompe.
+Sigue: los datos viven mientras quede un link al inodo.
+
+8
+### Procesos, señales y alias
+Ver, frenar, priorizar y matar procesos.
+Salió en el final 2025 12 min
+kill es pedirle a alguien que se vaya. kill -9 es sacarlo por la ventana: funciona, pero no llega a juntar sus cosas.
+[Dibujo: estados: nuevo, ejecución, esperando, terminado; si el padre no lee su salida queda zombie]
+Ver
+ps aux
+: foto de todos
+top · htop
+: en vivo
+pgrep bash
+: PID por nombre
+pstree
+: árbol
+Primer y segundo plano
+cmd &
+: lanza en segundo plano
+Ctrl+Z
+: pausa
+jobs · fg · bg
+: lista · trae · sigue atrás
+ | Señal | N.º | Hace
+ | SIGTERM | 15, por defecto | pide que termine ordenado
+ | SIGKILL | 9 | mata ya
+ | SIGHUP | 1 | relee la configuración
+ | SIGSTOP · SIGCONT | 19 · 18 | pausa · sigue
+Prioridad (nice)
+[Dibujo: nice de -20 máxima prioridad a +19 mínima]
+$ nice -n 5 ./script.sh   # al lanzar
+$ renice -n 10 1342      # ya corriendo
+Alias y entorno
+$ alias ll='ls -lh'   # dura esta sesión
+ |  | Un usuario | Todos
+ | Al iniciar sesión | ~/.profile | /etc/profile
+ | Cada bash | ~/.bashrc | /etc/bash.bashrc
+Menos nice = más prioridad. kill manda 15; -9 es a la fuerza.
+¿Verdadero o falso?
+nice 19 es la prioridad más alta.
+Es la más baja.
+
+9
+### Arranque: GRUB, init y systemd
+Qué pasa desde que apretás el botón.
+Salió en el final 2025 10 min
+Una posta: BIOS le pasa a GRUB, GRUB al kernel, el kernel a systemd, y systemd despierta a todos.
+1 BIOS/UEFIPOST: prueba el hardware
+2 GRUBelegís el sistema
+3 Kerneldetecta dispositivos
+4 systemdPID 1, lanza servicios
+5 Loginentrás
+Cambiar el tiempo de espera de GRUB
+# nano /etc/default/grub   # GRUB_TIMEOUT=10
+# update-grub              # sin esto no cambia nada
+Archivos
+/etc/default/grub
+: el que editás
+/boot/grub/grub.cfg
+: se genera solo, no lo toques
+grub-install
+: reinstala GRUB
+MBR
+: sector 0: 512 bytes, hasta 2 TB y 4 primarias
+Servicios
+start · stop
+: ahora
+enable · disable
+: en cada arranque
+status
+: cómo está
+journalctl -u ssh
+: sus logs
+# systemctl enable ssh
+ | Runlevel | Target | Qué es
+ | 0 | poweroff | apagar
+ | 1 | rescue | monousuario, mantenimiento
+ | 3 | multi-user | red, sin gráfica
+ | 5 | graphical | con gráfica
+ | 6 | reboot | reiniciar
+/etc/default/grub + update-grub. start es ahora, enable es siempre.
+¿Verdadero o falso?
+systemctl start deja el servicio activo en cada arranque.
+Eso es enable.
+
+10
+### Scripts y cron
+Automatizar: escribir el script y ponerle horario.
+5 preguntas en el final 2025 20 min
+Si hacés lo mismo tres veces, escribilo una vez y que lo haga cron a las 3 de la mañana mientras dormís.
+Anatomía
+#!/bin/bash               # shebang: con qué se ejecuta
+if [ $# -ne 1 ]; then     # ¿llegó un parámetro?
+  echo "Uso: $0 nombre"
+  exit 1
+fi
+NOMBRE="$1"               # sin espacios junto al =
+HOY=$(date +%Y%m%d)       # salida de un comando
+echo "Hola $NOMBRE, hoy es $HOY"
+$ chmod +x hola.sh
+$ ./hola.sh Ana
+Hola Ana, hoy es 20261214
+Variables especiales
+$0
+: el script
+$1 $2
+: parámetros
+$#
+: cuántos
+$@
+: todos
+$?
+: resultado del último (0 = bien)
+$$
+: PID del script
+Comparar
+-eq -ne
+: igual, distinto
+-gt -ge -lt -le
+: mayor, mayor o igual, menor, menor o igual
+= · !=
+: textos
+-f -d -e
+: archivo, directorio, existe
+for
+for i in {1..5}; do
+  echo $i
+done
+while
+N=0
+while [ $N -lt 5 ]; do
+  N=$((N + 1))
+done
+case
+case $OP in
+  1) ls ;;
+  2) pwd ;;
+  *) echo "mal" ;;
+esac
+función
+saludar() {
+  echo "Hola $1"
+}
+saludar Ana
+#### Cron
+[Dibujo: cron: minuto, hora, día del mes, mes, día de la semana y comando]
+ | Línea | Cuándo
+ | */15 * * * * | cada 15 minutos
+ | 0 5 * * 0 | domingos a las 5:00
+ | 0 8,20 * * * | a las 8 y a las 20
+ | @reboot | al arrancar
+crontab -e edita, -l lista, -r borra. En /etc/crontab va además el usuario.
+if [ ] ; then … fi. $1 parámetro, $# cantidad. Cron: min hora día mes semana.
+¿Verdadero o falso?
+NOMBRE = "Ana" asigna la variable.
+Con espacios, bash cree que NOMBRE es un comando.
+
+## PRÁCTICA
+$_
+### Los ocho scripts del TP
+Escribilos vos primero. Los enunciados los reconstruí a partir de las soluciones que están en el Drive.
+1. Mostrar los números del 1 al 5.
+#!/bin/bash
+for ((i=1; i<=5; i++)); do
+  echo $i
+done
+2. Mostrar la fecha 10 veces, cada 2 segundos.
+#!/bin/bash
+for ((i=1; i<=10; i++)); do
+  date
+  sleep 2
+done
+3. Reiniciar en un minuto, solo si lo corre root.
+#!/bin/bash
+if [ "$(id -u)" -ne 0 ]; then
+  echo "Tenés que ser root"
+  exit 1
+fi
+echo "Se reinicia en 1 minuto"
+sleep 60
+shutdown -r now
+root tiene UID 0: por eso se compara con 0.
+4. Recibir una palabra y un archivo, y decir si está.
+#!/bin/bash
+if [ $# -ne 2 ]; then
+  echo "Uso: $0 palabra archivo"
+  exit 1
+fi
+if [ ! -f "$2" ]; then
+  echo "No existe $2"
+  exit 1
+fi
+if grep -q "$1" "$2"; then
+  echo "Encontrada"
+else
+  echo "No encontrada"
+fi
+5. Recibir una ruta y decir si existe y si es archivo o directorio.
+#!/bin/bash
+if [ $# -ne 1 ]; then
+  echo "Uso: $0 ruta"
+  exit 1
+fi
+if [ -f "$1" ]; then
+  echo "Archivo regular"
+elif [ -d "$1" ]; then
+  echo "Directorio"
+elif [ -e "$1" ]; then
+  echo "Existe, es de otro tipo"
+else
+  echo "No existe"
+fi
+6. Pedir dos números y compararlos con una función.
+#!/bin/bash
+comparar() {
+  if [ $1 -eq $2 ]; then
+    echo "Iguales"
+  elif [ $1 -gt $2 ]; then
+    echo "$1 es mayor"
+  else
+    echo "$2 es mayor"
+  fi
+}
+read -p "Primero: " A
+read -p "Segundo: " B
+comparar $A $B
+7. Menú: directorio actual, cambiar, listar archivos, crear carpeta, salir.
+#!/bin/bash
+while true; do
+  echo "1 Actual  2 Cambiar  3 Listar  4 Crear  5 Salir"
+  read -p "Opción: " OP
+  case $OP in
+    1) pwd ;;
+    2) read -p "Directorio: " D
+       if [ -d "$D" ]; then cd "$D"; else echo "No existe"; fi ;;
+    3) for F in *; do
+         if [ -f "$F" ]; then echo "$F"; fi
+       done ;;
+    4) read -p "Nombre: " D
+       mkdir "$D" 2>/dev/null || echo "Error al crear" ;;
+    5) exit 0 ;;
+    *) echo "Opción incorrecta" ;;
+  esac
+done
+8. Decir si una palabra es palíndromo.
+#!/bin/bash
+if [ $# -ne 1 ]; then
+  echo "Uso: $0 palabra"
+  exit 1
+fi
+INV=""
+for ((i=${#1}-1; i>=0; i--)); do
+  INV="$INV${1:i:1}"
+done
+if [ "$1" == "$INV" ]; then
+  echo "Es palíndromo"
+else
+  echo "No es palíndromo"
+fi
+${#1} es el largo y ${1:i:1} un carácter.
+TP
+### El TP integrador 2026, paso a paso
+Recorre media materia: si lo entendés, tenés los módulos 3 a 10.
+Blanquear la clave de root y poner el hostname TPServer.
+- GRUB, tecla e: cambiar ro quiet por rw init=/bin/bash, F10.
+- passwd y después exec /sbin/init.
+# hostnamectl set-hostname TPServer
+Pasar de Debian 11 a 12.
+# apt update && apt upgrade
+# nano /etc/apt/sources.list   # bullseye -> bookworm
+# apt update
+# apt full-upgrade
+# reboot
+# cat /etc/debian_version
+SSH con acceso de root por llave.
+# apt install openssh-server
+# nano /etc/ssh/sshd_config   # PubkeyAuthentication yes
+# cat clave.pub >> /root/.ssh/authorized_keys
+# systemctl restart ssh
+Con PermitRootLogin prohibit-password root entra solo con llave.
+Apache con PHP y MariaDB.
+# apt install apache2 php libapache2-mod-php mariadb-server
+# mysql < /root/db.sql
+# systemctl enable --now apache2 mariadb
+IP estática.
+# /etc/network/interfaces
+auto enp0s3
+iface enp0s3 inet static
+  address 192.168.0.50
+  netmask 255.255.255.0
+  gateway 192.168.0.1
+# systemctl restart networking
+# ip a
+Disco de 10 GB con particiones de 3 y 6 GB montadas siempre.
+# fdisk /dev/sdb   # n p 1 Enter +3G, n p 2 Enter +6G, w
+# mkfs -t ext4 /dev/sdb1
+# mkfs -t ext4 /dev/sdb2
+# mkdir /www_dir /backup_dir
+# /etc/fstab
+/dev/sdb1 /www_dir    ext4 defaults 0 2
+/dev/sdb2 /backup_dir ext4 defaults 0 2
+# mount -a   # prueba el fstab sin reiniciar
+# cat /proc/partitions > /opt/particion
+Script de backup con origen, destino, ayuda y validación.
+#!/bin/bash
+# /opt/scripts/backup_full.sh
+if [ "$1" == "-help" ]; then
+  echo "Uso: $0 origen destino"
+  exit 0
+fi
+if [ $# -ne 2 ]; then
+  echo "Faltan parámetros. Probá $0 -help"
+  exit 1
+fi
+if [ ! -d "$1" ]; then
+  echo "No existe el origen $1"
+  exit 1
+fi
+if ! mountpoint -q "$2"; then
+  echo "$2 no está montado"
+  exit 1
+fi
+NOMBRE=$(basename "$1")_bkp_$(date +%Y%m%d).tar.gz
+tar -czf "$2/$NOMBRE" "$1"
+Programarlo: /var/log todos los días a las 0; /www_dir lunes, miércoles y viernes a las 23.
+# crontab -e (como root)
+0 0 * * * /opt/scripts/backup_full.sh /var/log /backup_dir
+0 23 * * 1,3,5 /opt/scripts/backup_full.sh /www_dir /backup_dir
+TP 2023: firewall con iptables. Todo bloqueado, loopback permitido, SSH solo desde IT y la LAN sale a internet. Apunte viejo
+# iptables -P INPUT DROP
+# iptables -P FORWARD DROP
+# iptables -P OUTPUT DROP
+# iptables -A INPUT -i lo -j ACCEPT
+# iptables -A OUTPUT -o lo -j ACCEPT
+# iptables -A INPUT -p tcp --dport 22 -s 192.168.10.163 -j ACCEPT
+# iptables -A OUTPUT -p tcp --sport 22 -j ACCEPT
+# iptables -t nat -A POSTROUTING -o enp0s3 -j MASQUERADE
+# iptables -A FORWARD -i enp0s8 -o enp0s3 -j ACCEPT
+# iptables -A FORWARD -i enp0s3 -o enp0s8 -m state --state ESTABLISHED,RELATED -j ACCEPT
+La última deja volver solo las respuestas. En la resolución del Drive esa regla está al revés: acepta todo lo que entra.
+
+## DESARROLLO
+P: Contá SSH completo
+R: Para administrar un equipo remoto con todo cifrado, por el puerto 22.
+- El cliente se conecta al puerto 22.
+- El servidor manda su clave pública para identificarse.
+- El cliente verifica si ya la conoce. Si no, te pregunta.
+- Acuerdan una clave de sesión: desde acá va todo cifrado.
+- El usuario se autentica con contraseña o con llaves.
+- Se abre la sesión y trabajás como si estuvieras sentado ahí.
+- En el cliente: ssh-keygen crea id_rsa (privada, no se comparte) e id_rsa.pub (pública).
+- ssh-copy-id usuario@servidor copia la pública a ~/.ssh/authorized_keys.
+- Al conectar, el servidor lanza un desafío que solo resuelve quien tiene la privada.
+- Entrás sin mandar ninguna contraseña por la red.
+P: De disco nuevo a carpeta usable
+R: - lsblk
+- fdisk /dev/sdb: n, p, 1, w
+- mkfs -t ext4 /dev/sdb1
+- mkdir /datos y mount /dev/sdb1 /datos
+- Línea en /etc/fstab
+P: Qué pasa desde que prendés la PC
+R: BIOS/UEFI hace el POST, GRUB carga el kernel, el kernel lanza init o systemd (PID 1), se inician los servicios, se montan los discos de fstab y aparece el login.
+P: ¿Por qué sudo y no root?
+R: Da permisos puntuales, registra quién hizo qué y evita compartir la clave de root.
+P: Contá qué es un filesystem journalizado
+R: Anota cada operación en un diario antes de aplicarla. Si se corta la luz, al volver completa o descarta lo pendiente. ext4 lo es.
+
+## LA ÚLTIMA HORA
+- M1: Kernel = intermediario con el hardware. GNU + Linux: tipo Unix, libre.
+- M2: /etc config, /home usuarios, /root casa de root, /sbin admin. rmdir solo vacíos. vi: i, Esc, x, dd, :wq.
+- M3: update lista, upgrade programas, purge todo. > pisa, >> agrega, 2> errores, | encadena.
+- M4: address, netmask, gateway, static. DNS nombre → IP. sshd_config servidor. Pública al servidor.
+- M5: root 0, especiales nologin, normales 1000+. /etc/shadow. visudo.
+- M6: r4 w2 x1. SETUID 4, SETGID 2, sticky 1. umask 022 → 644/755.
+- M7: fdisk, mkfs, mount, fstab. Hard = inodo, soft = nombre.
+- M8: nice -20 a 19, renice. kill 15 ordenado, 9 a la fuerza. /etc/profile global.
+- M9: BIOS, GRUB, kernel, systemd. /etc/default/grub + update-grub. enable = siempre.
+- M10: #!/bin/bash, $1, $#, $?, if [ ]; then fi. Cron: min hora día mes semana.
+
+======================================================================
+4. BANCO DE PREGUNTAS
+======================================================================
+
+Q1 [M1] Una máquina virtual es:
+   A) Un contenedor que comparte el kernel
+   B) Un servidor en la nube
+   C) Una partición del disco
+   D) Software que emula una computadora completa sobre otra
+   CORRECTA: D) Software que emula una computadora completa sobre otra. La administra un hipervisor (tipo 1 sobre el hardware, tipo 2 sobre un SO como VirtualBox).
+
+Q2 [M1] ¿Qué caracteriza a una máquina virtual de sistema?
+   A) Dispone de hardware virtual para ejecutar un sistema invitado
+   B) Siempre reemplaza físicamente la memoria del equipo
+   C) Es solo un acceso directo a una carpeta
+   CORRECTA: A) Dispone de hardware virtual para ejecutar un sistema invitado. Una máquina virtual presenta recursos de cómputo virtuales sobre los que puede ejecutarse un sistema operativo invitado. El entorno abstrae recursos del equipo físico; no es solamente una carpeta o una copia de un archivo. El hipervisor administra la virtualización y la asignación de recursos. Hay distintas arquitecturas de virtualización, por lo que no debés asumir que todas requieren la misma combinación de sistema anfitrión e hipervisor. El invitado utiliza sus recursos virtuales para ejecutar aplicaciones. La separación lógica es útil, pero no elimina límites de memoria, procesamiento o almacenamiento del equipo. Distinguí máquina virtual de una instalación directa y de un contenedor.
+
+Q3 [M2] La carpeta home del superusuario es:
+   A) /
+   B) /home/root
+   C) /root
+   D) /etc/root
+   CORRECTA: C) /root. root tiene su home separado de /home.
+
+Q4 [M2] echo -e "a\tb" :
+   A) No imprime nada
+   B) Interpreta \t como tabulación
+   C) Imprime literalmente \t
+   D) Da error
+   CORRECTA: B) Interpreta \t como tabulación. -e habilita las secuencias de escape; -n quita el salto de línea final.
+
+Q5 [M2] Compará /var/log con ../docs en Linux. ¿Cuál depende del directorio actual para resolverse?
+   A) /var/log, porque empieza con /
+   B) Ninguna puede representar un directorio
+   C) ../docs, porque es relativa
+   D) Ambas siempre se resuelven desde HOME
+   CORRECTA: C) ../docs, porque es relativa. Una ruta que empieza con / parte de la raíz. Una ruta relativa se interpreta desde el directorio actual; .. refiere al directorio padre. HOME y el directorio actual son conceptos distintos.
+
+Q6 [M2] En vi, en modo comando, ¿qué tecla borra un carácter?
+   A) d
+   B) x
+   C) i
+   D) p
+   CORRECTA: B) x. x. dd borra la línea.
+
+Q7 [M2] ¿Qué borra rmdir?
+   A) Cualquier carpeta
+   B) Solo carpetas vacías
+   C) Archivos
+   D) Links
+   CORRECTA: B) Solo carpetas vacías. Si tiene contenido, va rm -r.
+
+Q8 [M2] ¿Dónde están los binarios del administrador?
+   A) /bin
+   B) /sbin
+   C) /etc
+   D) /opt
+   CORRECTA: B) /sbin. s de superusuario.
+
+Q9 [M3] Diferencia entre ls > lista.txt y ls >> lista.txt:
+   A) >> redirige los errores
+   B) > agrega; >> sobrescribe
+   C) Son iguales
+   D) > sobrescribe el archivo; >> agrega al final
+   CORRECTA: D) > sobrescribe el archivo; >> agrega al final. Los errores se redirigen con 2>.
+
+Q10 [M3] ¿Qué herramienta resuelve dependencias al instalar paquetes en Debian?
+   A) apt
+   B) mkfs
+   C) tar
+   D) dpkg
+   CORRECTA: A) apt. apt trabaja con repositorios y resuelve dependencias; dpkg instala .deb sueltos sin resolverlas.
+
+Q11 [M3] El operador | (pipe):
+   A) Guarda la salida en un archivo
+   B) Redirige errores
+   C) Pasa la salida de un comando como entrada del siguiente
+   D) Ejecuta en segundo plano
+   CORRECTA: C) Pasa la salida de un comando como entrada del siguiente. Ej.: ps aux | grep ssh.
+
+Q12 [M3] ¿Qué diferencia hay entre redirigir con > y con >> hacia un archivo existente?
+   A) >> siempre borra el archivo
+   B) > reemplaza el contenido; >> anexa al final
+   C) Ambos siempre conservan el contenido anterior
+   CORRECTA: B) > reemplaza el contenido; >> anexa al final. La redirección decide adónde se envía la salida estándar. Es una operación del shell y puede afectar el archivo de destino antes de que el comando produzca su salida. Separala de lo que hace el programa. El símbolo mayor abre el destino para escribir y, si corresponde a un archivo existente, lo trunca en el comportamiento usual. La salida nueva sustituye el contenido anterior, salvo condiciones de configuración que impidan esa operación. Dos símbolos mayor abren en modo de anexado: lo nuevo se agrega al final. Ambos pueden crear un destino que no existía si hay permisos. La diferencia central de la pregunta es reemplazar frente a conservar y agregar.
+
+Q13 [M3] En un sistema Debian, ¿qué herramienta de alto nivel permite instalar paquetes desde repositorios y resolver dependencias?
+   A) chmod
+   B) apt
+   C) renice
+   CORRECTA: B) apt. En Debian, apt trabaja con paquetes y repositorios configurados. La pregunta fija esa distribución: no supongas que todos los sistemas Linux utilizan el mismo gestor ni los mismos nombres de comandos. Apt update actualiza los índices de paquetes disponibles. Eso renueva información del catálogo; no significa que todos los paquetes instalados se hayan actualizado automáticamente a nuevas versiones durante esa misma operación. Apt install solicita la instalación y permite resolver dependencias según el estado y los repositorios. Dpkg es una herramienta de nivel inferior para paquetes Debian, y no reemplaza por sí sola todo el trabajo de resolución desde repositorios.
+
+Q14 [M3] Redirigís un comando con > salida.txt. ¿Adónde va por defecto su salida de error si no agregás otra redirección?
+   A) Se convierte en entrada estándar
+   B) Conserva su destino de error anterior, normalmente la terminal
+   C) Se mezcla siempre en salida.txt
+   D) Desaparece automáticamente
+   CORRECTA: B) Conserva su destino de error anterior, normalmente la terminal. > redirige por defecto el descriptor 1, salida estándar. El descriptor 2 corresponde a errores y se redirige por separado. El orden de redirecciones importa cuando duplicás descriptores.
+
+Q15 [M3] apt upgrade actualiza:
+   A) La lista de paquetes
+   B) Los paquetes instalados
+   C) sources.list
+   D) El BIOS
+   CORRECTA: B) Los paquetes instalados. La lista la actualiza update.
+
+Q16 [M4] Los archivos de configuración de red de Debian están en la carpeta:
+   A) /etc/network
+   B) /var/network
+   C) /etc/net
+   D) /proc/network
+   CORRECTA: A) /etc/network. /etc/network, con el archivo interfaces y la carpeta interfaces.d para agregados.
+
+Q17 [M4] Dentro de /etc/network, los archivos para agregar o modificar configuraciones se crean en:
+   A) interfaces.d
+   B) resolv.conf
+   C) hosts
+   D) interfaces
+   CORRECTA: A) interfaces.d. interfaces es el archivo por defecto; los agregados van en la carpeta interfaces.d. En el final de 2023 se pedía solo el nombre (completar con exactitud).
+
+Q18 [M4] SSH sirve para:
+   A) Acceso remoto cifrado, cliente-servidor, por el puerto 22
+   B) Asignar IP automáticamente
+   C) Compartir archivos sin cifrar
+   D) Resolver nombres de dominio
+   CORRECTA: A) Acceso remoto cifrado, cliente-servidor, por el puerto 22. El servidor es sshd; se autentica con contraseña o con par de claves (la pública va en ~/.ssh/authorized_keys).
+
+Q19 [M4] Un servicio DNS:
+   A) Cifra la conexión
+   B) Traduce nombres de dominio a direcciones IP
+   C) Asigna IP automáticamente
+   D) Filtra paquetes
+   CORRECTA: B) Traduce nombres de dominio a direcciones IP. Asignar IP es DHCP. Los DNS que usa el equipo están en /etc/resolv.conf.
+
+Q20 [M4] ¿Qué describe el funcionamiento básico de SSH?
+   A) Acceso remoto sin proteger el transporte
+   B) Conexión cliente-servidor con autenticación y canal cifrado
+   C) Asignación automática de direcciones IP
+   CORRECTA: B) Conexión cliente-servidor con autenticación y canal cifrado. El cliente contacta un servidor SSH y verifica su identidad mediante la información de clave del servidor. El servicio permite acceso remoto y otros usos sobre un transporte protegido. Durante el establecimiento se acuerdan mecanismos criptográficos y se autentica al usuario, por ejemplo mediante claves. La identidad del servidor y la del usuario son verificaciones relacionadas, pero distintas. Una vez establecido el canal, pueden intercambiarse órdenes y datos cifrados. DNS resuelve nombres y DHCP asigna configuración de red: ninguno reemplaza la función de autenticación y transporte protegido de SSH.
+
+Q21 [M4] ¿Qué función cumple DNS al consultar un nombre de dominio para contactar un servidor?
+   A) Permite obtener registros, como las direcciones asociadas al nombre
+   B) Asigna obligatoriamente la IP local por DHCP
+   C) Cifra por sí solo la sesión remota
+   CORRECTA: A) Permite obtener registros, como las direcciones asociadas al nombre. DNS organiza nombres de dominio y registros asociados. Una consulta frecuente busca direcciones para un nombre, pero el servicio también maneja otros tipos de registros y no se limita a una tabla plana de nombres e IP. El cliente consulta a un resolvedor, que puede responder usando información disponible o conseguir la respuesta mediante otras consultas. La aplicación utiliza el resultado según el tipo de registro que necesitaba para continuar su tarea. Asignar la configuración de red de un equipo corresponde a otras funciones, como DHCP. Proteger una sesión remota es una función de protocolos como SSH. Reconocer estas diferencias evita elegir un servicio solo porque todos participan de una comunicación de red.
+
+Q22 [M5] El archivo sudoers se debe editar con:
+   A) chmod
+   B) nano /etc/sudoers directamente
+   C) sudo vi /etc/passwd
+   D) visudo
+   CORRECTA: D) visudo. visudo valida la sintaxis antes de guardar: un error podría dejarte sin sudo.
+
+Q23 [M5] Los usuarios "especiales" o de sistema:
+   A) Son los administradores con UID 0
+   B) Ejecutan servicios (UID 1–999) y normalmente no tienen shell de login
+   C) Son los usuarios con UID ≥ 1000
+   D) Son los invitados
+   CORRECTA: B) Ejecutan servicios (UID 1–999) y normalmente no tienen shell de login. root es UID 0; los usuarios normales, UID ≥ 1000. Ejemplos de especiales: www-data, nobody.
+
+Q24 [M5] En el esquema de cuentas locales estudiado, ¿dónde se guardan los hashes de contraseñas y los datos de caducidad?
+   A) /etc/shadow
+   B) /etc/passwd
+   C) /etc/group
+   D) /home/usuario
+   CORRECTA: A) /etc/shadow. /etc/shadow guarda hashes, no contraseñas recuperables por descifrado. /etc/passwd conserva los datos públicos de la cuenta y normalmente una x en el campo correspondiente.
+
+Q25 [M5] ¿Qué herramienta conviene usar para editar las reglas de sudoers y comprobar su sintaxis?
+   A) visudo
+   B) echo sin validación
+   C) kill
+   CORRECTA: A) visudo. Sudoers define autorizaciones para ejecutar comandos bajo otras identidades. Un error de configuración puede impedir el uso esperado de sudo, por lo que importa validar la edición y comprender la regla. Visudo coordina la edición y comprueba aspectos de validez y sintaxis. No es un editor visual específico: puede utilizar el editor configurado y agregar controles sobre el archivo que se está modificando. Usá esa herramienta para revisar los cambios y atender los errores que indique. Una comprobación sintáctica correcta no demuestra por sí sola que hayas otorgado exactamente los permisos que querías: también revisá el alcance de las reglas.
+
+Q26 [M5] ¿Qué clasificación distingue una cuenta administrativa, una cuenta para servicios y una cuenta personal?
+   A) Únicamente cuentas con contraseña visible
+   B) Solo usuarios con interfaz gráfica
+   C) Root, cuentas de sistema y usuarios normales
+   CORRECTA: C) Root, cuentas de sistema y usuarios normales. Root es la cuenta asociada al identificador cero y a privilegios administrativos amplios. El nombre y el identificador no deben confundirse: en los controles del sistema importa la identidad numérica. Las cuentas de sistema permiten que servicios tengan una identidad propia. Los rangos utilizados para crearlas dependen de la distribución y su configuración; no conviene tratar un rango de una instalación como una ley universal. Las cuentas normales se utilizan para el trabajo de personas con permisos asignados. Distinguir estos roles ayuda a interpretar propietarios, procesos y autorizaciones. Una cuenta normal puede recibir permisos administrativos mediante mecanismos configurados, sin convertirse por eso en la cuenta root.
+
+Q27 [M5] ¿Para qué sirve una cuenta asociada a un servicio del sistema?
+   A) Para eliminar los controles de acceso
+   B) Para que todas las personas compartan root
+   C) Para dar identidad y permisos propios al proceso del servicio
+   CORRECTA: C) Para dar identidad y permisos propios al proceso del servicio. Una cuenta de servicio permite identificar bajo qué usuario se ejecuta una tarea del sistema. No representa necesariamente a una persona que se conecta y trabaja en una sesión interactiva. Los archivos y procesos pueden asociarse a esa identidad y recibir los permisos que necesitan. Según la configuración, la cuenta puede tener restringido el inicio de sesión; no supongas una misma política para todas. La separación reduce la necesidad de ejecutar todos los servicios con una identidad privilegiada compartida. El punto del concepto es distinguir funciones e identidades, no afirmar que una cuenta de servicio carece de permisos o de archivos propios.
+
+Q28 [M6] Agregar permiso de lectura a "otros" en archivo.txt, en forma simbólica:
+   A) chmod 004 archivo.txt
+   B) chown o+r archivo.txt
+   C) chmod o+r archivo.txt
+   D) chmod u+r archivo.txt
+   CORRECTA: C) chmod o+r archivo.txt. o = otros, + agrega, r = lectura. (004 sería octal y además quitaría los demás permisos).
+
+Q29 [M6] chmod 754 deja los permisos:
+   A) rwxr-xr--
+   B) rw-r-xr--
+   C) rwxrwxr--
+   D) rwxr--r-x
+   CORRECTA: A) rwxr-xr--. 7 = rwx (dueño), 5 = r-x (grupo), 4 = r-- (otros).
+
+Q30 [M6] El sticky bit en /tmp permite que cualquier usuario borre los archivos de otros.
+   A) Verdadero
+   B) Falso
+   CORRECTA: B) Falso. Es al revés: con sticky bit, solo el dueño puede borrar sus archivos aunque la carpeta sea escribible por todos.
+
+Q31 [M6] Querés sumar permiso de lectura a otros, conservando los demás bits. ¿Qué forma simbólica corresponde?
+   A) chmod u+x archivo.txt
+   B) chmod o-r archivo.txt
+   C) chmod o+r archivo.txt
+   CORRECTA: C) chmod o+r archivo.txt. En la notación simbólica, u representa al propietario, ge al grupo y o a otros. Primero identificá a qué clase de permisos querés aplicar el cambio para no afectar al destinatario equivocado. El signo más agrega y la letra erre indica lectura. Por eso o más erre expresa agregar lectura a otros. No hace falta conocer el modo inicial completo para describir ese cambio puntual. La operación conserva los demás bits: no concede escritura ni ejecución a otros y no modifica los permisos de propietario y grupo. Un signo menos quitaría el permiso, y u más equis actuaría sobre otra clase y otra capacidad.
+
+Q32 [M6] En un directorio, ¿qué permite el permiso x dentro de las reglas de acceso aplicables?
+   A) Ignorar todos los permisos de sus archivos
+   B) Ejecutarlo como si fuera un script
+   C) Atravesarlo y buscar entradas conocidas
+   D) Listar siempre todos sus nombres sin r
+   CORRECTA: C) Atravesarlo y buscar entradas conocidas. En directorios, x significa búsqueda o tránsito. r permite leer los nombres de entradas. Acceder a un archivo requiere además los permisos aplicables en el recorrido y sobre el archivo; x no los anula.
+
+Q33 [M6] umask 022: un archivo nuevo queda con
+   A) 755
+   B) 644
+   C) 666
+   D) 022
+   CORRECTA: B) 644. 666 menos 022 = 644. Un directorio, 755.
+
+Q34 [M6] ¿Qué bit hace que un programa corra como su dueño?
+   A) Sticky
+   B) SETGID
+   C) SETUID
+   D) umask
+   CORRECTA: C) SETUID. Como passwd, que es de root.
+
+Q35 [M7] ¿Cuál de estos sistemas de archivos corresponde al formato Linux trabajado en el ejemplo de la materia?
+   A) ext4
+   B) HFS+
+   C) FAT32
+   D) NTFS
+   CORRECTA: A) ext4. El ejemplo trabaja ext4 y su journaling. Esto no afirma cuál es el sistema más usado actualmente ni impide que Linux acceda a otros formatos.
+
+Q36 [M7] Los campos de una línea de /etc/fstab, en orden:
+   A) tipo · dispositivo · opciones
+   B) dispositivo · punto de montaje · tipo · opciones · dump · pass
+   C) punto de montaje · dispositivo · tamaño · dueño
+   D) UUID · usuario · permisos · fecha
+   CORRECTA: B) dispositivo · punto de montaje · tipo · opciones · dump · pass. Ej.: UUID=… /mnt/datos ext4 defaults 0 2.
+
+Q37 [M7] Formatear la partición /dev/sdb1 con ext4:
+   A) format /dev/sdb1
+   B) fdisk ext4 /dev/sdb1
+   C) mount -t ext4 /dev/sdb1
+   D) mkfs.ext4 /dev/sdb1
+   CORRECTA: D) mkfs.ext4 /dev/sdb1. fdisk crea particiones; mkfs las formatea; mount las monta.
+
+Q38 [M7] Si borro el archivo original, ¿qué link sigue funcionando?
+   A) Los dos
+   B) El hard link
+   C) El soft link
+   D) Ninguno
+   CORRECTA: B) El hard link. El hard link apunta al mismo inodo (los datos siguen ahí); el soft link apunta a la ruta y queda roto.
+
+Q39 [M7] Un hard link puede apuntar a un archivo de otro sistema de archivos.
+   A) Verdadero
+   B) Falso
+   CORRECTA: B) Falso. Los inodos son propios de cada filesystem: para cruzar se usa un soft link.
+
+Q40 [M7] ¿Cuál es un sistema de archivos tratado en la materia para particiones Linux?
+   A) ext4
+   B) DNS
+   C) SSH
+   CORRECTA: A) ext4. Ext4 es un sistema de archivos que organiza datos y metadatos en un dispositivo. No es un protocolo de acceso remoto ni un servicio de resolución de nombres de la red. El sistema de archivos define estructuras para conservar y localizar archivos. El mecanismo de registro ayuda en la recuperación de consistencia, pero no equivale a tener una copia de respaldo de todo el contenido. Para acceder al contenido dentro del árbol de directorios, el sistema de archivos se monta en un punto de montaje. Identificá ext4 como el ejemplo del curso, sin convertir una afirmación de uso frecuente en una medición universal actual.
+
+Q41 [M7] ¿Qué describe una entrada de /etc/fstab?
+   A) Únicamente la dirección de un DNS
+   B) Solo usuario y contraseña
+   C) Dispositivo, montaje, tipo, opciones y campos de respaldo/comprobación
+   CORRECTA: C) Dispositivo, montaje, tipo, opciones y campos de respaldo/comprobación. Una entrada de fstab vincula un dispositivo, que puede identificarse mediante UUID, con un punto del árbol de directorios. Son los primeros dos campos y no representan lo mismo: origen y ubicación de montaje. Los campos siguientes indican el tipo de sistema de archivos y sus opciones. La entrada describe cómo debe tratarse ese montaje; no crea por sí sola la partición ni el contenido del sistema de archivos. Los últimos campos corresponden a dump y a la comprobación con fsck. Para responder, enumerá los seis en su orden y explicá su función. No mezcles el archivo de montaje con archivos de cuentas o de configuración de DNS.
+
+Q42 [M7] ¿Qué operación crea estructuras de un sistema de archivos ext4 sobre una partición elegida?
+   A) mkfs.ext4 sobre el dispositivo correspondiente
+   B) mount como sustituto del formato
+   C) ln -s como creador de particiones
+   CORRECTA: A) mkfs.ext4 sobre el dispositivo correspondiente. Distingí particionar de crear un sistema de archivos. La partición es una región del dispositivo; mkfs establece estructuras para organizar los archivos dentro de la región que se eligió. La sintaxis muestra una ruta de dispositivo como marcador, no una partición real seleccionada para ejecutar. Formatear puede destruir el contenido previo, por lo que la identificación del destino forma parte del significado práctico de la operación. Después se puede montar ese sistema de archivos para acceder a él dentro del árbol de directorios. Mount no equivale a formatear, y crear un enlace simbólico tampoco crea particiones ni inicializa sus estructuras internas.
+
+Q43 [M7] ¿Qué diferencia fundamental hay entre un enlace duro a un archivo y un enlace simbólico?
+   A) Los dos son siempre copias independientes de los datos
+   B) El duro referencia el mismo inodo; el simbólico conserva una ruta al destino
+   C) El simbólico comparte obligatoriamente el inodo del destino
+   CORRECTA: B) El duro referencia el mismo inodo; el simbólico conserva una ruta al destino. Un enlace duro agrega otro nombre para el mismo archivo dentro de las condiciones permitidas por el sistema de archivos. Los nombres se relacionan con el mismo inodo; no se crean dos copias independientes del contenido. Un enlace simbólico es un objeto distinto cuyo contenido referencia una ruta. Al seguirlo, el sistema intenta resolver esa ruta, que puede apuntar a un archivo o directorio y puede incluso no existir. Si la ruta deja de resolver, el enlace simbólico puede quedar colgando. Un enlace duro al mismo archivo no depende de que se conserve otro nombre concreto para acceder a los datos. Esa diferencia explica muchos resultados al mover o quitar nombres.
+
+Q44 [M8] ¿Cómo se baja la prioridad de un proceso que ya está corriendo?
+   A) renice -n 10 -p PID
+   B) nice -n 10 PID
+   C) chmod 10 PID
+   D) kill -10 PID
+   CORRECTA: A) renice -n 10 -p PID. renice cambia el nice de un proceso existente. nice se usa al lanzar un comando.
+
+Q45 [M8] El valor nice que da más prioridad es:
+   A) 100
+   B) 19
+   C) 0
+   D) −20
+   CORRECTA: D) −20. Rango −20 (más prioridad) a 19 (menos). Solo root puede usar valores negativos.
+
+Q46 [M8] kill PID sin opciones envía:
+   A) SIGTERM (15): pide terminar ordenadamente
+   B) SIGSTOP
+   C) Nada
+   D) SIGKILL (9): mata sin aviso
+   CORRECTA: A) SIGTERM (15): pide terminar ordenadamente. Para forzar: kill -9 PID.
+
+Q47 [M8] Las configuraciones globales (para todos los usuarios) del entorno se editan en:
+   A) /etc/profile
+   B) /etc/hostname
+   C) ~/.bashrc
+   D) /var/log
+   CORRECTA: A) /etc/profile. /etc/profile (y /etc/bash.bashrc) aplica a todos; ~/.bashrc es de cada usuario.
+
+Q48 [M8] Un proceso ya existe y querés cambiar su valor nice. ¿Qué comando corresponde?
+   A) chmod
+   B) mkdir
+   C) renice
+   CORRECTA: C) renice. Identificá primero si el proceso ya está en ejecución. Nice se usa al lanzar un comando con un ajuste de prioridad; renice permite modificar el valor de procesos que ya existen. En la forma mostrada, VALOR representa el nice solicitado y PID identifica el proceso. Son marcadores de la sintaxis, no datos de un examen. El cambio puede requerir permisos según la dirección del ajuste. Un nice numéricamente mayor representa menor prioridad relativa de planificación. No confundas prioridad con tiempo de ejecución garantizado ni con terminar el proceso. Cambiar permisos del archivo mediante chmod es otra operación.
+
+Q49 [M8] ¿Qué hace kill PID sin indicar una señal diferente?
+   A) Cambia nice
+   B) Envía SIGTERM, que solicita terminar
+   C) Siempre envía SIGKILL
+   CORRECTA: B) Envía SIGTERM, que solicita terminar. Kill envía una señal a un destino identificado, por ejemplo, mediante un PID. El nombre del comando no significa que cualquier señal provoque siempre una terminación inmediata: distintas señales tienen distintos significados. Sin indicar otra señal, se solicita sigterm. Esa señal puede ser tratada por el proceso para finalizar de manera ordenada, aunque el programa también puede bloquearla o ignorarla según su comportamiento. Sigkill es diferente: no puede ser capturada ni ignorada por el proceso. Distinguí una solicitud de terminación de una terminación forzada, y no confundas el envío de señales con cambiar prioridades o permisos de archivos.
+
+Q50 [M8] Para el inicio de una sesión Bash de login, ¿qué archivo participa de la configuración global antes de los archivos personales?
+   A) /etc/profile
+   B) /etc/fstab como script de login
+   C) Únicamente ~/.bashrc en cualquier contexto
+   CORRECTA: A) /etc/profile. El archivo que se lee depende de cómo se inicia Bash. La pregunta especifica una sesión de login, porque no todas las sesiones interactivas o no interactivas siguen exactamente la misma secuencia de archivos de inicio. En el contexto de login, barra etc barra profile participa de la configuración global. Los archivos personales tienen sus propias reglas y prioridades. No es correcto tratar bashrc y profile como archivos intercambiables para cualquier situación. Fstab describe montajes y no reemplaza la configuración de inicio del shell. Para explicar una variable que aparece al ingresar, identificá primero el tipo de sesión y después el archivo global o personal que corresponde a ese contexto.
+
+Q51 [M9] Para cambiar el tiempo de espera de GRUB:
+   A) systemctl restart grub
+   B) Editar /etc/fstab
+   C) Editar /boot/grub/grub.cfg a mano
+   D) Editar GRUB_TIMEOUT en /etc/default/grub y ejecutar update-grub
+   CORRECTA: D) Editar GRUB_TIMEOUT en /etc/default/grub y ejecutar update-grub. grub.cfg se regenera: los cambios se hacen en /etc/default/grub.
+
+Q52 [M9] Para que un servicio arranque automáticamente con el sistema:
+   A) systemctl enable servicio
+   B) kill -HUP servicio
+   C) service servicio status
+   D) systemctl start servicio
+   CORRECTA: A) systemctl enable servicio. start lo arranca ahora; enable lo deja habilitado al iniciar.
+
+Q53 [M9] En el esquema de configuración de GRUB usado en Debian, ¿qué ajuste participa del tiempo de espera del menú?
+   A) GRUB_TIMEOUT en /etc/default/grub, seguido de regenerar la configuración
+   B) /etc/passwd como temporizador
+   C) chmod o+r como opción de arranque
+   CORRECTA: A) GRUB_TIMEOUT en /etc/default/grub, seguido de regenerar la configuración. En este esquema, el archivo de configuración para el generador incluye la variable ge rub timeout. El valor expresa un ajuste del tiempo de espera, cuyo comportamiento también se relaciona con el estilo del menú. No confundas ese archivo de entrada con el archivo generado que GRUB utiliza para arrancar. Modificar el generado directamente puede perderse cuando otra operación regenere la configuración del cargador de arranque. En Debian, update grub ejecuta la regeneración correspondiente. El ejemplo explica el procedimiento sin elegir un tiempo que el enunciado no da. Para comprobar el resultado, revisá tanto el valor como el comportamiento del menú configurado.
+
+Q54 [M9] Ejecutás systemctl start para una unidad que estaba deshabilitada. ¿Qué podés concluir por ese comando solamente?
+   A) Se instaló una distribución nueva
+   B) Se eliminó su archivo de unidad
+   C) Quedó necesariamente habilitada para siempre
+   D) Se pidió iniciarla ahora; no se la habilitó automáticamente para futuros arranques
+   CORRECTA: D) Se pidió iniciarla ahora; no se la habilitó automáticamente para futuros arranques. start activa la unidad ahora; enable configura sus enlaces de habilitación según la unidad. Son operaciones distintas. enable --now solicita ambas, siempre que la unidad y la configuración lo permitan.
+
+Q55 [M9] ¿Qué proceso tiene PID 1?
+   A) bash
+   B) GRUB
+   C) init o systemd
+   D) cron
+   CORRECTA: C) init o systemd. Es el primero que lanza el kernel.
+
+Q56 [M10] ¿Cómo se ejecuta un script de bash?
+   A) run script.sh
+   B) open script.sh
+   C) exec.sh script
+   D) bash script.sh, o chmod +x script.sh y luego ./script.sh
+   CORRECTA: D) bash script.sh, o chmod +x script.sh y luego ./script.sh. Con ./ hace falta el permiso de ejecución y el shebang #!/bin/bash.
+
+Q57 [M10] En ./script.sh hola chau, ¿cómo se obtiene "chau" dentro del script?
+   A) $#
+   B) $1
+   C) $2
+   D) $0
+   CORRECTA: C) $2. $1 = hola, $2 = chau, $# = 2, $0 = nombre del script.
+
+Q58 [M10] La estructura correcta de un if en bash es:
+   A) if [ $a -gt 5 ]; then … fi
+   B) if ($a > 5) { … }
+   C) if [$a -gt 5] then … end
+   D) if $a -gt 5: … endif
+   CORRECTA: A) if [ $a -gt 5 ]; then … fi. Espacios dentro de los corchetes, then y cierre con fi.
+
+Q59 [M10] Para acceder al directorio personal del usuario dentro de un script:
+   A) $HOME
+   B) $1
+   C) $?
+   D) $$
+   CORRECTA: A) $HOME. Variables de entorno: $HOME, $USER, $PATH, $SHELL. $? es el código de salida y $$ el PID del script.
+
+Q60 [M10] En bash se asigna una variable con espacios alrededor del igual: nombre = valor.
+   A) Verdadero
+   B) Falso
+   CORRECTA: B) Falso. Debe ser nombre=valor; con espacios, bash interpreta "nombre" como un comando.
+
+Q61 [M10] En Bash, ¿qué estructura ejecuta una rama según el estado de salida de una condición?
+   A) case sin cierre ni patrón
+   B) for ... done exclusivamente
+   C) if ...; then ...; else ...; fi
+   CORRECTA: C) if ...; then ...; else ...; fi. If evalúa el estado de salida del comando usado como condición. En la convención del shell, cero significa éxito. No confundas esta regla con interpretar un número distinto de cero como verdadero en otros lenguajes. Si la condición termina con éxito, se ejecuta la rama then. Los corchetes que suelen verse son un comando de prueba y tienen su propia sintaxis; no son una decoración obligatoria de todas las condiciones. Una rama else permite tratar el otro caso y fi cierra la estructura. Prestá atención a separadores y espacios cuando leas un script. La decisión depende del estado del comando, no de que haya mostrado texto en pantalla.
+
+Q62 [M10] Tenés un archivo de texto legible con instrucciones Bash. ¿Qué forma invoca explícitamente el intérprete para ejecutarlo?
+   A) chmod script.sh
+   B) cat script.sh
+   C) bash script.sh
+   CORRECTA: C) bash script.sh. Un script contiene instrucciones que debe interpretar un shell. Con bash script punto ese hache, estás indicando explícitamente qué programa va a leer y ejecutar ese archivo de texto. En esta forma, el archivo debe ser accesible para lectura; no es lo mismo que ejecutarlo directamente con punto barra. La ejecución directa requiere permisos y una selección apropiada del intérprete, normalmente mediante shebang. Cat muestra el contenido y chmod cambia permisos: ninguno sustituye esta invocación del intérprete. Para contestar, distinguí el archivo, el programa que lo interpreta y la forma en que lo estás llamando.
+
+Q63 [M10] Un script recibe dos argumentos. ¿Qué variable permite consultar el primero y cuál cuenta cuántos recibió?
+   A) $1 y $#
+   B) $? y $PATH
+   C) $0 y $HOME
+   CORRECTA: A) $1 y $#. Los argumentos escritos después del nombre del script se reciben como parámetros posicionales. El ejemplo usa dos palabras ilustrativas, uno y dos; no son datos de un enunciado ni identificadores reales de archivos. El primer argumento es dólar uno y el segundo dólar dos. Dólar cero identifica la invocación del script, no el primer argumento recibido. Mantener esa diferencia evita desplazar todas las posiciones al leer los datos. Dólar numeral informa la cantidad y dólar arroba entre comillas conserva cada argumento como una palabra separada. Las comillas importan cuando un argumento contiene espacios; expandir todo sin comillas puede alterar cómo se divide el contenido.
+
+Q64 [M10] ¿Qué expansión permite consultar el directorio personal indicado por el entorno del usuario?
+   A) $HOME
+   B) $?
+   C) $#
+   CORRECTA: A) $HOME. Las variables del entorno se consultan mediante expansión del shell. Home suele indicar el directorio personal de la cuenta. El nombre de una variable y el contenido que tiene en una sesión son cosas diferentes. User suele contener el nombre del usuario y path indica una lista de directorios para buscar comandos. No necesitás inventar los valores concretos de una computadora para explicar para qué sirve cada variable. Entre comillas dobles, una expansión como dólar home mantiene su contenido como una palabra. Dólar interrogación informa un estado de salida y dólar numeral cuenta argumentos: no son variables para localizar el directorio personal.
+
+Q65 [M10] En un script Bash, ¿qué forma muestra el contenido de una variable conservándolo como un argumento?
+   A) chmod VARIABLE
+   B) kill VARIABLE
+   C) echo "$VARIABLE"
+   CORRECTA: C) echo "$VARIABLE". Echo permite mostrar argumentos en la salida estándar. Si querés mostrar el contenido de una variable, primero ocurre la expansión del shell y luego el comando recibe el resultado de esa expansión. Las comillas dobles permiten expandir la variable y conservar el resultado como un argumento. Así evitás que espacios del contenido produzcan una separación de palabras no deseada al preparar la llamada al comando. El ejemplo usa un nombre de variable genérico, sin suponer un valor real del entorno. Para formatos más controlados se utiliza printf. Cambiar permisos y enviar señales son tareas diferentes de producir una salida de texto.
+
+Q66 [M10] Dentro de un script Bash querés reenviar sus argumentos conservando cada uno, incluidos espacios internos. ¿Qué expansión usás como argumentos de otro comando?
+   A) "$@"
+   B) $? para obtener sus textos
+   C) "$*" como un único argumento
+   D) $# para obtener sus textos
+   CORRECTA: A) "$@". En ese contexto, "$@" expande cada parámetro posicional como un argumento separado. "$*" los reúne en una palabra dentro de comillas. Sin las comillas, pueden intervenir separación de palabras y expansión de nombres.
+
+Q67 [M10] Un comando termina con estado 0 y se usa como condición de un if de Bash. ¿Qué rama se ejecuta?
+   A) Siempre la rama else
+   B) Se interpreta 0 como cantidad de argumentos
+   C) Ninguna porque 0 es falso como en todos los lenguajes
+   D) La rama then
+   CORRECTA: D) La rama then. Bash interpreta estado de salida 0 como éxito para la condición; un estado no cero selecciona el otro camino. No trasladés automáticamente las convenciones de expresiones booleanas de otro lenguaje.
+
+Q68 [M10] 0 23 * * 1,3,5 corre:
+   A) Cada 23 minutos
+   B) Lun, mié y vie a las 23:00
+   C) Los días 1, 3 y 5 del mes
+   D) A las 0:23
+   CORRECTA: B) Lun, mié y vie a las 23:00. Minuto 0, hora 23, días de semana 1, 3 y 5.

@@ -1,0 +1,2567 @@
+BD · BASE DE DATOS · GUÍA COMPLETA PARA EL FINAL (VERSIÓN TEXTO)
+Versión visual con dibujos: https://nahimmora.github.io/facultad/guias/bd.html
+Final: viernes 11/12 · 18 a 20 h.
+
+======================================================================
+0. INSTRUCCIONES PARA CHATGPT (LEER PRIMERO)
+======================================================================
+Sos mi tutor para el final de Base de Datos. Hablame en español rioplatense (voseo), corto y claro.
+Uso: tengo abierta la web y voy módulo por módulo. Vos me acompañás en modo de voz.
+Por cada módulo que te nombre:
+1. Explicámelo en 2 minutos con un ejemplo cotidiano, usando SOLO el contenido de este archivo.
+2. Decime si salió en exámenes (sección 2) y cómo lo preguntaron.
+3. Tomame 3 preguntas, de a una. Esperá mi respuesta antes de corregir.
+4. Corregime: qué estuvo bien, qué faltó para el 10 y una frase para recordar.
+5. Al final, dictame en 3 líneas lo que tengo que anotar.
+Si te digo "simulacro": 10 preguntas mezcladas de las secciones 2 y 4, de a una, y al final el puntaje y qué repasar.
+No inventes contenido que no esté acá; si algo no está, decímelo.
+En esta materia el final es práctico. Para DER, dictame el enunciado y pedime entidades, claves y cardinalidades en voz alta. Para 3FN, pedime la justificación de cada paso. Para álgebra y SQL, pedime que diga la consulta cláusula por cláusula. En álgebra, lo que va entre corchetes se escribe debajo del operador.
+
+======================================================================
+1. FORMATO DEL EXAMEN
+======================================================================
+Los seis finales del Drive tienen la misma forma: 1a DER normalizado, 1b llevar a 3FN justificando, 2 dos consultas en álgebra relacional y tres en SQL (en el ejemplo final, solo las de álgebra). Se aprueba con el 60 % de cada punto. Dos horas.
+Qué se repite:
+- DER normalizado: 6 de 6
+- Normalizar a 3FN: 6 de 6
+- Álgebra: "los que tienen algún…": 6 de 6
+- Álgebra: "los que NO…": 5 de 6
+- SQL: "nunca" (NOT IN): 5 de 6
+- SQL: "más de N" (GROUP BY + HAVING): 5 de 6
+- SQL: UPDATE o DELETE: 5 de 6
+- CREATE TABLE para completar: 1 de 6
+Lo que enseñan las correcciones:
+- Normalización sin justificar cada paso = todo mal. Escribí una frase por paso.
+- Necesitás el 60 % de cada punto: un DER perfecto no salva un SQL vacío.
+- En "nunca", todas las condiciones van adentro del NOT IN.
+- La junta natural no acepta ≠. Para "más de uno": producto con alias y σ.
+- Antes de restar, proyectá las mismas columnas en los dos lados.
+- Una cardinalidad sin dibujar baja puntos. Poné las dos puntas.
+- Si el enunciado no aclara algo, escribí el supuesto.
+- Usá solo la sintaxis y las cláusulas vistas en clase.
+
+======================================================================
+2. LOS EXÁMENES, CONSIGNA POR CONSIGNA (con respuesta)
+======================================================================
+
+### Final del 3 de julio de 2026 — El más nuevo del Drive. Se aprueba con el 60 % de cada punto.
+
+[1a] (tema: m2) CONSIGNA: Una empresa de servicios tiene sucursales y quiere registrarlas junto con sus empleados.
+- De cada sucursal: código, domicilio, tipo (código y descripción) y la zona donde está.
+- De cada zona: código, nombre, código postal y una descripción de las calles que la limitan. Puede tener varias sucursales.
+- De cada empleado: legajo, nombre, apellido, edad y domicilio. Trabaja en una sola sucursal.
+- De su puesto: código, descripción y salario. Un puesto lo pueden ocupar varios empleados.
+- Cada empleado puede tener varias habilidades (código y descripción) y una habilidad la pueden tener varios.
+Hacé el DER normalizado.
+RESPUESTA: [Dibujo: DER: empresa de servicios. ZONA (*cod_zona, nombre, cod_postal, desc_calles); SUCURSAL (*cod_suc, domicilio, cod_tipo(fk), cod_zona(fk)); TIPO_SUCURSAL (*cod_tipo, descripcion); PUESTO (*cod_puesto, descripcion, salario); EMPLEADO (*legajo, nombre, apellido, edad, domicilio, cod_suc(fk), cod_puesto(fk)); EMPLEADO_HABILIDAD (*legajo(fk), *cod_hab(fk)); HABILIDAD (*cod_hab, descripcion)]
+Cómo se piensa:
+- Todo lo que viene como "código y descripción" es entidad aparte: TIPO, ZONA, PUESTO, HABILIDAD.
+- Empleado ↔ habilidad es N:M: aparece la asociativa (naranja) con clave compuesta.
+- El salario va en PUESTO, porque depende del puesto y no de la persona.
+
+[1b] (tema: m4) CONSIGNA: Llevá a 3FN, justificando cada paso (sin explicación está todo mal):
+Nro_reclamo, Fecha_reclamo, Cod_cliente, Nombre_cliente, Apellido_cliente, Saldo_cliente, Cod_servicio, Descrip_servicio, Fecha_estimada_soluc
+- Nro_reclamo → Fecha_reclamo, Cod_cliente
+- Cod_cliente → Nombre_cliente, Apellido_cliente, Saldo_cliente
+- Cod_servicio → Descrip_servicio
+- (Nro_reclamo, Cod_servicio) → Fecha_estimada_soluc
+RESPUESTA: 0FN
+Atributo dominante: Nro_reclamo, porque se relaciona con todos. No está en 1FN: un reclamo puede incluir varios servicios.
+- *Nro_reclamo
+- Fecha_reclamo
+- Cod_cliente
+- Nombre_cliente
+- Apellido_cliente
+- Saldo_cliente
+- Cod_servicio
+- Descrip_servicio
+- Fecha_estimada_soluc
+1FN
+Saco la estructura repetitiva con clave Cod_servicio y bajo Nro_reclamo como FK. Un servicio está en varios reclamos: la FK quedaría multivaluada, entonces también es clave.
+- *Nro_reclamo
+- Fecha_reclamo
+- Cod_cliente
+- Nombre_cliente
+- Apellido_cliente
+- Saldo_cliente
+- *Nro_reclamo FK
+- *Cod_servicio
+- Descrip_servicio
+- Fecha_estimada_soluc
+2FN
+Descrip_servicio depende solo de Cod_servicio (parte de la clave): la separo. La fecha estimada depende de las dos: se queda.
+- *Nro_reclamo
+- Fecha_reclamo
+- Cod_cliente
+- Nombre_cliente
+- Apellido_cliente
+- Saldo_cliente
+- *Nro_reclamo FK
+- *Cod_servicio FK
+- Fecha_estimada_soluc
+- *Cod_servicio
+- Descrip_servicio
+3FN
+Nombre, apellido y saldo dependen de Cod_cliente, que no es clave: dependencia transitiva. Separo CLIENTE y dejo la FK.
+RECLAMO
+- *Nro_reclamo
+- Fecha_reclamo
+- Cod_cliente FK
+CLIENTE
+- *Cod_cliente
+- Nombre_cliente
+- Apellido_cliente
+- Saldo_cliente
+DETALLE_RECLAMO
+- *Nro_reclamo FK
+- *Cod_servicio FK
+- Fecha_estimada_soluc
+SERVICIO
+- *Cod_servicio
+- Descrip_servicio
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+
+2. Agencia de viajes
+- CLIENTE (nrocli, nombre, doc, email)
+- PAQUETE (codpaq, descripcion, operador, precio)
+- ITINERARIO (codpaq FK, cod_ciudad FK)
+- VIAJE (codpaq FK, nrocli FK, fecha)
+- CIUDAD (cod_ciudad, nombre_ciudad)
+
+[2a] (tema: m7) CONSIGNA: Álgebra. Paquetes (descripción, operador y precio) que no fueron adquiridos ni en 2025 ni en 2026.
+RESPUESTA: R1 ← σ[fecha >= 01/01/2025, ^, fecha <= 31/12/2026] (VIAJE)
+Los viajes prohibidos.
+R2 ← π[codpaq] (PAQUETE) − π[codpaq] (R1)
+Todos menos los que sí se vendieron. Las dos partes con la misma columna.
+π[descripcion, operador, precio] (PAQUETE |x|[PAQUETE.codpaq = R2.codpaq]  R2)
+Recién ahora recupero los datos.
+
+[2b] (tema: m6) CONSIGNA: Álgebra. Clientes (número, nombre y mail) que compraron paquetes que incluyen Florencia o Madrid.
+RESPUESTA: R1 ← σ[nombre_ciudad = "Florencia", v, nombre_ciudad = "Madrid"] (CIUDAD)
+Filtro primero: la tabla queda chiquita.
+R2 ← ITINERARIO |x|[ITINERARIO.cod_ciudad = R1.cod_ciudad]  R1
+Paquetes que pasan por ahí.
+R3 ← VIAJE |x|[VIAJE.codpaq = R2.codpaq]  R2
+Quiénes los compraron.
+π[CLIENTE.nrocli, nombre, email] (CLIENTE |x|[CLIENTE.nrocli = R3.nrocli]  R3)
+
+[2c] (tema: m10) CONSIGNA: SQL. Paquetes adquiridos en 2026 por más de 50 clientes: código, descripción, precio y la cantidad de clientes.
+RESPUESTA: SELECT p.codpaq, p.descripcion, p.precio,
+       COUNT(DISTINCT v.nrocli) AS cantidad
+FROM paquete p
+INNER JOIN viaje v ON (p.codpaq = v.codpaq)
+WHERE YEAR(v.fecha) = 2026
+GROUP BY p.codpaq, p.descripcion, p.precio
+HAVING COUNT(DISTINCT v.nrocli) > 50;
+El año es condición de fila (WHERE). "Más de 50" es condición de grupo (HAVING). Va DISTINCT porque un cliente puede comprar el mismo paquete dos veces.
+
+[2d] (tema: m9) CONSIGNA: SQL. Clientes que nunca viajaron a París, resuelto con subselect.
+RESPUESTA: SELECT *
+FROM cliente
+WHERE nrocli NOT IN (
+  SELECT v.nrocli
+  FROM viaje v
+  INNER JOIN itinerario i ON (v.codpaq = i.codpaq)
+  INNER JOIN ciudad c ON (i.cod_ciudad = c.cod_ciudad)
+  WHERE c.nombre_ciudad = 'París');
+Adentro: los que sí viajaron a París. Afuera: todos los que no están en esa lista, incluso los que nunca compraron nada.
+
+[2e] (tema: m11) CONSIGNA: SQL. Dar de baja el viaje del cliente 12345 del 25/08/2026.
+RESPUESTA: DELETE FROM viaje
+WHERE nrocli = 12345
+  AND fecha = '2026-08-25';
+Se borra de VIAJE, no de CLIENTE. Las dos condiciones van con AND.
+
+### Final de diciembre de 2025 — VTV, carreras y e-commerce. 60 % de cada punto.
+
+[1a] (tema: m2) CONSIGNA: Plantas de verificación vehicular (VTV):
+- Una persona (DNI, nombre, apellido, fecha de nacimiento, correo) puede tener varios vehículos (patente, año de patentamiento, número de motor y de chasis), y un vehículo puede ser de varias personas.
+- De cada planta: código, nombre, domicilio, teléfono y horario.
+- De cada inspector: legajo, nombre, apellido, fecha de ingreso y categoría actual (código, nombre y sueldo). Trabaja en una única planta.
+- De cada examen: número, fecha, kilometraje, resultado (código y descripción) y, si corresponde, fecha de vencimiento. Es de un vehículo, lo hace un inspector y se hace en una planta.
+Hacé el DER normalizado.
+RESPUESTA: [Dibujo: DER: plantas de verificación técnica vehicular. PERSONA (*dni, nombre, apellido, fecha_nac, correo); PERSONA_VEHICULO (*dni(fk), *patente(fk)); VEHICULO (*patente, año_patentamiento, nro_motor, nro_chasis); CATEGORIA (*cod_cat, nombre, sueldo); RESULTADO (*cod_res, descripcion); EXAMEN_VTV (*nro_examen, fecha, km, ? fecha_vto, patente(fk), cod_res(fk), legajo(fk), cod_planta(fk)); INSPECTOR (*legajo, nombre, apellido, fecha_ingreso, cod_cat(fk), cod_planta(fk)); PLANTA (*cod_planta, nombre, domicilio, telefono, horario)]
+Cómo se piensa:
+- Persona ↔ vehículo es N:M: asociativa con clave (dni, patente).
+- El examen concentra las FK: vehículo, inspector, planta y resultado.
+- La fecha de vencimiento es optativa: va con ? adelante.
+- Supuesto para escribir: guardo la planta en el examen porque el inspector puede cambiar de planta con el tiempo. Sin ese supuesto, la planta se deduce del inspector y sobra.
+
+[1b] (tema: m4) CONSIGNA: Llevá a 3FN justificando:
+Cod_carrera, Nombre_carrera, Fecha_carrera, Cod_ciudad, Nombre_ciudad, Cod_corredor, Nombre_corredor, Puesto_llegada
+- Cod_carrera → Nombre_carrera, Fecha_carrera, Cod_ciudad
+- Cod_ciudad → Nombre_ciudad
+- Cod_corredor → Nombre_corredor
+- (Cod_carrera, Cod_corredor) → Puesto_llegada
+RESPUESTA: 0FN
+Dominante: Cod_carrera. En una carrera corren varios corredores: hay estructura repetitiva.
+- *Cod_carrera
+- Nombre_carrera
+- Fecha_carrera
+- Cod_ciudad
+- Nombre_ciudad
+- Cod_corredor
+- Nombre_corredor
+- Puesto_llegada
+1FN
+Saco la repetitiva y bajo Cod_carrera. Un corredor corre en varias carreras: la FK entra en la clave.
+- *Cod_carrera
+- Nombre_carrera
+- Fecha_carrera
+- Cod_ciudad
+- Nombre_ciudad
+- *Cod_carrera FK
+- *Cod_corredor
+- Nombre_corredor
+- Puesto_llegada
+2FN
+Nombre_corredor depende solo de Cod_corredor. El puesto depende de los dos.
+- *Cod_carrera
+- Nombre_carrera
+- Fecha_carrera
+- Cod_ciudad
+- Nombre_ciudad
+- *Cod_carrera FK
+- *Cod_corredor FK
+- Puesto_llegada
+- *Cod_corredor
+- Nombre_corredor
+3FN
+Nombre_ciudad depende de Cod_ciudad, que no es clave: transitiva.
+CARRERA
+- *Cod_carrera
+- Nombre_carrera
+- Fecha_carrera
+- Cod_ciudad FK
+CIUDAD
+- *Cod_ciudad
+- Nombre_ciudad
+PARTICIPA
+- *Cod_carrera FK
+- *Cod_corredor FK
+- Puesto_llegada
+CORREDOR
+- *Cod_corredor
+- Nombre_corredor
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+
+2. E-commerce (el DER viene en la hoja)
+[Dibujo: DER: e-commerce, dado en el final. CLIENTE (*CodCliente, Nyape, Email, FechaRegistro, Telefono, Direccion); PEDIDO (*CodPedido, Cliente(fk), Fecha, Estado, MedioPago, Total); DETALLE_PEDIDO (*CodDetalle, Pedido(fk), NombreProducto, Cantidad, PrecioUnitario); ENVIO (*CodEnvio, Pedido(fk), DireccionEnvio, MetodoEnvio, CostoEnvio); SEGUIMIENTO (*CodSeguimiento, Envio(fk), Estado, FechaHora)]
+
+[2.1] (tema: m7) CONSIGNA: Álgebra 1. Nyape y Email de los clientes que no tengan ningún envío con CostoEnvio mayor a 30000.
+RESPUESTA: R1 ← σ[CostoEnvio > 30000] (ENVIO)
+Los envíos caros.
+R2 ← PEDIDO |x|[PEDIDO.CodPedido = R1.Pedido]  R1
+De qué pedidos son.
+R3 ← π[CodCliente] (CLIENTE) − π[Cliente] (R2)
+Todos menos los que tuvieron alguno. Distinto nombre de columna, mismo dominio: se puede restar.
+π[Nyape, Email] (CLIENTE |x|[CLIENTE.CodCliente = R3.CodCliente]  R3)
+Trampa: σ CostoEnvio ≤ 30000 está mal. Trae a quien tuvo un envío barato y otro caro, y pierde a quien no tuvo envíos.
+
+[2.2] (tema: m6) CONSIGNA: Álgebra 2. Fecha y Total de los pedidos que tengan algún seguimiento con estado "En tránsito".
+RESPUESTA: R1 ← σ[Estado = "En tránsito"] (SEGUIMIENTO)
+R2 ← ENVIO |x|[ENVIO.CodEnvio = R1.Envio]  R1
+π[PEDIDO.Fecha, PEDIDO.Total] (PEDIDO |x|[PEDIDO.CodPedido = R2.Pedido]  R2)
+PEDIDO también tiene Estado: por eso filtro SEGUIMIENTO antes de juntar.
+
+[2.3] (tema: m10) CONSIGNA: SQL 1. Todos los datos de los clientes y su cantidad de pedidos, donde el promedio de Total supere 100000 y tengan más de 3 pedidos.
+RESPUESTA: SELECT c.CodCliente, c.Nyape, c.Email, c.FechaRegistro,
+       c.Telefono, c.Direccion, COUNT(p.CodPedido) AS cantidad
+FROM cliente c
+INNER JOIN pedido p ON (c.CodCliente = p.Cliente)
+GROUP BY c.CodCliente, c.Nyape, c.Email, c.FechaRegistro,
+         c.Telefono, c.Direccion
+HAVING AVG(p.Total) > 100000
+   AND COUNT(p.CodPedido) > 3;
+Promedio y cantidad son de grupo: las dos van en HAVING. En GROUP BY va todo lo que mostrás y no es función.
+
+[2.4] (tema: m9) CONSIGNA: SQL 2. Nyape y FechaRegistro de los clientes que nunca realizaron envíos en 2025.
+RESPUESTA: SELECT c.Nyape, c.FechaRegistro
+FROM cliente c
+WHERE c.CodCliente NOT IN (
+  SELECT p.Cliente
+  FROM pedido p
+  INNER JOIN envio e ON (p.CodPedido = e.Pedido)
+  WHERE YEAR(p.Fecha) = 2025);
+Supuesto para escribir: ENVIO no tiene fecha, entonces tomo la fecha del pedido. Las condiciones del "sí" van adentro del subselect.
+
+[2.5] (tema: m11) CONSIGNA: SQL 3. Incrementar 30 % el Total de los pedidos cuyo CostoEnvio sea mayor a 50000.
+RESPUESTA: UPDATE pedido
+SET Total = Total * 1.30
+WHERE CodPedido IN (
+  SELECT Pedido
+  FROM envio
+  WHERE CostoEnvio > 50000);
+En UPDATE va una sola tabla: la otra entra por subselect.
+
+### Final de diciembre de 2024 — Farmacias, hospitales y teatros. 60 % de cada punto.
+
+[1a] (tema: m3) CONSIGNA: Cadena de farmacias con sucursales en varias ciudades:
+- De cada sucursal: número, nombre, dirección y la ciudad (código y nombre) donde está.
+- De cada empleado: legajo, DNI, nombre, apellido, fecha de ingreso, calle y número.
+- Un empleado puede trabajar en distintas sucursales a lo largo del tiempo, e incluso volver a la misma: se guarda fecha desde y hasta.
+- De cada medicamento: código, nombre comercial, precio, laboratorio y marca (código y nombre). Cada sucursal tiene su stock.
+- De cada laboratorio: código, nombre, dirección, teléfono, email y contacto.
+Hacé el DER normalizado.
+RESPUESTA: [Dibujo: DER: cadena de farmacias. EMPLEADO (*legajo, dni, nombre, apellido, fecha_ingreso, calle, numero); ASIGNACION (*legajo(fk), *nro_suc(fk), *fecha_desde, fecha_hasta); SUCURSAL (*nro_suc, nombre, direccion, cod_ciudad(fk)); CIUDAD (*cod_ciudad, nombre); LABORATORIO (*cod_lab, nombre, direccion, telefono, email, contacto); MEDICAMENTO (*cod_med, nombre_comercial, precio, cod_lab(fk), cod_marca(fk)); SUCURSAL_MEDIC (*nro_suc(fk), *cod_med(fk), stock); MARCA (*cod_marca, nombre)]
+Cómo se piensa:
+- "Puede volver a la misma sucursal" obliga a poner fecha_desde en la clave. Sin eso, (legajo, sucursal) se repetiría.
+- El stock no es del medicamento ni de la sucursal: es del par. Va en la asociativa.
+
+[1b] (tema: m4) CONSIGNA: Llevá a 3FN justificando. Un hospital tiene un único director:
+CodHospital, NombreHospital, DniDirector, NombreDirector, ApellidoDirector, MatriculaMedico, NombreMedico, ApellidoMedico, CantidadHsAsignadas
+- CodHospital → NombreHospital, DniDirector
+- DniDirector → NombreDirector, ApellidoDirector
+- MatriculaMedico → NombreMedico, ApellidoMedico
+- (CodHospital, MatriculaMedico) → CantidadHsAsignadas
+RESPUESTA: 0FN
+Dominante: CodHospital. Un hospital tiene varios médicos: estructura repetitiva.
+- *CodHospital
+- NombreHospital
+- DniDirector
+- NombreDirector
+- ApellidoDirector
+- MatriculaMedico
+- NombreMedico
+- ApellidoMedico
+- CantidadHsAsignadas
+1FN
+Separo los médicos y bajo CodHospital. Un médico trabaja en varios hospitales: la FK también es clave.
+- *CodHospital
+- NombreHospital
+- DniDirector
+- NombreDirector
+- ApellidoDirector
+- *CodHospital FK
+- *MatriculaMedico
+- NombreMedico
+- ApellidoMedico
+- CantidadHsAsignadas
+2FN
+Nombre y apellido del médico dependen solo de la matrícula. Las horas dependen del par.
+- *CodHospital
+- NombreHospital
+- DniDirector
+- NombreDirector
+- ApellidoDirector
+- *CodHospital FK
+- *MatriculaMedico FK
+- CantidadHsAsignadas
+- *MatriculaMedico
+- NombreMedico
+- ApellidoMedico
+3FN
+Nombre y apellido del director dependen de DniDirector, que no es clave.
+HOSPITAL
+- *CodHospital
+- NombreHospital
+- DniDirector FK
+DIRECTOR
+- *DniDirector
+- NombreDirector
+- ApellidoDirector
+ASIGNACION
+- *CodHospital FK
+- *MatriculaMedico FK
+- CantidadHsAsignadas
+MEDICO
+- *MatriculaMedico
+- NombreMedico
+- ApellidoMedico
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+
+2. Teatros
+- ACTOR (CodActor, nombre, apellido, fechaNac, Curriculum)
+- TEATRO (IdTeatro, NombreTeatro, direccion)
+- ESPECTACULO (CodEspec, NombreEspec, fechaEstreno, IdTeatro FK, precio)
+- ELENCO (CodEspec FK, CodActor FK)
+
+[2a] (tema: m6) CONSIGNA: Álgebra a. Actores (código, nombre y apellido) que están en algún espectáculo estrenado este año (2024, fecha > 31/12/2023).
+RESPUESTA: R1 ← σ[fechaEstreno > 31/12/2023] (ESPECTACULO)
+R2 ← ELENCO |x|[ELENCO.CodEspec = R1.CodEspec]  R1
+π[ACTOR.CodActor, nombre, apellido] (ACTOR |x|[ACTOR.CodActor = R2.CodActor]  R2)
+
+[2b] (tema: m7) CONSIGNA: Álgebra b. Teatros (código y nombre) que no tuvieron estrenos después del 1/3/2024.
+RESPUESTA: R1 ← σ[fechaEstreno > 01/03/2024] (ESPECTACULO)
+R2 ← TEATRO |x|[TEATRO.IdTeatro = R1.IdTeatro]  R1
+Teatros que sí estrenaron.
+π[IdTeatro, NombreTeatro] (TEATRO) − π[TEATRO.IdTeatro, NombreTeatro] (R2)
+Mismas columnas de los dos lados.
+
+[2c] (tema: m11) CONSIGNA: SQL a. Aumentar 20 % el precio de los espectáculos estrenados este año (2024) en el teatro "Colón".
+RESPUESTA: UPDATE espectaculo
+SET precio = precio * 1.20
+WHERE YEAR(fechaEstreno) = 2024
+  AND IdTeatro IN (
+    SELECT IdTeatro
+    FROM teatro
+    WHERE NombreTeatro = 'Colón');
+
+[2d] (tema: m9) CONSIGNA: SQL b. Actores que nunca trabajaron en el teatro "San Martín".
+RESPUESTA: SELECT *
+FROM actor
+WHERE CodActor NOT IN (
+  SELECT el.CodActor
+  FROM elenco el
+  INNER JOIN espectaculo es ON (el.CodEspec = es.CodEspec)
+  INNER JOIN teatro t ON (es.IdTeatro = t.IdTeatro)
+  WHERE t.NombreTeatro = 'San Martín');
+
+[2e] (tema: m10) CONSIGNA: SQL c. Código, nombre y precio promedio de cada teatro que este año (2024) estrenó más de 5 espectáculos.
+RESPUESTA: SELECT t.IdTeatro, t.NombreTeatro, AVG(e.precio) AS promedio
+FROM teatro t
+INNER JOIN espectaculo e ON (t.IdTeatro = e.IdTeatro)
+WHERE YEAR(e.fechaEstreno) = 2024
+GROUP BY t.IdTeatro, t.NombreTeatro
+HAVING COUNT(e.CodEspec) > 5;
+
+### Final "trekking" (2024) — Corregido con 10: la resolución manuscrita está en el Drive. Acá van las mismas soluciones, redibujadas.
+
+[1a] (tema: m2) CONSIGNA: Empresa de trekking:
+- De cada ruta: código, nombre, duración y nivel de dificultad (código y descripción).
+- De cada guía: matrícula, nombre, apellido, domicilio, email y WhatsApp. Todos están capacitados para todos los paseos.
+- Cada ruta necesita ciertos equipos: código, nombre, descripción y cantidad disponible.
+- Cada equipo se compra a un solo proveedor: CUIT, nombre, domicilio, teléfono y email.
+Hacé el DER normalizado.
+RESPUESTA: [Dibujo: DER: trekking. NIVEL_DIFICULTAD (*cod_dif, descripcion); RUTA (*cod_ruta, nombre, duracion, cod_dif(fk)); PASEO_GUIA (*matricula(fk), *cod_ruta(fk), *fecha); GUIA (*matricula, nombre, apellido, domicilio, email, whatsapp); EQUIPO_RUTA (*cod_ruta(fk), *cod_equipo(fk)); EQUIPO (*cod_equipo, nombre, descripcion, cant_disponible, cuit(fk)); PROVEEDOR (*cuit, nombre, domicilio, telefono, email)]
+Cómo se piensa:
+- Que todos puedan guiar todo no es una relación para guardar. PASEO_GUIA registra quién guió qué ruta y qué día: en el examen se agregó como supuesto escrito.
+- Equipo ↔ ruta es N:M. Proveedor → equipo es 1:N.
+
+[1b] (tema: m4) CONSIGNA: Llevá a 3FN. Una fila por consulta veterinaria:
+Nro_Mascota, Nom_Mascota, Matr_Vet, Nom_Vet, Cod_Esp, Nom_Esp, Fecha_Consulta, Diagnostico
+- Nro_Mascota → Nom_Mascota
+- Matr_Vet → Nom_Vet, Cod_Esp
+- Cod_Esp → Nom_Esp
+- (Nro_Mascota, Matr_Vet, Fecha_Consulta) → Diagnostico
+RESPUESTA: 0FN
+Dominante: Nro_Mascota. Una mascota tiene varias consultas con varios veterinarios.
+- *Nro_Mascota
+- Nom_Mascota
+- Matr_Vet
+- Nom_Vet
+- Cod_Esp
+- Nom_Esp
+- Fecha_Consulta
+- Diagnostico
+1FN
+Separo la consulta. El diagnóstico necesita mascota + veterinario + fecha: las tres son clave.
+- *Nro_Mascota
+- Nom_Mascota
+- *Nro_Mascota FK
+- *Matr_Vet
+- *Fecha_Consulta
+- Nom_Vet
+- Cod_Esp
+- Nom_Esp
+- Diagnostico
+2FN
+Nombre y especialidad dependen solo de la matrícula.
+- *Nro_Mascota
+- Nom_Mascota
+- *Nro_Mascota FK
+- *Matr_Vet FK
+- *Fecha_Consulta
+- Diagnostico
+- *Matr_Vet
+- Nom_Vet
+- Cod_Esp
+- Nom_Esp
+3FN
+Nom_Esp depende de Cod_Esp, que no es clave.
+MASCOTA
+- *Nro_Mascota
+- Nom_Mascota
+CONSULTA
+- *Nro_Mascota FK
+- *Matr_Vet FK
+- *Fecha_Consulta
+- Diagnostico
+VETERINARIO
+- *Matr_Vet
+- Nom_Vet
+- Cod_Esp FK
+ESPECIALIDAD
+- *Cod_Esp
+- Nom_Esp
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+
+2. Facultad
+- ALUMNO (Legajo, Nombre, Direccion, Telefono, estado)
+- CURSA (Legajo FK, Materia FK, anio, cuatrimestre)
+- MATERIA (cod_mat, descripcion)
+- EXAMEN (Legajo FK, materia FK, nota, fecha, profesor)
+
+[2a] (tema: m6) CONSIGNA: Álgebra a. Datos de los alumnos que cursaron "Algebra I" en el primer cuatrimestre de 2023.
+RESPUESTA: R1 ← σ[descripcion = "Algebra I"] (MATERIA)
+R2 ← σ[año = 2023, ^, cuatrimestre = 1] (CURSA)
+R3 ← R2 |x|[R2.Materia = R1.cod_mat]  R1
+π[ALUMNO.Legajo, Nombre, Direccion, Telefono, estado] (ALUMNO |x|[ALUMNO.Legajo = R3.Legajo]  R3)
+
+[2b] (tema: m6) CONSIGNA: Álgebra b. Nombres de los alumnos que cursaron "Análisis I" y aprobaron el final.
+RESPUESTA: M1 ← σ[descripcion = "Análisis I"] (MATERIA)
+R1 ← π[Legajo] (CURSA |x|[CURSA.Materia = M1.cod_mat]  M1)
+Los que la cursaron.
+R2 ← π[Legajo] (σ[nota >= 6] (EXAMEN) |x|[EXAMEN.materia = M1.cod_mat]  M1)
+Los que la aprobaron.
+R3 ← R1 ∩ R2
+Los que están en las dos listas.
+π[Nombre] (ALUMNO |x|[ALUMNO.Legajo = R3.Legajo]  R3)
+Intersecá por legajo, nunca por nombre: puede haber dos personas que se llamen igual. La resolución con 10 usó nota ≥ 6; el apunte usa ≥ 4. Escribí cuál tomás.
+
+[2c] (tema: m9) CONSIGNA: SQL a. Nombres de los alumnos que no aprobaron ningún examen de una profesora dada.
+RESPUESTA: SELECT Nombre
+FROM alumno
+WHERE Legajo NOT IN (
+  SELECT Legajo
+  FROM examen
+  WHERE profesor = 'X'
+    AND nota >= 6);
+Error que corrigió la cátedra: poner profesor = 'X' en la consulta de afuera. Así perdés a los que nunca rindieron con esa persona, que tampoco aprobaron. Todas las condiciones van adentro.
+
+[2d] (tema: m10) CONSIGNA: SQL b. Alumnos que sacaron 10 más de una vez.
+RESPUESTA: SELECT a.Legajo, a.Nombre
+FROM alumno a
+INNER JOIN examen e ON (a.Legajo = e.Legajo)
+WHERE e.nota = 10
+GROUP BY a.Legajo, a.Nombre
+HAVING COUNT(*) > 1;
+Agrupá también por legajo: si agrupás solo por nombre, mezclás a dos tocayos.
+
+[2e] (tema: m11) CONSIGNA: SQL c. Poner estado "baja" a los que desaprobaron más de 10 exámenes entre 2023 y 2024.
+RESPUESTA: UPDATE alumno
+SET estado = 'baja'
+WHERE Legajo IN (
+  SELECT Legajo
+  FROM examen
+  WHERE nota < 6
+    AND YEAR(fecha) IN (2023, 2024)
+  GROUP BY Legajo
+  HAVING COUNT(*) > 10);
+"Dar de baja" acá es cambiar el estado (UPDATE), porque la tabla tiene esa columna. No es un DELETE.
+
+### Modelo de final resuelto por la cátedra (dic. 2022) — La solución oficial está en el Drive. Incluye la variante del otro modelo.
+
+[1a] (tema: m3) CONSIGNA: Asociación de lucha contra el mal de Chagas:
+- Se registra el historial de tratamientos de cada paciente y las clínicas donde se atendió, con fecha desde y hasta.
+- De cada paciente: DNI, nombre, apellido, fecha de nacimiento, teléfono, localidad (código y nombre) y médico de cabecera (matrícula, nombre, apellido y teléfono).
+- De cada clínica: código, nombre, dirección y localidad.
+Hacé el DER normalizado.
+RESPUESTA: [Dibujo: DER: asociación contra el mal de Chagas. MEDICO (*matricula, nombre, apellido, telefono); PACIENTE (*dni, nombre, apellido, fecha_nac, telefono, cod_loc(fk), matricula(fk)); ATENCION (*dni(fk), *cod_clinica(fk), *fecha_desde, fecha_hasta); CLINICA (*cod_clinica, nombre, direccion, cod_loc(fk)); LOCALIDAD (*cod_loc, nombre); HISTORIAL_TRAT (*dni(fk), *cod_trat(fk), *fecha_inicio, fecha_fin); TRATAMIENTO (*cod_trat, descripcion)]
+Cómo se piensa:
+- Las dos palabras que generan asociativas: "historial" y "desde / hasta".
+- LOCALIDAD es una sola y la usan paciente y clínica.
+- El enunciado no dice qué datos lleva el tratamiento: código y descripción son un supuesto. Escribilo.
+
+[1b] (tema: m4) CONSIGNA: Llevá a 3FN, indicando todos los pasos:
+CodVajilla, DescripVajilla, CodMarca, NombreMarca, PrecioVajilla, CodArticulo, DescripArt, CantArtVajilla
+- Cada vajilla es de una sola marca y tiene una descripción y un precio.
+- Cada vajilla tiene varios artículos, en cierta cantidad de cada uno.
+- Cada artículo tiene una descripción.
+RESPUESTA: 0FN
+Dominante: CodVajilla. Una vajilla tiene varios artículos.
+- *CodVajilla
+- DescripVajilla
+- CodMarca
+- NombreMarca
+- PrecioVajilla
+- CodArticulo
+- DescripArt
+- CantArtVajilla
+1FN
+Separo los artículos y bajo CodVajilla. Un artículo puede estar en varias vajillas: la FK entra en la clave.
+- *CodVajilla
+- DescripVajilla
+- CodMarca
+- NombreMarca
+- PrecioVajilla
+- *CodVajilla FK
+- *CodArticulo
+- DescripArt
+- CantArtVajilla
+2FN
+DescripArt depende solo de CodArticulo. La cantidad depende de los dos.
+- *CodVajilla
+- DescripVajilla
+- CodMarca
+- NombreMarca
+- PrecioVajilla
+- *CodVajilla FK
+- *CodArticulo FK
+- CantArtVajilla
+- *CodArticulo
+- DescripArt
+3FN
+NombreMarca depende de CodMarca, que no es clave.
+VAJILLA
+- *CodVajilla
+- DescripVajilla
+- CodMarca FK
+- PrecioVajilla
+MARCA
+- *CodMarca
+- NombreMarca
+COMPOSICION
+- *CodVajilla FK
+- *CodArticulo FK
+- CantArtVajilla
+ARTICULO
+- *CodArticulo
+- DescripArt
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+La cátedra aclara que sin la justificación de cada paso el ejercicio no se considera válido.
+
+2. Policías
+- COMISARIAS (CodComisaria, domicilio, legajoComisario)
+- POLICIAS (Legajo, estado, nombre, apellido, sueldo)
+- ASIGNACIONES (Legajo FK, comisaria FK, fecha_desde, fecha_hasta)
+- DENUNCIAS (NroDenuncia, dniDenunciante, fecha, legajoPoliciaResponsable FK)
+
+[2.i] (tema: m7) CONSIGNA: Álgebra i. Policías que ganan más de 100000 y no fueron asignados a ninguna comisaría el año pasado (2021).
+RESPUESTA: P21 ← π[P.Legajo, estado, nombre, apellido, sueldo] (POLICIAS P |x|[P.Legajo = A.Legajo]  σ[fecha_desde > 31/12/2020, ^, fecha_desde < 01/01/2022] (ASIGNACIONES A))
+Los que sí fueron asignados, proyectados a las columnas de POLICIAS.
+σ[sueldo > 100000] (POLICIAS) − P21
+Por eso se puede restar: las dos tienen las mismas cinco columnas.
+
+[2.ii] (tema: m6) CONSIGNA: Álgebra ii. Datos de los policías que ayer (28/11/2022) estuvieron a cargo de alguna denuncia.
+RESPUESTA: D1 ← σ[fecha = 28/11/2022] (DENUNCIAS)
+π[Legajo, estado, nombre, apellido, sueldo] (POLICIAS |x|[POLICIAS.Legajo = D1.legajoPoliciaResponsable]  D1)
+
+[2.i bis] (tema: m7) CONSIGNA: Variante del otro modelo (álgebra). Policías asignados a más de una comisaría el año pasado (2021).
+RESPUESTA: R ← π[Legajo, comisaria] (σ[fecha_desde > 31/12/2020, ^, fecha_desde < 01/01/2022] (ASIGNACIONES))
+Solo lo necesario.
+R1 alias R
+El álgebra no deja usar la misma relación dos veces sin alias.
+R2 ← π[R.Legajo] (σ[R.Legajo = R1.Legajo, ^, R.comisaria ≠ R1.comisaria] (R X R1))
+Mismo policía, distinta comisaría.
+POLICIAS |x|[POLICIAS.Legajo = R2.Legajo]  R2
+
+[2.iii] (tema: m11) CONSIGNA: SQL iii. Aumentar 10 % el sueldo de los policías activos que alguna vez estuvieron asignados a la comisaría 10.
+RESPUESTA: UPDATE policias
+SET sueldo = sueldo * 1.10
+WHERE estado = 'activo'
+  AND Legajo IN (
+    SELECT Legajo
+    FROM asignaciones
+    WHERE comisaria = 10);
+
+[2.iv] (tema: m9) CONSIGNA: SQL iv. Datos de los policías que nunca estuvieron a cargo de una denuncia.
+RESPUESTA: SELECT *
+FROM policias
+WHERE Legajo NOT IN (
+  SELECT legajoPoliciaResponsable
+  FROM denuncias);
+Si la columna del subselect pudiera ser NULL, NOT IN no devuelve nada: agregá where legajoPoliciaResponsable is not null.
+
+[2.v] (tema: m10) CONSIGNA: SQL v. Datos de cada policía que el año pasado (2021) estuvo a cargo de más de 100 denuncias, con esa cantidad.
+RESPUESTA: SELECT p.Legajo, p.estado, p.nombre, p.apellido, p.sueldo,
+       COUNT(d.NroDenuncia) AS cantidad
+FROM policias p
+INNER JOIN denuncias d ON (p.Legajo = d.legajoPoliciaResponsable)
+WHERE YEAR(d.fecha) = 2021
+GROUP BY p.Legajo, p.estado, p.nombre, p.apellido, p.sueldo
+HAVING COUNT(d.NroDenuncia) > 100;
+
+[2.vi] (tema: m12) CONSIGNA: SQL vi. Completá para que no se puedan eliminar sucursales con empleados y todos los empleados tengan nombre y apellido.
+CREATE TABLE Empleado (
+  Legajo integer CHECK (Legajo > 1),
+  Nombre varchar(50) ___1___,
+  Apellido varchar(50) ___1___,
+  Cod_sucursal char(5),
+  PRIMARY KEY (Legajo),
+  FOREIGN KEY (Cod_sucursal) REFERENCES Sucursal ___2___
+);
+COMPLETAR: Hueco 1 (nombre y apellido): not null · Hueco 2 (clave foránea): on delete no action
+RESPUESTA: NOT NULL obliga a cargar el dato. ON DELETE NO ACTION impide borrar la sucursal (padre) si tiene empleados (hijos). CASCADE los borraría y SET NULL los dejaría sin sucursal.
+
+### "Ejemplo final" (conflictos bélicos) — Cambia el DER; la normalización y las consultas son las del modelo 2022.
+
+[1a] (tema: m3) CONSIGNA: - De cada conflicto: código, nombre y causa (código y descripción).
+- De cada país que participa, la fecha de entrada. Puede salir y volver a entrar.
+- De cada soldado: código, documento, nombre, edad y rango (código y nombre).
+- Cada participación de un soldado en un conflicto, desde y hasta. En una fecha solo ingresa a un conflicto.
+- Las condecoraciones que recibió y cuándo.
+Hacé el DER normalizado.
+RESPUESTA: [Dibujo: DER: conflictos bélicos. CAUSA (*cod_causa, descripcion); CONFLICTO (*cod_conf, nombre, cod_causa(fk)); PAIS_CONFLICTO (*cod_pais(fk), *cod_conf(fk), *fecha_entrada); PAIS (*cod_pais, nombre); PARTICIPACION (*cod_sold(fk), *fecha_desde, fecha_hasta, cod_conf(fk)); SOLDADO (*cod_sold, nro_doc, nombre, edad, cod_rango(fk)); RANGO (*cod_rango, nombre); SOLDADO_CONDEC (*cod_sold(fk), *cod_condec(fk), *fecha); CONDECORACION (*cod_condec, nombre)]
+Cómo se piensa:
+- El país puede reingresar: fecha_entrada en la clave.
+- El soldado entra a un solo conflicto por fecha: alcanza con (soldado, fecha_desde) y el conflicto queda como FK común.
+- Leé qué frase te define cada clave: es lo que más miran.
+
+[1b] (tema: m4) CONSIGNA: Llevá a 3FN, indicando todos los pasos:
+CodVajilla, DescripVajilla, CodMarca, NombreMarca, PrecioVajilla, CodArticulo, DescripArt, CantArtVajilla
+- Cada vajilla es de una sola marca y tiene una descripción y un precio.
+- Cada vajilla tiene varios artículos, en cierta cantidad de cada uno.
+- Cada artículo tiene una descripción.
+Antes de mirar: ¿en qué tabla va CantArtVajilla?
+RESPUESTA: 0FN
+Dominante: CodVajilla. Una vajilla tiene varios artículos.
+- *CodVajilla
+- DescripVajilla
+- CodMarca
+- NombreMarca
+- PrecioVajilla
+- CodArticulo
+- DescripArt
+- CantArtVajilla
+1FN
+Separo los artículos y bajo CodVajilla. Un artículo puede estar en varias vajillas: la FK entra en la clave.
+- *CodVajilla
+- DescripVajilla
+- CodMarca
+- NombreMarca
+- PrecioVajilla
+- *CodVajilla FK
+- *CodArticulo
+- DescripArt
+- CantArtVajilla
+2FN
+DescripArt depende solo de CodArticulo. La cantidad depende de los dos.
+- *CodVajilla
+- DescripVajilla
+- CodMarca
+- NombreMarca
+- PrecioVajilla
+- *CodVajilla FK
+- *CodArticulo FK
+- CantArtVajilla
+- *CodArticulo
+- DescripArt
+3FN
+NombreMarca depende de CodMarca, que no es clave.
+VAJILLA
+- *CodVajilla
+- DescripVajilla
+- CodMarca FK
+- PrecioVajilla
+MARCA
+- *CodMarca
+- NombreMarca
+COMPOSICION
+- *CodVajilla FK
+- *CodArticulo FK
+- CantArtVajilla
+ARTICULO
+- *CodArticulo
+- DescripArt
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+Error típico (aparece en la resolución de estudiante del Drive): sacar CantArtVajilla de la tabla compuesta. La cantidad depende de vajilla y artículo, así que se queda con las dos claves.
+
+2. Policías
+- COMISARIAS (CodComisaria, domicilio, legajoComisario)
+- POLICIAS (Legajo, estado, nombre, apellido, sueldo)
+- ASIGNACIONES (Legajo FK, comisaria FK, fecha_desde, fecha_hasta)
+- DENUNCIAS (NroDenuncia, dniDenunciante, fecha, legajoPoliciaResponsable FK)
+
+[2.i] (tema: m7) CONSIGNA: Álgebra i. Policías que ganan más de 100000 y no fueron asignados a ninguna comisaría el año pasado (2021).
+RESPUESTA: P21 ← π[P.Legajo, estado, nombre, apellido, sueldo] (POLICIAS P |x|[P.Legajo = A.Legajo]  σ[fecha_desde > 31/12/2020, ^, fecha_desde < 01/01/2022] (ASIGNACIONES A))
+Los que sí fueron asignados, proyectados a las columnas de POLICIAS.
+σ[sueldo > 100000] (POLICIAS) − P21
+Por eso se puede restar: las dos tienen las mismas cinco columnas.
+
+[2.ii] (tema: m6) CONSIGNA: Álgebra ii. Datos de los policías que ayer (28/11/2022) estuvieron a cargo de alguna denuncia.
+RESPUESTA: D1 ← σ[fecha = 28/11/2022] (DENUNCIAS)
+π[Legajo, estado, nombre, apellido, sueldo] (POLICIAS |x|[POLICIAS.Legajo = D1.legajoPoliciaResponsable]  D1)
+
+======================================================================
+3. MÓDULOS, PRÁCTICA, DESARROLLO Y ÚLTIMA HORA
+======================================================================
+1
+### Sistemas de bases de datos
+Qué es una base, quién la maneja y en qué niveles se mira.
+8 min
+En tu celu, la app del banco te muestra tu saldo. No sabés en qué disco está ni cuántas tablas hay. Esa distancia entre vos y el disco es lo que logra un SGBD.
+Base de datosdatos + metadatos (el catálogo)
+SGBDel software que la crea, consulta y cuida
+Usuariosfinales, diseñadores y el DBA
+Aplicacionesy utilerías
+Hardwarediscos, redes, servidores
+Sistema de BD = base de datos + SGBD + usuarios + aplicaciones + hardware.
+#### ANSI-SPARC: la misma base, tres miradas
+[Dibujo: Tres niveles ANSI-SPARC: externo (vistas), conceptual e interno, con independencia lógica entre los dos primeros y física entre los dos últimos]
+Independencia
+Lógica
+: cambio el nivel conceptual (agrego una tabla) y las vistas siguen
+Física
+: cambio el interno (agrego un índice) y el conceptual ni se entera
+Dentro del SGBD
+Procesador de consultas
+: traduce SQL y elige el camino más rápido (optimizador)
+Gestor de almacenamiento
+: habla con el sistema operativo y hace la entrada/salida
+DBA
+: define esquemas, permisos y políticas de backup
+Sublenguajes de SQL
+DDL
+: define: CREATE, ALTER, DROP
+DML
+: manipula: SELECT, INSERT, UPDATE, DELETE
+DCL
+: permisos: GRANT, REVOKE
+La base guarda datos y metadatos. El DBA decide, el SGBD ejecuta.
+¿Verdadero o falso?
+El SGBD forma parte del catálogo.
+Es al revés: el SGBD administra el catálogo, donde están los metadatos.
+Agregar un índice no obliga a cambiar las consultas.
+Eso es independencia física.
+
+2
+### DER: entidades, atributos y relaciones
+Pasar un enunciado a un dibujo. Es el primer punto de todos los finales.
+Salió en los 6 finales 20 min
+Te cuentan cómo funciona un club: "cada socio tiene un plan, un plan lo tienen muchos socios". Cada sustantivo importante es una caja y cada verbo, una línea.
+1 Subrayá sustantivoscon código propio: son entidades
+2 Poné atributosy marcá la clave con *
+3 Leé en los dos sentidos"cada A tiene… cada B tiene…"
+4 Resolvé las N:Mcon una asociativa
+5 Chequeácardinalidad en las dos puntas
+#### Cómo se leen las patas de gallo
+El símbolo pegado a B dice cuántos B puede tener cada A. Primero el mínimo (círculo o raya), después el máximo.
+[Dibujo: DER: 1 a 1 obligatorio. A (*a); B (*b)]
+1 a 1 obligatorioun vehículo, un motor
+[Dibujo: DER: 0 o 1. A (*a); B (*b)]
+0 o 1puede no tener: en la cátedra va tabla de correlación
+[Dibujo: DER: 1 a muchos. A (*a); B (*b)]
+1 a muchosun pedido, uno o más renglones
+[Dibujo: DER: 0 a muchos. A (*a); B (*b)]
+0 a muchosun cliente, ningún pedido o varios
+#### La N:M siempre se parte
+[Dibujo: DER: una relación N:M se parte en dos 1:N con una asociativa en el medio. ALUMNO (*legajo, nombre); INSCRIPCION (*legajo(fk), *cod_mat(fk), fecha); MATERIA (*cod_mat, nombre)]
+Un atributo que depende de los dos (fecha, stock, cantidad, puesto) va en la asociativa.
+Señales en el enunciado
+"código y descripción"
+: entidad aparte
+"una única…"
+: máximo 1: la FK va del otro lado
+"varios… y varios…"
+: N:M, asociativa
+"si corresponde"
+: atributo optativo: ?
+Un buen atributo
+- Es atómico: un solo valor.
+- No se calcula de otro (kg y libras, no).
+- Depende de la clave de su entidad.
+La FK va del lado de los muchos. Si los dos lados son muchos, tabla nueva.
+¿Verdadero o falso?
+El salario de un puesto va en EMPLEADO.
+Depende del puesto. Si lo ponés en EMPLEADO, se repite en cada persona con ese puesto.
+El stock de un medicamento en cada sucursal va en la asociativa.
+Depende de los dos: medicamento y sucursal.
+
+3
+### DER avanzado
+La fecha en la clave, entidades débiles, recursivas y subtipos.
+Definió 3 de los 6 DER 15 min
+Trabajaste en una sucursal en 2022, te fuiste y volviste en 2024. Si la clave es (empleado, sucursal), tu segunda vuelta no entra: ya existe esa fila. Falta la fecha.
+#### ¿La fecha va en la clave?
+Puede volver → SÍ
+ASIGNACION
+- *legajo FK
+- *nro_suc FK
+- *fecha_desde
+- fecha_hasta
+Farmacias, países en guerra, cines.
+Un solo destino por fecha
+PARTICIPACION
+- *cod_sold FK
+- *fecha_desde
+- fecha_hasta
+- cod_conf FK
+El soldado entra a un solo conflicto ese día: el conflicto no hace falta en la clave.
+#### Recursivas: la tabla se relaciona consigo misma
+[Dibujo: DER: relaciones recursivas: jefe con FK a la misma tabla, correlativas con tabla nueva. EMPLEADO (*legajo, nombre, legajo_jefe(fk)); MATERIA (*cod_mat, nombre); CORRELATIVA (*cod_anterior(fk), *cod_posterior(fk))]
+El jefe es uno solo: alcanza una FK. Las correlativas son varias: tabla nueva. Si la mayoría no tuviera jefe, también conviene tabla nueva para no llenar de nulos.
+#### Supertipo y subtipos
+[Dibujo: DER: supertipo y subtipos. EMPLEADO (supertipo) (*dni, nombre, apellido, domicilio); ASALARIADO (*dni(fk), sueldo, fecha_ingreso); CONTRATADO (*dni(fk), cuit, cond_iva)]
+¿Puede ser los dos a la vez?
+Disjunto
+: no: uno u otro
+Traslapado
+: sí: médico y administrativo
+¿Tiene que ser alguno?
+Total
+: sí, siempre (doble línea)
+Parcial
+: puede no ser ninguno (una línea)
+Débil y de correlación
+Entidad débil
+: no se identifica sola: ejemplar = ISBN + número, sala = sucursal + número
+Correlación
+: cuando el lado "uno" puede ser cero (ciudadano sin obra social), la cátedra arma una tabla con las dos claves para no dejar una FK nula
+Si algo puede repetirse en el tiempo, la fecha entra en la clave.
+¿Verdadero o falso?
+Una misma película repuesta en la misma sala obliga a poner la fecha en la clave.
+Sin la fecha, (sala, película) se repetiría.
+En subtipos disjuntos, un empleado puede ser médico y administrativo.
+Eso es traslapado.
+
+4
+### Normalización a 3FN
+El segundo punto de todos los finales. Siempre el mismo algoritmo.
+Salió en los 6 finales 25 min
+Tenés una planilla con un empleado por fila y, al lado, el sueldo de su categoría. Sube el sueldo de la categoría 1: hay que tocar 1287 filas. Si te olvidás una, la base miente.
+#### Las tres anomalías
+Inserciónno podés cargar una categoría sin empleados
+Actualizacióncambiás un dato en miles de filas
+Eliminaciónrenuncia el último y perdés la categoría
+#### El algoritmo de la cátedra
+0FN Atributo dominanteel que se relaciona con todos
+1FN Fuera lo repetitivobajá la clave como FK. ¿Queda multivaluada? Entra en la clave
+2FN Fuera lo parciallo que depende de parte de la clave
+3FN Fuera lo transitivolo que depende de otro no clave
+0FN
+Dominante CodArticulo. Un artículo está en varias sucursales.
+- *CodArticulo
+- Descripcion
+- CodRubro
+- DescripRubro
+- CodSucursal
+- NombreSucursal
+- Stock
+1FN
+En una sucursal hay varios artículos: la FK entra en la clave.
+- *CodArticulo
+- Descripcion
+- CodRubro
+- DescripRubro
+- *CodArticulo FK
+- *CodSucursal
+- NombreSucursal
+- Stock
+2FN
+NombreSucursal depende solo de CodSucursal.
+- *CodArticulo
+- Descripcion
+- CodRubro
+- DescripRubro
+- *CodArticulo FK
+- *CodSucursal FK
+- Stock
+- *CodSucursal
+- NombreSucursal
+3FN
+DescripRubro depende de CodRubro, que no es clave.
+ARTICULO
+- *CodArticulo
+- Descripcion
+- CodRubro FK
+RUBRO
+- *CodRubro
+- DescripRubro
+STOCK
+- *CodArticulo FK
+- *CodSucursal FK
+- Stock
+SUCURSAL
+- *CodSucursal
+- NombreSucursal
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+Frases para copiar en el examen
+- "Tomo X como atributo dominante porque se relaciona con todos los demás."
+- "No está en 1FN: para un X puede haber varios Y, entonces Y queda multivaluado."
+- "Bajo X como FK. Como un Y se asocia a varios X, la FK también es parte de la clave."
+- "Z depende solo de Y, parte de la clave: dependencia parcial, la separo (2FN)."
+- "W depende de V, que no es clave: dependencia transitiva, la separo (3FN)."
+1FN repetidos, 2FN parciales, 3FN transitivas. Sin justificación, todo mal.
+¿Verdadero o falso?
+Una tabla en 1FN con clave simple ya está en 2FN.
+No puede haber dependencia de "una parte" si la clave es una sola columna.
+En 1FN ya podés separar la descripción del rubro.
+En 1FN solo salen los repetitivos. Cada problema se arregla en su paso.
+
+5
+### Normalización: indentadas y paralelas
+Qué hacer cuando hay más de una estructura repetitiva.
+12 min
+Un cliente tiene pedidos y cada pedido tiene artículos: una muñeca rusa. En cambio, una veterinaria tiene mascotas y también empleados: dos cajones separados.
+Indentadas: una adentro de otra
+[Dibujo: cliente contiene pedidos, y cada pedido contiene artículos]
+Sacás la de afuera, después la de adentro. La clave baja en cadena.
+Paralelas: una al lado de la otra
+[Dibujo: la veterinaria tiene mascotas y empleados sin relación entre sí]
+Dos tablas independientes, cada una con la FK de la veterinaria.
+#### La pregunta que decide la clave
+¿El pedido es de varios clientes? NO
+PEDIDO
+- *NroPedido
+- Fecha
+- NroCliente FK
+La FK queda como atributo común.
+¿La mascota va a varias veterinarias? SÍ
+ATENCION
+- *CodVeterinaria FK
+- *CodMascota FK
+La FK quedaría multivaluada: entra en la clave.
+Si después de 2FN una tabla queda solo con claves, no se borra: es la que dice quién se relaciona con quién.
+Después de bajar la FK preguntá: ¿puede tener varios valores? Si sí, es clave.
+¿Verdadero o falso?
+Las mascotas y los empleados de una veterinaria son una estructura indentada.
+No dependen entre sí: son paralelas.
+
+6
+### Álgebra relacional
+Seleccionar filas, proyectar columnas, juntar tablas. Siempre dos consultas en el final.
+Salió en los 6 finales 15 min
+Pensalo como una planilla: σ filtra filas, π elige columnas y |x| pega dos planillas por la columna que comparten.
+σ selección: filas
+σ nombre = "María"
+ | legajo | nombre
+ | 1 | Juan
+ | 2 | María
+ | 3 | Marta
+π proyección: columnas
+π nombre
+ | nombre
+ | Juan
+ | María
+ | Marta
+Elimina repetidos sola.
+|x| junta: pega donde coincide la clave
+ALUMNO
+ | legajo | nombre
+ | 1 | Juan
+ | 2 | María
+ | 3 | Marta
+INSCRIPCION
+ | legajo | mat
+ | 1 | BD
+ | 2 | AN1
+Resultado
+ | legajo | nombre | mat
+ | 1 | Juan | BD
+ | 2 | María | AN1
+Marta no tiene inscripción: desaparece. La condición de la junta es solo igualdad.
+U unión
+[Dibujo: conjuntos]
+Los de una, la otra o las dos.
+∩ intersección
+[Dibujo: conjuntos]
+"A y B": los que están en las dos.
+#### El molde de "los que tienen algún…"
+R1 ← σ[condición] (TABLA_LEJANA)
+1. Filtrá primero lo más lejano.
+R2 ← INTERMEDIA |x|[fk = pk]  R1
+2. Caminá hacia lo que piden, tabla por tabla.
+π[columnas pedidas] (PEDIDA |x|[pk = fk]  R2)
+3. Proyectá al final.
+Símbolos
+R ←
+: guarda un resultado
+A alias R
+: le pone otro nombre
+^ · v
+: y · o
+≠
+: distinto, solo en σ
+Filtrá, juntá, proyectá. Escribí la condición debajo de cada operador.
+¿Verdadero o falso?
+Para juntar dos tablas podés usar ≠ en la condición.
+La junta solo acepta igualdad. El ≠ va en una selección sobre un producto cartesiano.
+
+7
+### Álgebra: NO, MÁS DE UNO y TODOS
+Resta, producto cartesiano y división.
+La resta salió en 5 de los 6 18 min
+"Los que nunca fueron a París." No hay filas que digan "no fue". Solo podés agarrar a todos y sacar a los que sí.
+#### NO / NUNCA = todos − los que sí
+Resta
+[Dibujo: conjuntos]
+Lo de la izquierda que no está a la derecha.
+En filas
+Todos
+ | legajo
+ | 1
+ | 2
+ | 3
+Sí cursó BD
+ | legajo
+ | 2
+Nunca
+ | legajo
+ | 1
+ | 3
+R1 ← σ[codmateria = "BD"] (INSCRIPCION)
+Los que sí.
+R2 ← π[legajo] (ALUMNO) − π[legajo] (R1)
+Misma cantidad de columnas y mismo dominio de los dos lados.
+ALUMNO |x|[ALUMNO.legajo = R2.legajo]  R2
+#### MÁS DE UNO = la tabla contra sí misma
+R = R1
+ | prof | curso
+ | 15 | C1
+ | 11 | C2
+ | 15 | C3
+R X R1, filtrado
+ | R.prof | R.curso | R1.prof | R1.curso
+ | 15 | C1 | 15 | C3
+ | 15 | C3 | 15 | C1
+ | 15 | C1 | 15 | C1
+ | 11 | C2 | 11 | C2
+R ← π[prof, curso] (CURSO)
+R1 alias R
+Obligatorio.
+π[R.prof] (σ[R.prof = R1.prof, ^, R.curso ≠ R1.curso] (R X R1))
+Misma persona, distinto curso.
+TODOS = división
+Inscripción
+ | legajo | mat
+ | 1 | BD
+ | 1 | AN1
+ | 2 | BD
+÷ Materia
+ | mat
+ | BD
+ | AN1
+= Todas
+ | legajo
+ | 1
+No salió en estos finales. UNO SOLO = los que tienen alguno − los que tienen más de uno.
+NO → resta. MÁS DE UNO → producto consigo misma. Y → intersección. TODOS → división.
+¿Verdadero o falso?
+"Clientes sin envíos caros" se resuelve con σ costo ≤ 30000.
+Ese filtro deja pasar a quien tuvo uno barato y uno caro. Va resta.
+Se puede restar una tabla de 5 columnas menos una de 2.
+Las dos tienen que tener las mismas columnas. Proyectá antes.
+
+8
+### SQL: SELECT básico
+Elegir columnas, filtrar filas, comodines y nulos.
+10 min
+Pedís en un bar: "quiero (SELECT) las birras (FROM) de menos de 5000 (WHERE), de más barata a más cara (ORDER BY)".
+SELECT Nroartic, Descripcion, precio * 1.25 AS nuevo
+FROM articulo
+WHERE precio BETWEEN 150 AND 1000
+  AND Descripcion LIKE 'cilindro%'
+ORDER BY precio desc;
+ | Quiero | Escribo | Ojo
+ | Empieza con / contiene | like 'lib%' · like '%lib%' | % cualquier cosa, _ un carácter
+ | Sin dato | is null | nunca = null
+ | Entre dos valores | between 150 and 1000 | incluye los extremos
+ | Uno de varios | in (4000, 4010) | igual que varios OR
+ | Sin repetidos | select distinct |
+ | De un año | year(fecha) = 2026 | la cátedra lo acepta
+Transacciones
+COMMIT
+: confirma todo
+ROLLBACK
+: vuelve atrás: todo o nada
+Texto y fechas entre comillas simples, números sin comillas, vacío con IS NULL.
+¿Verdadero o falso?
+where email = null trae a los que no tienen mail.
+No trae nada. Es IS NULL.
+
+9
+### SQL: JOIN y subconsultas
+Juntar tablas y resolver los "nunca". Sale en todos.
+NOT IN salió en 5 de los 6 15 min
+Para saber quién nunca fue a París hacés dos listas: los que fueron y todos. Tachás. Eso es NOT IN.
+#### Los cuatro JOIN
+INNER: solo los que coinciden
+ | prof | curso
+ | Ana | C1
+LEFT: todos los de la izquierda
+ | prof | curso
+ | Ana | C1
+ | Beto | NULL
+RIGHT: todos los de la derecha
+ | prof | curso
+ | Ana | C1
+ | NULL | C2
+FULL: todos
+ | prof | curso
+ | Ana | C1
+ | Beto | NULL
+ | NULL | C2
+#### El molde de NUNCA
+SELECT *
+FROM cliente                 -- 1. todos
+WHERE nrocli NOT IN (        -- 3. menos
+  SELECT v.nrocli            -- 2. los que SÍ
+  FROM viaje v
+  INNER JOIN itinerario i ON (v.codpaq = i.codpaq)
+  INNER JOIN ciudad c ON (i.cod_ciudad = c.cod_ciudad)
+  WHERE c.nombre_ciudad = 'París');
+✗ Así no
+SELECT c.*
+FROM cliente c
+INNER JOIN viaje v ON (...)
+WHERE ciudad <> 'París';
+Trae a quien fue a París y a Roma, y pierde a quien nunca viajó.
+Tres reglas
+- El subselect devuelve una columna, del mismo tipo que la de afuera.
+- Todas las condiciones de lo negado van adentro.
+- Si puede devolver NULL, agregá is not null.
+Adentro buscá a los que sí. Afuera, NOT IN.
+¿Verdadero o falso?
+NOT IN con "ciudad distinta de París" adentro da los que nunca fueron a París.
+Es doble negación. Adentro va = París.
+
+10
+### SQL: GROUP BY y HAVING
+Contar, promediar y quedarse con algunos grupos.
+Salió en 5 de los 6 15 min
+Separás los tickets del mes en pilas, una por persona (GROUP BY). Después mirás solo las pilas con más de 3 (HAVING).
+De filas a grupos
+pedido
+ | cliente | total
+ | Ana | 100
+ | Ana | 300
+ | Beto | 50
+group by cliente
+ | cliente | count | avg
+ | Ana | 2 | 200
+ | Beto | 1 | 50
+HAVING count(*) > 1 se queda con Ana.
+#### En qué orden lo hace el motor
+1 FROM + JOINtrae y junta las tablas
+2 WHEREtira filas
+3 GROUP BYarma grupos
+4 HAVINGtira grupos
+5 SELECTelige columnas
+6 ORDER BYordena
+SELECT p.codpaq, p.descripcion, COUNT(DISTINCT v.nrocli) AS cantidad
+FROM paquete p
+INNER JOIN viaje v ON (p.codpaq = v.codpaq)
+WHERE YEAR(v.fecha) = 2026                -- condición de FILA
+GROUP BY p.codpaq, p.descripcion          -- lo del select sin función
+HAVING COUNT(DISTINCT v.nrocli) > 50;     -- condición de GRUPO
+¿WHERE o HAVING?
+"del 2026"
+: una fila lo sabe sola → WHERE
+"más de 50", "promedio"
+: hay que contar primero → HAVING
+Contar
+count(*)
+: filas
+count(col)
+: valores no nulos
+count(distinct col)
+: valores distintos
+avg, sum, max, min
+: ignoran los NULL
+Con función, HAVING. Sin función, WHERE. Todo lo del SELECT sin función va en GROUP BY.
+¿Verdadero o falso?
+where count(*) > 3 filtra los clientes con más de 3 pedidos.
+WHERE corre antes de agrupar: no conoce el count. Va en HAVING.
+
+11
+### SQL: INSERT, UPDATE, DELETE
+Cambiar datos. Siempre hay una de estas en el final.
+Salió en 5 de los 6 10 min
+Vas a aumentar 20 % las entradas del Colón y te olvidás el WHERE. Felicitaciones: aumentaste todos los teatros del país.
+INSERT
+INSERT INTO rubro (cod, descripcion)
+VALUES (18, 'Informática');
+Multifila: insert into … select …
+DELETE
+DELETE FROM viaje
+WHERE nrocli = 12345
+  AND fecha = '2026-08-25';
+UPDATE con condición en otra tabla: el molde del final
+UPDATE espectaculo            -- qué tabla cambia
+SET precio = precio * 1.20    -- +20 %
+WHERE IdTeatro IN (           -- cuáles
+  SELECT IdTeatro
+  FROM teatro
+  WHERE NombreTeatro = 'Colón');
+"Dar de baja": ¿cuál?
+Hay columna estado
+: UPDATE … SET estado = 'baja'
+Pide eliminar el registro
+: DELETE FROM …
++20 % es × 1.20 · +30 % es × 1.30 · −10 % es × 0.90. Con punto, no con coma.
+Una sola tabla en UPDATE y DELETE. La otra entra por IN (subselect).
+¿Verdadero o falso?
+Un UPDATE sin WHERE modifica toda la tabla.
+Por eso conviene probar antes con un SELECT.
+
+12
+### SQL: definir tablas (DDL)
+CREATE TABLE, restricciones y qué pasa con los hijos.
+Salió en el modelo 2022 8 min
+Borrás una sucursal que tiene 20 empleados. ¿Se borran, quedan sin sucursal o no te deja? Lo decidiste al crear la tabla.
+CREATE TABLE Empleado (
+  legajo integer CHECK (legajo > 0),
+  nombre varchar(40) NOT NULL,
+  dni integer NOT NULL UNIQUE,
+  dpto char(6) DEFAULT 'ventas',
+  PRIMARY KEY (legajo),
+  FOREIGN KEY (dpto) REFERENCES Departamento
+    ON DELETE NO ACTION
+    ON UPDATE CASCADE
+);
+#### Si borro al padre, ¿qué pasa con los hijos?
+ | Opción | Qué hace | Queda
+ | NO ACTION | no deja borrar | padre ✓ · hijos ✓
+ | CASCADE | borra también a los hijos | padre ✗ · hijos ✗
+ | SET NULL | borra al padre, la FK queda en NULL | padre ✗ · hijos sin padre
+ | SET DEFAULT | la FK toma el valor por defecto | padre ✗ · hijos al default
+Además
+ALTER TABLE
+: cambia la estructura: agrega columnas o restricciones
+DROP TABLE
+: borra la tabla entera
+DELETE FROM
+: borra filas, la tabla queda
+Se crea primero la tabla padre: no podés referenciar algo que no existe.
+"Que no se pueda eliminar" → ON DELETE NO ACTION. "Que siempre esté cargado" → NOT NULL.
+¿Verdadero o falso?
+CASCADE impide borrar una sucursal con empleados.
+CASCADE la borra y se lleva a los empleados. El que impide es NO ACTION.
+
+## PRÁCTICA
+DE
+### DER: los siete enunciados de los TP y parciales
+Dibujalo en papel y después abrí. Puede haber otra solución válida si cambia un supuesto: escribilo.
+Cines. Sucursales con salas numeradas desde 1 en cada una y con su capacidad. Películas con género y calificación. Qué película se da en qué sala, en qué período y cuánto recaudó. Puede reponerse en la misma sala. TP 2
+[Dibujo: DER: cadena de cines. SUCURSAL (*cod_suc, nombre, direccion); SALA (*cod_suc(fk), *nro_sala, capacidad); EXHIBICION (*cod_suc(fk), *nro_sala(fk), *cod_peli(fk), *fecha_desde, fecha_hasta, recaudacion); PELICULA (*cod_peli, nombre, cod_genero(fk), cod_calif(fk)); GENERO (*cod_genero, descripcion); CALIFICACION (*cod_calif, descripcion)]
+- La sala 1 existe en cada sucursal: clave compuesta (sucursal, nro_sala).
+- La película puede volver a la misma sala: fecha_desde en la clave.
+- La recaudación por película, período y sucursal se obtiene sumando las salas.
+Empresa comercial. Empleados, departamentos con su gerente, artículos (cada uno se vende en un solo departamento) y fabricantes (N:M con artículos). TP 2
+[Dibujo: DER: empresa de comercialización. DEPARTAMENTO (*cod_depto, nombre, legajo_gerente(fk)); EMPLEADO (*legajo, nombre, direccion, sueldo, antigüedad, cod_depto(fk)); ARTICULO (*cod_art, nombre, descripcion, tipo, stock, precio, cod_depto(fk)); ARTICULO_FABRIC (*cod_art(fk), *cuit(fk)); FABRICANTE (*cuit, razon_social, telefono, domicilio, email)]
+- Hay dos relaciones entre empleado y departamento: trabaja en y es gerente de.
+Biblioteca. Libros (ISBN, título, edición, género, autores si se conocen, una editorial), ejemplares identificados por ISBN + número, y los ejemplares que retira cada socio. TP 2
+[Dibujo: DER: biblioteca. GENERO (*cod_genero, nombre); EDITORIAL (*cod_edit, razon_social, contacto); LIBRO (*isbn, titulo, fecha_edicion, cod_genero(fk), cod_edit(fk)); LIBRO_AUTOR (*isbn(fk), *nro_autor(fk)); AUTOR (*nro_autor, nombre, apellido, fecha_nac, cod_pais(fk)); PAIS (*cod_pais, nombre); EJEMPLAR (*isbn(fk), *nro_ejemplar); RETIRO (*isbn(fk), *nro_ejemplar(fk), *fecha_retiro, nro_socio(fk)); SOCIO (*nro_socio, nombre, apellido)]
+- EJEMPLAR es entidad débil: sin el libro no se identifica.
+- Autores "en caso de conocerse": mínimo 0.
+Tránsito. Agentes y máquinas comparten un código de ente y la fecha de incorporación. Se asignan a zonas. Cada multa: número, infractor, fecha, ente, zona y tipo de infracción. El ente tiene que estar asignado a esa zona. TP 3
+[Dibujo: DER: tránsito, extendido. ENTE (supertipo) (*cod_ente, fecha_incorporacion, tipo); AGENTE (subtipo) (*cod_ente(fk), dni, legajo, nombre, apellido, direccion, email); MAQUINA (subtipo) (*cod_ente(fk), modelo, caracteristicas, fecha_compra); ENTE_ZONA (*cod_ente(fk), *cod_zona(fk)); ZONA (*cod_zona, nombre); MULTA (*nro_multa, nro_reg_infractor, fecha, cod_ente(fk), cod_zona(fk), cod_infr(fk)); TIPO_INFRACCION (*cod_infr, descripcion, precio_actual)]
+- Datos comunes en el supertipo ENTE, propios en cada subtipo. Es una o la otra: subtipos disjuntos.
+- La multa apunta a ENTE_ZONA (FK compuesta) y no a ENTE y ZONA por separado: así la base garantiza la asignación.
+Biblioteca universitaria. Socios que consultan en sala o se llevan libros. Libros y revistas, pero las revistas solo se consultan. Cada consulta y cada préstamo es de un solo ejemplar. TP 3
+[Dibujo: DER: biblioteca universitaria, extendido. SOCIO (*nro_socio, nombre, apellido, telefono, email, domicilio); CONSULTA (*nro_consulta, fecha, nro_socio(fk), cod_mat(fk), nro_ejemplar(fk)); PRESTAMO (*nro_prestamo, fecha, fecha_devol, nro_socio(fk), cod_libro(fk), nro_ejemplar(fk)); EJEMPLAR (*cod_mat(fk), *nro_ejemplar, fecha_compra, precio_compra); MATERIAL (supertipo) (*cod_mat, titulo, tipo); LIBRO (subtipo) (*cod_mat(fk), isbn); REVISTA (subtipo) (*cod_mat(fk), nro_edicion)]
+- Supertipo MATERIAL con subtipos LIBRO y REVISTA.
+- En PRESTAMO la FK es de un ejemplar de libro: las revistas no se prestan.
+- Los atributos isbn y nro_edicion son supuestos.
+Grupo empresarial. Empresas con su rubro, que operan en varias zonas. Empleados que trabajan en varias empresas, con fecha de ingreso en cada una, y localidad donde viven. 1er parcial
+[Dibujo: DER: grupo empresarial. RUBRO (*cod_rubro, descripcion); EMPRESA (*cuit, razon_social, domicilio, cod_rubro(fk)); EMPRESA_ZONA (*cuit(fk), *cod_zona(fk)); ZONA (*cod_zona, nombre, desc_calles); TRABAJA (*cuit(fk), *cuil(fk), *fecha_ingreso); EMPLEADO (*cuil, nombre, apellido, edad, domicilio, sueldo, cod_loc(fk)); LOCALIDAD (*cod_loc, nombre)]
+Conferencias. Oradores con especialidad, conferencias en un salón de una localidad, e inscriptos con número único de inscripción. Recuperatorio
+[Dibujo: DER: conferencias. ESPECIALIDAD (*cod_esp, nombre); ORADOR (*cod_orador, dni, nombre, apellido, foto, cv, cod_esp(fk)); ORADOR_CONF (*cod_orador(fk), *cod_conf(fk)); CONFERENCIA (*cod_conf, fecha, hora_comienzo, duracion, cod_salon(fk)); SALON (*cod_salon, nombre, direccion, cod_loc(fk)); LOCALIDAD (*cod_loc, nombre); INSCRIPCION (*nro_inscripcion, cod_conf(fk), dni(fk)); INSCRIPTO (*dni, nombre, apellido, email, telefono)]
+Corrección real: faltaba la entidad INSCRIPTO. Con los datos de la persona dentro de INSCRIPCION se repiten en cada inscripción y no queda normalizado. También bajaron puntos por dos cardinalidades sin dibujar.
+3F
+### Normalización: todos los ejercicios
+Siempre el mismo camino: dominante, repetitiva, parcial, transitiva. Y una frase por paso.
+¿Por qué no está en 1FN? *NroSocio, NombreSocio, ApellidoSocio, FechaNacimiento, NroPrestamo, FechaPrestamo TP 4
+Porque un socio puede tener varios préstamos: NroPrestamo y FechaPrestamo quedarían multivaluados para un mismo NroSocio.
+R(A, B, C, D) con clave AB. Dependencias si está en 1FN pero no en 2FN, y si está en 2FN pero no en 3FN. TP 4
+- 1FN y no 2FN: algún no primo depende de parte de la clave: A → C, A → D, B → C o B → D.
+- 2FN y no 3FN: un no primo depende de otro no primo: C → D o D → C.
+Pedidos. Un pedido es de un cliente y tiene varios artículos. Precio actual y stock dependen del artículo. Precio unitario y cantidad, de artículo y pedido. TP 4 y 5
+0FN
+Dominante: Nro_Pedido. Varios artículos por pedido.
+- *Nro_Pedido
+- Fecha_Pedido
+- Nro_Cliente
+- Nombre_Cliente
+- Nro_Articulo
+- Descripcion
+- Precio_Unitario
+- Precio_Actual
+- Cantidad
+- Stock
+1FN
+Un artículo está en varios pedidos: la FK entra en la clave.
+- *Nro_Pedido
+- Fecha_Pedido
+- Nro_Cliente
+- Nombre_Cliente
+- *Nro_Pedido FK
+- *Nro_Articulo
+- Descripcion
+- Precio_Unitario
+- Precio_Actual
+- Cantidad
+- Stock
+2FN
+Descripción, precio actual y stock dependen solo del artículo.
+- *Nro_Pedido
+- Fecha_Pedido
+- Nro_Cliente
+- Nombre_Cliente
+- *Nro_Pedido FK
+- *Nro_Articulo FK
+- Precio_Unitario
+- Cantidad
+- *Nro_Articulo
+- Descripcion
+- Precio_Actual
+- Stock
+3FN
+Nombre_Cliente depende de Nro_Cliente.
+PEDIDO
+- *Nro_Pedido
+- Fecha_Pedido
+- Nro_Cliente FK
+CLIENTE
+- *Nro_Cliente
+- Nombre_Cliente
+DETALLE
+- *Nro_Pedido FK
+- *Nro_Articulo FK
+- Precio_Unitario
+- Cantidad
+ARTICULO
+- *Nro_Articulo
+- Descripcion
+- Precio_Actual
+- Stock
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+Precio unitario ≠ precio actual: el unitario es lo que se cobró en ese pedido. Por eso depende de los dos.
+CDs. Un CD tiene varias canciones, numeradas dentro del CD, y es de una discográfica. TP 4
+0FN
+Dominante: Codigo_CD. Varias canciones por CD.
+- *Codigo_CD
+- Titulo_CD
+- Nro_Cancion
+- TituloCancion
+- DuracionCancion
+- Codigo_Discografica
+- Razon_social
+1FN
+Nro_Cancion se repite entre CDs (todos tienen tema 1): la clave es compuesta.
+- *Codigo_CD
+- Titulo_CD
+- Codigo_Discografica
+- Razon_social
+- *Codigo_CD FK
+- *Nro_Cancion
+- TituloCancion
+- DuracionCancion
+2FN
+Título y duración dependen de (CD, número): no hay parciales. Queda igual.
+3FN
+Razon_social depende de Codigo_Discografica.
+CD
+- *Codigo_CD
+- Titulo_CD
+- Codigo_Discografica FK
+DISCOGRAFICA
+- *Codigo_Discografica
+- Razon_social
+CANCION
+- *Codigo_CD FK
+- *Nro_Cancion
+- TituloCancion
+- DuracionCancion
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+Fábrica de artículos. Un artículo es de una marca y lleva varias piezas. Cada pieza tiene un país de origen y puede estar en varios artículos. TP 4 y 5
+0FN
+Dominante: Cod_articulo. Varias piezas.
+- *Cod_articulo
+- NombreArticulo
+- MarcaArticulo
+- NombreMarca
+- Precio
+- StockActualArt
+- CodPieza
+- NombrePieza
+- CodPaisOrig
+- NombrePais
+- CantPiezasPorArtic
+1FN
+La pieza está en varios artículos: clave compuesta.
+- *Cod_articulo
+- NombreArticulo
+- MarcaArticulo
+- NombreMarca
+- Precio
+- StockActualArt
+- *Cod_articulo FK
+- *CodPieza
+- NombrePieza
+- CodPaisOrig
+- NombrePais
+- CantPiezasPorArtic
+2FN
+Los datos de la pieza dependen solo de CodPieza.
+- *Cod_articulo
+- NombreArticulo
+- MarcaArticulo
+- NombreMarca
+- Precio
+- StockActualArt
+- *Cod_articulo FK
+- *CodPieza FK
+- CantPiezasPorArtic
+- *CodPieza
+- NombrePieza
+- CodPaisOrig
+- NombrePais
+3FN
+Dos transitivas: la marca y el país.
+ARTICULO
+- *Cod_articulo
+- NombreArticulo
+- MarcaArticulo FK
+- Precio
+- StockActualArt
+MARCA
+- *MarcaArticulo
+- NombreMarca
+COMPOSICION
+- *Cod_articulo FK
+- *CodPieza FK
+- CantPiezasPorArtic
+PIEZA
+- *CodPieza
+- NombrePieza
+- CodPaisOrig FK
+PAIS
+- *CodPaisOrig
+- NombrePais
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+Clínica odontológica. Cada número de consulta tiene un único paciente, consultorio, odontólogo y diagnóstico. TP 4 y 5
+1FN y 2FN
+Dominante: Nro_consulta. Todo tiene un solo valor por consulta: ya está en 1FN. La clave es simple: ya está en 2FN. Igual hay que escribirlo.
+- *Nro_consulta
+- Fecha
+- Diagnostico
+- Cod_odontologo
+- Nombre_odontologo
+- Cod_consultorio
+- Direccion_consultorio
+- Cod_paciente
+- Nombre_paciente
+- Fecha_Nacim
+- Direccion_paciente
+- Telefono_paciente
+3FN
+Tres transitivas: odontólogo, consultorio y paciente.
+CONSULTA
+- *Nro_consulta
+- Fecha
+- Diagnostico
+- Cod_odontologo FK
+- Cod_consultorio FK
+- Cod_paciente FK
+ODONTOLOGO
+- *Cod_odontologo
+- Nombre
+CONSULTORIO
+- *Cod_consultorio
+- Direccion
+PACIENTE
+- *Cod_paciente
+- Nombre
+- Fecha_Nacim
+- Direccion
+- Telefono
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+Reparación de PC (indentada). Un modelo tiene varias tareas y cada tarea, en cada modelo, requiere varios materiales. TP 5
+0FN
+Dominante: CodModelo. Adentro de la repetitiva "tareas" hay otra, "materiales".
+- *CodModelo
+- DescripcionModelo
+- TareaPlaneada
+- DescripcionTarea
+- DiasEstimados
+- CodMaterial
+- DescripMaterial
+- CantRequerida
+1FN
+Se hace dos veces: primero saco tareas, después materiales. La clave crece en cada nivel.
+- *CodModelo
+- DescripcionModelo
+- *CodModelo FK
+- *TareaPlaneada
+- DescripcionTarea
+- DiasEstimados
+- *CodModelo FK
+- *TareaPlaneada FK
+- *CodMaterial
+- DescripMaterial
+- CantRequerida
+2FN
+Cada descripción depende solo de su código. No quedan transitivas: también es 3FN.
+MODELO
+- *CodModelo
+- DescripcionModelo
+MODELO_TAREA
+- *CodModelo FK
+- *TareaPlaneada FK
+- DiasEstimados
+TAREA
+- *TareaPlaneada
+- DescripcionTarea
+REQUIERE
+- *CodModelo FK
+- *TareaPlaneada FK
+- *CodMaterial FK
+- CantRequerida
+MATERIAL
+- *CodMaterial
+- DescripMaterial
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+Artículos y proveedores. Artículo con una marca y un rubro. Varios proveedores por artículo y al revés. (Artículo, proveedor) → costo. 1er parcial
+0FN
+Dominante: CodigoArticulo.
+- *CodigoArticulo
+- descripcion
+- CodigoMarca
+- NombreMarca
+- CodigoRubro
+- NombreRubro
+- CuitProveedor
+- NombreProveedor
+- Costo
+1FN
+El proveedor vende varios artículos: clave compuesta.
+- *CodigoArticulo
+- descripcion
+- CodigoMarca
+- NombreMarca
+- CodigoRubro
+- NombreRubro
+- *CodigoArticulo FK
+- *CuitProveedor
+- NombreProveedor
+- Costo
+2FN
+NombreProveedor depende solo del CUIT: sale a PROVEEDOR.
+3FN
+Salen marca y rubro.
+ARTICULO
+- *CodigoArticulo
+- descripcion
+- CodigoMarca FK
+- CodigoRubro FK
+MARCA
+- *CodigoMarca
+- NombreMarca
+RUBRO
+- *CodigoRubro
+- NombreRubro
+ART_PROV
+- *CodigoArticulo FK
+- *CuitProveedor FK
+- Costo
+PROVEEDOR
+- *CuitProveedor
+- NombreProveedor
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+Películas. Cada película es de una productora y tiene varios actores. Cada actor nació en un país. Recuperatorio
+0FN
+Dominante: CodigoPelicula. Varios actores.
+- *CodigoPelicula
+- Titulo
+- CodigoProductora
+- RazonSocial
+- CodigoActor
+- Nombre
+- Apellido
+- CodigoPais
+- NombrePais
+1FN
+El actor participa en varias películas: clave compuesta.
+- *CodigoPelicula
+- Titulo
+- CodigoProductora
+- RazonSocial
+- *CodigoPelicula FK
+- *CodigoActor
+- Nombre
+- Apellido
+- CodigoPais
+- NombrePais
+2FN
+Todo lo del actor depende solo de CodigoActor. La tabla compuesta queda solo con las claves y no se borra: dice quién actuó en qué.
+3FN
+Salen productora y país.
+PELICULA
+- *CodigoPelicula
+- Titulo
+- CodigoProductora FK
+PRODUCTORA
+- *CodigoProductora
+- RazonSocial
+ELENCO
+- *CodigoPelicula FK
+- *CodigoActor FK
+ACTOR
+- *CodigoActor
+- Nombre
+- Apellido
+- CodigoPais FK
+PAIS
+- *CodigoPais
+- NombrePais
+se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
+σπ
+### Álgebra: TP 6, TP 7 y parciales
+Cuatro moldes resuelven todo: juntar y filtrar, NO (resta), Y (intersección), MÁS DE UNO (producto consigo misma).
+Perfumería (TP 6 y 7)
+- PERFUME (cod_perfume, nombre_perf, precio, stock)
+- ESENCIA (cod_esencia, nombre_ese, costo, cod_provee FK)
+- MEZCLA (cod_perfume FK, cod_esencia FK, porcentaje)
+- PROVEEDOR (cod_prov, razon_social, tel, e_mail, localidad FK)
+- LOCALIDAD (cod_localidad, nombre_localidad)
+Perfumes que cuestan más de $1000. TP 6
+σ[precio > 1000] (PERFUME)
+Perfumes que contienen la esencia "capurai". TP 6
+R1 ← σ[nombre_ese = "capurai"] (ESENCIA)
+R2 ← MEZCLA |x|[MEZCLA.cod_esencia = R1.cod_esencia]  R1
+π[PERFUME.cod_perfume, nombre_perf, precio, stock] (PERFUME |x|[PERFUME.cod_perfume = R2.cod_perfume]  R2)
+Proveedores de Capital Federal (nombre de la localidad). TP 6
+R1 ← σ[nombre_localidad = "Capital Federal"] (LOCALIDAD)
+π[cod_prov, razon_social, tel, e_mail] (PROVEEDOR |x|[PROVEEDOR.localidad = R1.cod_localidad]  R1)
+Perfumes que contienen "jazmín" y "rosa mosqueta". TP 6
+A ← π[cod_perfume] (MEZCLA |x|[cod_esencia]  σ[nombre_ese = "jazmín"] (ESENCIA))
+Los que tienen una.
+B ← π[cod_perfume] (MEZCLA |x|[cod_esencia]  σ[nombre_ese = "rosa mosqueta"] (ESENCIA))
+Los que tienen la otra.
+C ← A ∩ B
+Las dos: intersección.
+π[PERFUME.cod_perfume, nombre_perf] (PERFUME |x|[PERFUME.cod_perfume = C.cod_perfume]  C)
+Trampa: con "v" (o) te trae los que tienen una sola. Con "^" en una misma fila no trae nada: una esencia no se llama de dos formas.
+Perfumes con alguna esencia vendida por un proveedor de "Avellaneda". TP 6
+R0 ← PROVEEDOR |x|[localidad = cod_localidad]  σ[nombre_localidad = "Avellaneda"] (LOCALIDAD)
+R1 ← ESENCIA |x|[ESENCIA.cod_provee = R0.cod_prov]  R0
+R2 ← MEZCLA |x|[MEZCLA.cod_esencia = R1.cod_esencia]  R1
+π[PERFUME.cod_perfume, nombre_perf, precio, stock] (PERFUME |x|[PERFUME.cod_perfume = R2.cod_perfume]  R2)
+Código y razón social de proveedores de esencias para algún perfume que cuesta más de $500 o tiene stock menor a 10. TP 6
+R0 ← σ[precio > 500, v, stock < 10] (PERFUME)
+R1 ← MEZCLA |x|[MEZCLA.cod_perfume = R0.cod_perfume]  R0
+R2 ← ESENCIA |x|[ESENCIA.cod_esencia = R1.cod_esencia]  R1
+π[cod_prov, razon_social] (PROVEEDOR |x|[PROVEEDOR.cod_prov = R2.cod_provee]  R2)
+Proveedores de Capital Federal que suministran esencias para "Rose Parissian". TP 6
+R0 ← MEZCLA |x|[cod_perfume]  σ[nombre_perf = "Rose Parissian"] (PERFUME)
+R2 ← ESENCIA |x|[ESENCIA.cod_esencia = R0.cod_esencia]  R0
+L ← σ[nombre_localidad = "Capital Federal"] (LOCALIDAD)
+π[cod_prov, razon_social, tel, e_mail] ((PROVEEDOR |x|[localidad = cod_localidad]  L) |x|[cod_prov = cod_provee]  R2)
+Esencias que no son del proveedor 241. TP 7
+σ[cod_provee ≠ 241] (ESENCIA)
+Acá sí alcanza con ≠: cada esencia tiene un solo proveedor. La resta hace falta cuando hay varios.
+Perfumes que no tienen la esencia "jazmín". TP 7
+R1 ← σ[nombre_ese = "jazmín"] (ESENCIA)
+R2 ← MEZCLA |x|[MEZCLA.cod_esencia = R1.cod_esencia]  R1
+R3 ← π[cod_perfume] (PERFUME) − π[cod_perfume] (R2)
+Con ≠ "jazmín" saldría mal: un perfume con jazmín y rosa pasaría por la fila de rosa.
+PERFUME |x|[PERFUME.cod_perfume = R3.cod_perfume]  R3
+Código y razón social de los proveedores que suministran varias esencias. TP 7
+R ← π[cod_provee, cod_esencia] (ESENCIA)
+R1 alias R
+R2 ← π[R.cod_provee] (σ[R.cod_provee = R1.cod_provee, ^, R.cod_esencia ≠ R1.cod_esencia] (R X R1))
+π[cod_prov, razon_social] (PROVEEDOR |x|[PROVEEDOR.cod_prov = R2.cod_provee]  R2)
+Proveedores que suministran una sola esencia. TP 7
+R3 ← π[cod_provee] (ESENCIA) − R2
+Los que tienen alguna, menos los que tienen más de una (R2 del ejercicio anterior).
+π[cod_prov, razon_social] (PROVEEDOR |x|[PROVEEDOR.cod_prov = R3.cod_provee]  R3)
+Perfumes con más de una esencia del proveedor "pr108" (el otro ítem es igual, con "pr49"). TP 7
+R ← π[cod_perfume, MEZCLA.cod_esencia] (MEZCLA |x|[cod_esencia]  σ[cod_provee = "pr108"] (ESENCIA))
+R1 alias R
+R2 ← π[R.cod_perfume] (σ[R.cod_perfume = R1.cod_perfume, ^, R.cod_esencia ≠ R1.cod_esencia] (R X R1))
+π[PERFUME.cod_perfume, nombre_perf] (PERFUME |x|[PERFUME.cod_perfume = R2.cod_perfume]  R2)
+Código, nombre y precio de los perfumes sin esencias del proveedor 148. TP 7
+R1 ← σ[cod_provee = 148] (ESENCIA)
+R2 ← MEZCLA |x|[MEZCLA.cod_esencia = R1.cod_esencia]  R1
+R3 ← π[cod_perfume] (PERFUME) − π[cod_perfume] (R2)
+π[PERFUME.cod_perfume, nombre_perf, precio] (PERFUME |x|[PERFUME.cod_perfume = R3.cod_perfume]  R3)
+Cerraduras (modelo de 2º parcial de la cátedra)
+- CERRADURA (cod_cerradura, ce_nombre, precio, ce_stock)
+- PIEZA (cod_pieza, pi_nombre, cod_proveedor FK, costo, pi_stock)
+- COMPOSICION (cod_cerradura FK, cod_pieza FK, cant)
+- PROVEEDOR (cod_proveedor, razon_social, tel, e_mail)
+Cerraduras (código, nombre y precio) que no contienen la pieza "Pestillo p32". Modelo
+R1 ← COMPOSICION |x|[cod_pieza]  σ[pi_nombre = "Pestillo p32"] (PIEZA)
+R2 ← CERRADURA |x|[CERRADURA.cod_cerradura = R1.cod_cerradura]  R1
+π[cod_cerradura, ce_nombre, precio] (CERRADURA) − π[cod_cerradura, ce_nombre, precio] (R2)
+Cerraduras con más de una pieza distinta del proveedor ita612. Modelo
+R0 ← COMPOSICION |x|[cod_pieza]  σ[cod_proveedor = "ita612"] (PIEZA)
+R ← π[CERRADURA.cod_cerradura, ce_nombre, cod_pieza] (CERRADURA |x|[cod_cerradura]  R0)
+R1 alias R
+π[R.cod_cerradura, R.ce_nombre] (σ[R.cod_cerradura = R1.cod_cerradura, ^, R.cod_pieza ≠ R1.cod_pieza] (R X R1))
+Proveedores de alguna pieza usada en la cerradura "Siempre seguro". Modelo
+R1 ← COMPOSICION |x|[cod_cerradura]  σ[ce_nombre = "Siempre seguro"] (CERRADURA)
+R2 ← PIEZA |x|[PIEZA.cod_pieza = R1.cod_pieza]  R1
+π[PROVEEDOR.cod_proveedor, razon_social, tel, e_mail] (PROVEEDOR |x|[PROVEEDOR.cod_proveedor = R2.cod_proveedor]  R2)
+CDs (2º parcial 2019)
+- CD (cod_cd, nombre, precio, fecha_estreno, cod_disc FK)
+- DISCOGRAFICA (cod_disc, razon_social, telefono, contacto)
+- DEPOSITO (cod_dep, domicilio, zona, telefono)
+- STOCK (cod_dep FK, cod_cd FK, cant_actual, cant_min, cant_max)
+Depósitos con más de un CD diferente de "Pantaleón S.R.L.". 2º parcial
+R1 ← σ[razon_social = "Pantaleón S.R.L."] (DISCOGRAFICA)
+R2 ← CD |x|[CD.cod_disc = R1.cod_disc]  R1
+R3 ← R2 |x|[R2.cod_cd = STOCK.cod_cd]  STOCK
+R4 alias R3
+π[R4.cod_dep] (σ[R4.cod_dep = R3.cod_dep, ^, R4.cod_cd ≠ R3.cod_cd] (R4 X R3))
+Corrección real: quien lo rindió puso el ≠ dentro de la junta. La junta natural solo acepta igualdad en las columnas de junta: va producto cartesiano y después selección.
+Teléfonos de los depósitos con algún CD de la discográfica 869. 2º parcial
+R1 ← STOCK |x|[cod_cd]  σ[cod_disc = 869] (CD)
+π[DEPOSITO.telefono] (DEPOSITO |x|[DEPOSITO.cod_dep = R1.cod_dep]  R1)
+Discográficas (código y razón social) que no tuvieron estrenos este año (fecha > 31/12/2017). 2º parcial
+R1 ← DISCOGRAFICA |x|[cod_disc]  σ[fecha_estreno > 31/12/2017] (CD)
+π[cod_disc, razon_social] (DISCOGRAFICA) − π[cod_disc, razon_social] (R1)
+Corrección real: la resta estaba sin proyectar. Con distintas columnas "no se puede ejecutar".
+Red social tipo Instagram (2º parcial, 2º cuatrimestre 2025)
+[Dibujo: DER: red social. USUARIO (*CodUsuario, Nyape, Email, FechaRegistro, Seguidores); PUBLICACION (*CodPublicacion, Usuario(fk), Fecha, Texto, Likes); IMAGEN (*CodImagen, Publicacion(fk), NombreArchivo, Descripcion, Ubicacion); COMENTARIO (*CodComentario, Publicacion(fk), Texto, Fecha); ETIQUETA (*CodEtiqueta, Comentario(fk), NombreEtiqueta)]
+Nyape y email de los usuarios que no tengan etiquetas "#Vacaciones". 2º parcial 2025
+R1 ← COMENTARIO |x|[CodComentario = Comentario]  σ[NombreEtiqueta = "#Vacaciones"] (ETIQUETA)
+R2 ← PUBLICACION |x|[PUBLICACION.CodPublicacion = R1.Publicacion]  R1
+R3 ← π[CodUsuario] (USUARIO) − π[Usuario] (R2)
+π[Nyape, Email] (USUARIO |x|[USUARIO.CodUsuario = R3.CodUsuario]  R3)
+Fecha y texto de las publicaciones con alguna etiqueta "#segundoparcial". 2º parcial 2025
+R1 ← COMENTARIO |x|[CodComentario = Comentario]  σ[NombreEtiqueta = "#segundoparcial"] (ETIQUETA)
+π[PUBLICACION.Fecha, PUBLICACION.Texto] (PUBLICACION |x|[PUBLICACION.CodPublicacion = R1.Publicacion]  R1)
+Nombre y seguidores de los usuarios que no tengan la imagen con código 1100. 2º parcial 2025
+R1 ← PUBLICACION |x|[CodPublicacion = Publicacion]  σ[CodImagen = 1100] (IMAGEN)
+R2 ← π[CodUsuario] (USUARIO) − π[Usuario] (R1)
+π[Nyape, Seguidores] (USUARIO |x|[USUARIO.CodUsuario = R2.CodUsuario]  R2)
+SQL
+### SQL: TP 8 a 12 y parciales
+Escribilas a mano: en el final no hay motor que te marque el error.
+Facturación (TP 8 a 11)
+- CLIENTE (Nrocli, Nyape, Domicilio, Localidad, Saldocli)
+- FACTURA (Nrofactura, Cliente FK, Fecha, Total)
+- DETALLE (Nrofactura FK, Renglon, Articulo FK, Cantidad, Preciouni)
+- ARTICULO (Nroartic, Descripcion, Rubro FK, Stock, Pto_reposicion, precio)
+- RUBRO (Cod_rubro, Descripcion)
+Clientes deudores (saldo menor a 0). TP 8
+SELECT * FROM cliente WHERE Saldocli < 0;
+Clientes de Capital o Carapachay que no sean deudores. TP 8
+SELECT *
+FROM cliente
+WHERE (Localidad = 'Capital' OR Localidad = 'Carapachay')
+  AND Saldocli >= 0;
+Sin los paréntesis, el AND se aplica solo a Carapachay.
+Artículos con stock por debajo del punto de reposición. TP 8
+SELECT Nroartic, Descripcion
+FROM articulo
+WHERE Stock < Pto_reposicion;
+Clientes de apellido González o Gonzalez. TP 8
+SELECT *
+FROM cliente
+WHERE Nyape LIKE '%Gonz_lez';
+_ es un solo carácter y % cualquier cantidad. Con = no funcionan los comodines.
+Artículos con precio entre $150 y $1000, inclusive. TP 8
+SELECT *
+FROM articulo
+WHERE precio BETWEEN 150 AND 1000;
+Todos los artículos con una columna "Incremento": el precio más 25 %. TP 8
+SELECT *, precio * 1.25 AS Incremento
+FROM articulo;
+Fechas distintas en que compró el cliente 138. TP 8
+SELECT DISTINCT Fecha
+FROM factura
+WHERE Cliente = 138;
+Artículos a reponer, con la diferencia en otra columna. TP 8
+SELECT *, Pto_reposicion - Stock AS diferencia
+FROM articulo
+WHERE Stock < Pto_reposicion;
+Artículos sin rubro asignado. TP 8
+SELECT Nroartic, Descripcion
+FROM articulo
+WHERE Rubro IS NULL;
+Nunca = null.
+Clientes que nunca compraron durante este año, ordenados por nombre. TP 9
+SELECT *
+FROM cliente
+WHERE Nrocli NOT IN (
+  SELECT Cliente
+  FROM factura
+  WHERE YEAR(Fecha) = 2026
+    AND Cliente is NOT NULL)
+ORDER BY Nyape;
+Clientes que nunca compraron el artículo 4030. TP 9
+SELECT *
+FROM cliente
+WHERE Nrocli NOT IN (
+  SELECT f.Cliente
+  FROM factura f
+  INNER JOIN detalle d ON (f.Nrofactura = d.Nrofactura)
+  WHERE d.Articulo = 4030
+    AND f.Cliente is NOT NULL);
+Error típico: NOT IN afuera y Articulo != 4030 adentro. Es doble negación y da otra cosa.
+Facturas de este año en que se vendieron artículos del rubro "clavo". TP 9
+SELECT DISTINCT f.*
+FROM factura f
+INNER JOIN detalle d ON (f.Nrofactura = d.Nrofactura)
+INNER JOIN articulo a ON (d.Articulo = a.Nroartic)
+INNER JOIN rubro r ON (a.Rubro = r.Cod_rubro)
+WHERE r.Descripcion = 'clavo'
+  AND YEAR(f.Fecha) = 2026;
+Facturas de este año en que no se vendieron electrodomésticos. TP 9
+SELECT *
+FROM factura
+WHERE YEAR(Fecha) = 2026
+  AND Nrofactura NOT IN (
+    SELECT d.Nrofactura
+    FROM detalle d
+    INNER JOIN articulo a ON (d.Articulo = a.Nroartic)
+    INNER JOIN rubro r ON (a.Rubro = r.Cod_rubro)
+    WHERE r.Descripcion = 'electrodomésticos');
+El año va afuera: es de la factura que listás. Lo negado va adentro.
+Listado completo: facturas sin cliente y clientes sin facturas incluidos. TP 9
+SELECT f.*, c.*
+FROM factura f
+FULL JOIN cliente c ON (f.Cliente = c.Nrocli);
+Mejor precio y cantidad de artículos de cada rubro, con código y descripción. TP 10
+SELECT r.Cod_rubro, r.Descripcion,
+       MAX(a.precio) AS mejor, COUNT(*) AS cantidad
+FROM rubro r
+INNER JOIN articulo a ON (r.Cod_rubro = a.Rubro)
+GROUP BY r.Cod_rubro, r.Descripcion;
+"Mejor" lo tomo como el mayor, igual que la resolución del Drive. Si fuera el más barato, MIN.
+Rubros con precio promedio mayor a $800 y más de 2 artículos. TP 10
+SELECT r.Cod_rubro, r.Descripcion
+FROM rubro r
+INNER JOIN articulo a ON (r.Cod_rubro = a.Rubro)
+GROUP BY r.Cod_rubro, r.Descripcion
+HAVING AVG(a.precio) > 800
+   AND COUNT(*) > 2;
+Datos y cantidad de facturas de los clientes que compraron los artículos 4000 o 4010. TP 10
+SELECT c.Nrocli, c.Nyape, c.Domicilio, c.Localidad, c.Saldocli,
+       COUNT(DISTINCT f.Nrofactura) AS facturas
+FROM cliente c
+INNER JOIN factura f ON (c.Nrocli = f.Cliente)
+WHERE c.Nrocli IN (
+  SELECT f2.Cliente
+  FROM factura f2
+  INNER JOIN detalle d ON (f2.Nrofactura = d.Nrofactura)
+  WHERE d.Articulo IN (4000, 4010))
+GROUP BY c.Nrocli, c.Nyape, c.Domicilio, c.Localidad, c.Saldocli;
+El subselect elige quiénes; la de afuera cuenta todas sus facturas. Si filtrás el artículo en el WHERE de afuera, contás solo las facturas con esos artículos.
+Clientes que compraron del rubro 1 y tienen más de 2 facturas, con la cantidad. TP 10
+SELECT c.Nrocli, c.Nyape, c.Domicilio, c.Localidad, c.Saldocli,
+       COUNT(f.Nrofactura) AS facturas
+FROM cliente c
+INNER JOIN factura f ON (c.Nrocli = f.Cliente)
+WHERE c.Nrocli IN (
+  SELECT f2.Cliente
+  FROM factura f2
+  INNER JOIN detalle d ON (f2.Nrofactura = d.Nrofactura)
+  INNER JOIN articulo a ON (d.Articulo = a.Nroartic)
+  WHERE a.Rubro = 1)
+GROUP BY c.Nrocli, c.Nyape, c.Domicilio, c.Localidad, c.Saldocli
+HAVING COUNT(f.Nrofactura) > 2;
+Incrementar 25 % los artículos del rubro "Herramienta Eléctrica". TP 11
+UPDATE articulo
+SET precio = precio * 1.25
+WHERE Rubro IN (
+  SELECT Cod_rubro
+  FROM rubro
+  WHERE Descripcion = 'Herramienta Eléctrica');
+Ingresar el rubro 18, "Informática". TP 11
+INSERT INTO rubro (Cod_rubro, Descripcion)
+VALUES (18, 'Informática');
+Sumar 2 unidades al artículo 4040 en la factura 1005. TP 11
+UPDATE detalle
+SET Cantidad = Cantidad + 2
+WHERE Articulo = 4040
+  AND Nrofactura = 1005;
+Dar de baja los artículos que nunca se vendieron. TP 11
+DELETE FROM articulo
+WHERE Nroartic NOT IN (
+  SELECT Articulo FROM detalle);
+DDL. Crear las tablas de un consultorio: paciente, médico y consulta, con claves y restricciones. TP 12
+CREATE TABLE Paciente (
+  codPaciente integer CHECK (codPaciente > 0),
+  nombre varchar(50) NOT NULL,
+  apellido varchar(50) NOT NULL,
+  fechaNacim date CHECK (fechaNacim > '1900-01-01'),
+  PRIMARY KEY (codPaciente)
+);
+CREATE TABLE Medico (
+  matricula integer CHECK (matricula > 0),
+  nombreM varchar(50) NOT NULL,
+  apellidoM varchar(50) NOT NULL,
+  PRIMARY KEY (matricula)
+);
+CREATE TABLE Consulta (
+  nroConsulta integer,
+  fecha date NOT NULL,
+  codPaciente integer NOT NULL,
+  matricula integer NOT NULL,
+  diagnostico varchar(255),
+  PRIMARY KEY (nroConsulta),
+  FOREIGN KEY (codPaciente) REFERENCES Paciente
+    ON DELETE NO ACTION ON UPDATE CASCADE,
+  FOREIGN KEY (matricula) REFERENCES Medico
+    ON DELETE NO ACTION ON UPDATE CASCADE
+);
+Primero las tablas padre. NO ACTION protege la historia clínica: no podés borrar un paciente con consultas.
+Cerraduras (modelo de 2º parcial de la cátedra)
+- CERRADURA (cod_cerradura, ce_nombre, precio, ce_stock)
+- PIEZA (cod_pieza, pi_nombre, cod_proveedor FK, costo, pi_stock)
+- COMPOSICION (cod_cerradura FK, cod_pieza FK, cant)
+- PROVEEDOR (cod_proveedor, razon_social, tel, e_mail)
+Cerraduras con más de 10 piezas diferentes del proveedor p148, y el valor promedio de esas piezas. Modelo
+SELECT c.cod_cerradura, c.ce_nombre, c.precio, c.ce_stock,
+       AVG(p.costo) AS promedio
+FROM cerradura c
+INNER JOIN composicion co ON (c.cod_cerradura = co.cod_cerradura)
+INNER JOIN pieza p ON (co.cod_pieza = p.cod_pieza)
+WHERE p.cod_proveedor = 'p148'
+GROUP BY c.cod_cerradura, c.ce_nombre, c.precio, c.ce_stock
+HAVING COUNT(DISTINCT p.cod_pieza) > 10;
+Incrementar 30 % las cerraduras que contienen la pieza "Pestillo Muelle". Modelo
+UPDATE cerradura
+SET precio = precio * 1.30
+WHERE cod_cerradura IN (
+  SELECT co.cod_cerradura
+  FROM composicion co
+  INNER JOIN pieza p ON (co.cod_pieza = p.cod_pieza)
+  WHERE p.pi_nombre = 'Pestillo Muelle');
+Cerraduras que no contienen piezas del proveedor arg432. Modelo
+SELECT *
+FROM cerradura
+WHERE cod_cerradura NOT IN (
+  SELECT co.cod_cerradura
+  FROM composicion co
+  INNER JOIN pieza p ON (co.cod_pieza = p.cod_pieza)
+  WHERE p.cod_proveedor = 'arg432');
+Cerraduras de más de $2000 con alguna pieza cuyo nombre empiece con "cilindro". Modelo
+SELECT DISTINCT c.*
+FROM cerradura c
+INNER JOIN composicion co ON (c.cod_cerradura = co.cod_cerradura)
+INNER JOIN pieza p ON (co.cod_pieza = p.cod_pieza)
+WHERE c.precio > 2000
+  AND p.pi_nombre LIKE 'cilindro%';
+CDs (2º parcial 2019)
+- CD (cod_cd, nombre, precio, fecha_estreno, cod_disc FK)
+- DISCOGRAFICA (cod_disc, razon_social, telefono, contacto)
+- DEPOSITO (cod_dep, domicilio, zona, telefono)
+- STOCK (cod_dep FK, cod_cd FK, cant_actual, cant_min, cant_max)
+Depósitos que nunca tuvieron CDs de "EMI". 2º parcial
+SELECT cod_dep, telefono
+FROM deposito
+WHERE cod_dep NOT IN (
+  SELECT s.cod_dep
+  FROM stock s
+  INNER JOIN cd ON (s.cod_cd = cd.cod_cd)
+  INNER JOIN discografica d ON (cd.cod_disc = d.cod_disc)
+  WHERE d.razon_social = 'EMI');
+Depósitos de la zona 1 con más de 1000 CDs diferentes y el precio máximo de sus CDs. 2º parcial
+SELECT de.cod_dep, de.telefono, MAX(cd.precio) AS maximo
+FROM deposito de
+INNER JOIN stock s ON (de.cod_dep = s.cod_dep)
+INNER JOIN cd ON (s.cod_cd = cd.cod_cd)
+WHERE de.zona = 1
+GROUP BY de.cod_dep, de.telefono
+HAVING COUNT(DISTINCT s.cod_cd) > 1000;
+Corrección real: faltó mostrar el máximo y filtrar la zona. Releé la consigna y tachá cada pedido a medida que lo resolvés.
+Aumentar 50 % el precio de los CDs de "Sony". 2º parcial
+UPDATE cd
+SET precio = precio * 1.5
+WHERE cod_disc IN (
+  SELECT cod_disc
+  FROM discografica
+  WHERE razon_social = 'Sony');
+Red social tipo Instagram (2º parcial, 2º cuatrimestre 2025)
+[Dibujo: DER: red social. USUARIO (*CodUsuario, Nyape, Email, FechaRegistro, Seguidores); PUBLICACION (*CodPublicacion, Usuario(fk), Fecha, Texto, Likes); IMAGEN (*CodImagen, Publicacion(fk), NombreArchivo, Descripcion, Ubicacion); COMENTARIO (*CodComentario, Publicacion(fk), Texto, Fecha); ETIQUETA (*CodEtiqueta, Comentario(fk), NombreEtiqueta)]
+Usuarios con la cantidad de publicaciones de este año (2025), con promedio de likes mayor a 300 y más de 3 publicaciones. 2º parcial 2025
+SELECT u.CodUsuario, u.Nyape, u.Email, u.FechaRegistro, u.Seguidores,
+       COUNT(p.CodPublicacion) AS cantidad
+FROM usuario u
+INNER JOIN publicacion p ON (u.CodUsuario = p.Usuario)
+WHERE YEAR(p.Fecha) = 2025
+GROUP BY u.CodUsuario, u.Nyape, u.Email, u.FechaRegistro, u.Seguidores
+HAVING AVG(p.Likes) > 300
+   AND COUNT(p.CodPublicacion) > 3;
+Nyape y fecha de registro de los usuarios que nunca hayan hecho comentarios en 2025. 2º parcial 2025
+SELECT Nyape, FechaRegistro
+FROM usuario
+WHERE CodUsuario NOT IN (
+  SELECT p.Usuario
+  FROM publicacion p
+  INNER JOIN comentario c ON (p.CodPublicacion = c.Publicacion)
+  WHERE YEAR(c.Fecha) = 2025);
+COMENTARIO no guarda quién comentó: el único camino al usuario es por la publicación. Escribilo como supuesto.
+Incrementar 30 % los seguidores de los usuarios con alguna publicación de más de 50 likes. 2º parcial 2025
+UPDATE usuario
+SET Seguidores = Seguidores * 1.30
+WHERE CodUsuario IN (
+  SELECT Usuario
+  FROM publicacion
+  WHERE Likes > 50);
+
+## DESARROLLO
+P: ¿Qué es una dependencia funcional?
+R: Si el valor de A determina un único valor de B, B depende funcionalmente de A (A → B). Con el código de artículo sé su descripción; con el precio no sé qué artículo es.
+P: Dependencia parcial y transitiva
+R: Parcial: un atributo no clave depende de una parte de la clave compuesta. Transitiva: un no clave depende de otro no clave.
+P: ¿Qué son los atributos primos?
+R: Los que forman parte de la clave primaria. Los demás son no primos.
+P: ¿Cuándo una entidad es asociativa?
+R: Cuando nace de una relación N:M. Su clave son las claves de las dos entidades (que también son FK) y guarda los atributos que dependen de ambas. Puede tener clave propia: entonces las otras quedan solo como FK.
+P: Integridad referencial
+R: Toda FK tiene que existir como clave en la tabla padre (o ser nula, si se permite). Se controla con FOREIGN KEY … ON DELETE / ON UPDATE.
+P: ¿WHERE o HAVING?
+R: WHERE filtra filas antes de agrupar. HAVING filtra grupos después, y por eso puede usar COUNT o AVG.
+P: ¿Por qué "nunca" no se resuelve con distinto?
+R: Porque ≠ mira fila por fila. Quien viajó a París y a Roma pasa por la fila de Roma, y quien nunca viajó no tiene filas. Hay que restar conjuntos: todos menos los que sí.
+P: Compatibilidad con la unión
+R: Unión, intersección y resta exigen la misma cantidad de columnas con dominios compatibles, en el mismo orden.
+P: Independencia lógica y física
+R: Lógica: cambia el esquema conceptual sin tocar las vistas. Física: cambia el almacenamiento sin tocar el conceptual.
+
+## LA ÚLTIMA HORA
+- M1: Base = datos + metadatos. Externo, conceptual, interno. Independencia lógica y física.
+- M2: Código y descripción = entidad. FK del lado de los muchos. N:M = asociativa. Cardinalidad en las dos puntas.
+- M3: ¿Puede repetirse? La fecha entra en la clave. Disjunto o traslapado, total o parcial.
+- M4: Dominante → repetitivas → parciales → transitivas. Una frase por paso.
+- M5: Indentada: sacá la de afuera y después la de adentro. ¿FK multivaluada? Es clave.
+- M6: σ filas, π columnas, |x| por igualdad. "A y B" = intersección.
+- M7: NO = todos − los que sí, mismas columnas. MÁS DE UNO = R X alias con clave igual y código ≠.
+- M8: LIKE con % y _, IS NULL, BETWEEN, DISTINCT.
+- M9: Nunca = NOT IN (los que sí). Condiciones adentro.
+- M10: WHERE fila, HAVING grupo. Todo lo del SELECT sin función va en GROUP BY.
+- M11: UPDATE tabla SET col = col * 1.30 WHERE clave IN (subselect).
+- M12: NOT NULL, CHECK, UNIQUE, DEFAULT. NO ACTION impide, CASCADE arrastra.
+
+======================================================================
+4. BANCO DE PREGUNTAS
+======================================================================
+
+Q1 [M1] La base de datos está compuesta por los datos y:
+   A) Los metadatos
+   B) El SGBD
+   C) Los programas de aplicación
+   D) El DBA
+   CORRECTA: A) Los metadatos. Datos + metadatos (catálogo). El SGBD es otro componente del sistema de base de datos.
+
+Q2 [M1] Las políticas de backup las establece:
+   A) El SGBD
+   B) El gestor de almacenamiento
+   C) El gestor de consultas
+   D) El DBA
+   CORRECTA: D) El DBA. Es una decisión de administración: la toma el DBA.
+
+Q3 [M1] La arquitectura ANSI-SPARC permite:
+   A) Simplificar la integridad
+   B) Mayor seguridad
+   C) Accesos más rápidos
+   D) Independencia lógica y física de los datos
+   CORRECTA: D) Independencia lógica y física de los datos. Los tres niveles separan cómo se ven, cómo se modelan y cómo se guardan los datos.
+
+Q4 [M1] ¿Quién convierte una petición SQL en operaciones internas?
+   A) El generador de catálogo
+   B) El procesador de consultas
+   C) El gestor de almacenamiento
+   D) El DBA
+   CORRECTA: B) El procesador de consultas. El procesador (u optimizador) de consultas analiza y traduce la consulta.
+
+Q5 [M1] Las reglas de integridad sirven para:
+   A) Evitar la concurrencia
+   B) Controlar el acceso de cada usuario
+   C) Encontrar datos más rápido
+   D) Controlar que los datos estén correctamente relacionados
+   CORRECTA: D) Controlar que los datos estén correctamente relacionados. Integridad = coherencia de los datos (PK, FK, dominios). El acceso es seguridad.
+
+Q6 [M1] Las bases de datos transaccionales soportan:
+   A) Solo datos históricos
+   B) Muchas operaciones de análisis de negocio
+   C) Muchas operaciones de la operatoria diaria
+   D) Pocas operaciones operativas
+   CORRECTA: C) Muchas operaciones de la operatoria diaria. OLTP: altas, bajas, modificaciones y consultas del día a día.
+
+Q7 [M1] El SGBD es el componente principal del catálogo de la base de datos.
+   A) Verdadero
+   B) Falso
+   CORRECTA: B) Falso. El SGBD es un componente importante del sistema de base de datos; el catálogo son los metadatos que el SGBD administra.
+
+Q8 [M1] Cambiás la organización de almacenamiento y agregás un índice sin modificar las consultas de las aplicaciones. ¿Qué independencia ilustra?
+   A) Física
+   B) Solo eliminación de todas las claves
+   C) Ausencia de metadatos
+   D) Dependencia obligatoria del disco
+   CORRECTA: A) Física. La independencia física permite modificar detalles internos sin exigir cambios en el esquema conceptual o las aplicaciones. No significa que el cambio carezca de efectos sobre rendimiento o espacio.
+
+Q9 [M1] Dos grupos de usuarios ven distintas selecciones de los mismos datos según sus necesidades. ¿Qué nivel de ANSI-SPARC describe esas vistas?
+   A) Solo interno
+   B) El hardware de almacenamiento
+   C) Externo
+   D) Únicamente el catálogo físico del disco
+   CORRECTA: C) Externo. El nivel externo define vistas para distintos usuarios o aplicaciones. El conceptual describe la estructura global y el interno su representación de almacenamiento.
+
+Q10 [M1] ¿Qué componente del SGBD participa directamente en el acceso físico a archivos y páginas de datos?
+   A) Solo el usuario final
+   B) Gestor de almacenamiento
+   C) El informe impreso del organigrama
+   D) Únicamente el modelo de negocio
+   CORRECTA: B) Gestor de almacenamiento. El gestor de almacenamiento organiza el acceso físico. El procesador de consultas analiza y transforma consultas en operaciones; ambos colaboran, pero sus funciones no son idénticas.
+
+Q11 [M2] "Un equipo tiene varios jugadores y cada jugador pertenece a un solo equipo." La cardinalidad es:
+   A) N:M
+   B) N:1 con Jugador del lado 1
+   C) 1:1
+   D) 1:N (Equipo 1 — N Jugador)
+   CORRECTA: D) 1:N (Equipo 1 — N Jugador). Del lado del jugador el máximo es 1 equipo; del lado del equipo, muchos jugadores.
+
+Q12 [M2] "Cada comida tiene varios ingredientes y cada ingrediente se usa en varias comidas." ¿Cómo se modela?
+   A) 1:1
+   B) Ingrediente como atributo multivaluado de Comida
+   C) N:M resuelta con una entidad intermedia
+   D) 1:N de Comida a Ingrediente
+   CORRECTA: C) N:M resuelta con una entidad intermedia. Muchos a muchos → entidad asociativa (Receta) con las dos claves.
+
+Q13 [M2] "Cada vehículo tiene un número de motor y cada motor corresponde a un solo vehículo." La relación es:
+   A) 1:N
+   B) N:M
+   C) 1:1
+   D) No hay relación
+   CORRECTA: C) 1:1. Máximo 1 de cada lado.
+
+Q14 [M2] En pata de gallo, el símbolo o< del lado de una entidad indica:
+   A) Uno y solo uno
+   B) Uno o muchos
+   C) Exactamente cero
+   D) Cero o muchos (opcional, máximo N)
+   CORRECTA: D) Cero o muchos (opcional, máximo N). El círculo es la modalidad mínima 0; la pata de gallo, el máximo N.
+
+Q15 [M2] "Un proveedor puede vender varios equipos o ninguno." Del lado de Equipo, la modalidad es:
+   A) Obligatoria (uno o muchos)
+   B) No se puede saber
+   C) Uno y solo uno
+   D) Opcional (cero o muchos)
+   CORRECTA: D) Opcional (cero o muchos). "o ninguno" → mínimo 0. En el final se escribe como supuesto.
+
+Q16 [M2] "Cada departamento tiene un solo jefe, pero cada jefe puede dirigir varios departamentos." ¿Dónde va la FK?
+   A) En una tabla intermedia
+   B) En Departamento (id del empleado jefe)
+   C) En ambas
+   D) En Empleado (id del departamento)
+   CORRECTA: B) En Departamento (id del empleado jefe). Es 1:N (jefe 1 — N departamentos): la FK va del lado N, Departamento.
+
+Q17 [M2] Dos rutas pueden tener el mismo nombre, pero cada una tiene un código único. ¿Qué atributo elegís como identificador en ese caso?
+   A) El nombre aunque se repita
+   B) La cantidad total de rutas
+   C) El código único
+   D) Cualquier teléfono sin verificar unicidad
+   CORRECTA: C) El código único. El identificador debe distinguir cada entidad. Un nombre repetible no cumple esa función. La elección se basa en las reglas del dominio y no en que el texto sea fácil de leer.
+
+Q18 [M2] RutaEquipo tiene un id propio y el requisito permite una sola fila por par ruta–equipo. ¿Qué restricción adicional conserva esa regla?
+   A) Ninguna: el id evita por sí solo repetir el par
+   B) UNIQUE(ruta) necesariamente
+   C) UNIQUE(ruta, equipo)
+   D) UNIQUE(equipo) necesariamente
+   CORRECTA: C) UNIQUE(ruta, equipo). Un id distinto no impide repetir la misma combinación de FK. UNIQUE sobre el par conserva la regla, sin restringir cada ruta a un solo equipo ni cada equipo a una sola ruta.
+
+Q19 [M2] Una regla indica como máximo muchos vínculos, pero no aclara si puede haber cero. ¿Qué dato sigue faltando?
+   A) La cardinalidad máxima ya informada
+   B) La participación mínima u obligatoriedad
+   C) El tamaño físico del disco
+   D) El nombre de todas las filas
+   CORRECTA: B) La participación mínima u obligatoriedad. El máximo y el mínimo responden preguntas distintas. Muchos no aclara si se exige al menos una relación. La modalidad no especificada debe confirmarse o declararse como supuesto.
+
+Q20 [M3] La fecha en que un guía da un paseo por una ruta (un guía hace muchas rutas y una ruta tiene muchos guías) va en:
+   A) Ruta
+   B) La entidad intermedia Paseo_Guía
+   C) Guía
+   D) Una tabla Fecha aparte
+   CORRECTA: B) La entidad intermedia Paseo_Guía. En este supuesto se pide registrar salidas realizadas. La fecha describe el evento guía–ruta; no es un requisito del modelo que solo indica habilitación universal.
+
+Q21 [M3] Una entidad débil puede identificarse por sí sola, sin la entidad de la que depende.
+   A) Verdadero
+   B) Falso
+   CORRECTA: B) Falso. Justamente la débil necesita la clave de la fuerte para identificarse.
+
+Q22 [M3] Un empleado supervisa a otros empleados de la misma entidad. ¿Cómo clasificás la relación?
+   A) Una propiedad física del archivo
+   B) Obligatoriamente entre dos entidades distintas
+   C) Recursiva, con roles supervisor y supervisado
+   D) Siempre una especialización
+   CORRECTA: C) Recursiva, con roles supervisor y supervisado. Una relación recursiva conecta instancias de la misma entidad. Los roles distinguen la función de cada participación; no exige duplicar la entidad Empleado.
+
+Q23 [M3] Un número de línea distingue detalles solo dentro de su pedido. ¿Qué identificación natural corresponde al detalle?
+   A) Solo el número de línea globalmente
+   B) Solo el nombre del producto
+   C) Pedido y número de línea juntos
+   D) La cantidad de filas de la base
+   CORRECTA: C) Pedido y número de línea juntos. El identificador parcial necesita la clave de la entidad propietaria. La combinación distingue detalles de pedidos diferentes que reutilizan el mismo número de línea.
+
+Q24 [M3] Varios tipos de clientes comparten identificación y domicilio, pero tienen datos específicos diferentes. ¿Qué recurso del modelado evita repetir lo común?
+   A) Usar solo un producto cartesiano
+   B) Convertir el domicilio en una PK repetida
+   C) Eliminar todos los datos específicos
+   D) Generalización y especialización
+   CORRECTA: D) Generalización y especialización. Un supertipo reúne atributos comunes y los subtipos agregan particularidades. Las reglas de pertenencia, exclusividad y cobertura deben aclararse según el caso.
+
+Q25 [M3] Un empleado puede volver a trabajar en la misma sucursal. La clave de ASIGNACION es:
+   A) legajo
+   B) legajo + sucursal
+   C) legajo + sucursal + fecha_desde
+   D) fecha_desde
+   CORRECTA: C) legajo + sucursal + fecha_desde. Sin la fecha, la segunda vez repetiría la clave.
+
+Q26 [M4] Al pasar una relación 1:N al modelo relacional:
+   A) Se fusionan las tablas
+   B) La PK del lado N va como FK en el lado 1
+   C) La PK del lado 1 va como FK en la tabla del lado N
+   D) Siempre se crea una tabla intermedia
+   CORRECTA: C) La PK del lado 1 va como FK en la tabla del lado N. Cada fila del lado N apunta a una sola fila del lado 1.
+
+Q27 [M4] Una estructura no está en 1FN cuando:
+   A) Tiene clave compuesta
+   B) Tiene una dependencia transitiva
+   C) Tiene grupos repetitivos (un veterinario con varias mascotas en la misma fila)
+   D) Tiene una dependencia parcial
+   CORRECTA: C) Tiene grupos repetitivos (un veterinario con varias mascotas en la misma fila). 1FN exige valores atómicos: se separa el grupo repetitivo en otra estructura con la clave como FK.
+
+Q28 [M4] PK (Matr_Veterinario, Nro_Mascota, Fecha_Consulta). Nom_Mascota depende solo de Nro_Mascota. Eso viola:
+   A) 2FN (dependencia parcial)
+   B) 3FN (transitiva)
+   C) 1FN
+   D) Ninguna
+   CORRECTA: A) 2FN (dependencia parcial). Depende de parte de la clave compuesta → se lleva a una estructura Mascota.
+
+Q29 [M4] En Veterinario (Matr*, Nom, Cod_Esp, Nom_Esp), Nom_Esp depende de Cod_Esp. Eso viola:
+   A) 3FN (dependencia transitiva)
+   B) 2FN
+   C) La integridad referencial
+   D) 1FN
+   CORRECTA: A) 3FN (dependencia transitiva). Un no primo depende de otro no primo → se crea Especialidad (Cod_Esp*, Nom_Esp) y Cod_Esp queda como FK.
+
+Q30 [M4] Una tabla en 1FN con clave primaria simple está automáticamente en 2FN.
+   A) Verdadero
+   B) Falso
+   CORRECTA: A) Verdadero. Sin clave compuesta no puede haber dependencia de parte de la clave.
+
+Q31 [M4] El domicilio de un proveedor está repetido en cada equipo y solo corregís algunas filas. ¿Qué problema aparece?
+   A) Una conversión de 1:N en 1:1
+   B) Una mejora automática de integridad
+   C) Un nuevo nivel de ANSI-SPARC
+   D) Inconsistencia por anomalía de actualización
+   CORRECTA: D) Inconsistencia por anomalía de actualización. La redundancia permite conservar domicilios contradictorios para el mismo proveedor. Separar los datos que dependen de su clave evita tener que actualizar cada repetición.
+
+Q32 [M4] Varios equipos pertenecen al mismo proveedor en una relación 1:N. ¿Pueden repetir su FK de proveedor?
+   A) Sí, esa repetición representa el lado muchos
+   B) Solo si cada equipo pierde su PK
+   C) No: toda FK es automáticamente única
+   D) Solo si el proveedor no existe
+   CORRECTA: A) Sí, esa repetición representa el lado muchos. Una FK controla referencias y no impone por sí sola unicidad. Repetir el proveedor en varios equipos es compatible con 1:N; imponer UNIQUE en esa FK limitaría el lado muchos.
+
+Q33 [M4] Intentás guardar una fila con un componente nulo de su clave primaria. ¿Qué exige el modelo de integridad de entidad?
+   A) Reemplazarlo necesariamente por cero
+   B) Convertir la PK en una lista de teléfonos
+   C) Rechazar esa identificación incompleta
+   D) Aceptar siempre cualquier NULL
+   CORRECTA: C) Rechazar esa identificación incompleta. La PK identifica de forma única y no nula cada fila. En una clave compuesta, todos sus componentes participan de esa identificación; NULL no significa un identificador válido desconocido.
+
+Q34 [M4] Una única tabla mezcla mascota y consulta, y no permite registrar una mascota antes de su primera consulta. ¿Qué anomalía ilustra ese diseño?
+   A) Una ventaja de repetir todos los datos
+   B) De inserción
+   C) Un cambio de base numérica
+   D) Solo de ordenamiento
+   CORRECTA: B) De inserción. El diseño liga dos hechos que pueden existir en momentos diferentes. Separar Mascota de Consulta permite registrar la mascota sin inventar un evento para completar la fila.
+
+Q35 [M5] Una veterinaria tiene mascotas y empleados, sin relación entre ellos. ¿Qué estructuras repetitivas son?
+   A) Indentadas
+   B) Paralelas
+   C) Transitivas
+   D) Ninguna
+   CORRECTA: B) Paralelas. Una al lado de la otra. Indentada sería cliente, pedido, artículo.
+
+Q36 [M5] Al bajar la FK en 1FN, ¿cuándo pasa a ser parte de la clave?
+   A) Siempre
+   B) Nunca
+   C) Cuando quedaría multivaluada
+   D) Cuando es numérica
+   CORRECTA: C) Cuando quedaría multivaluada. Si un valor de la nueva clave se asocia con varios de la FK, la FK entra en la clave.
+
+Q37 [M6] "Nombres de alumnos que cursaron Análisis I y aprobaron su final." La operación final es:
+   A) Unión
+   B) Intersección (Cursaron ∩ Aprobaron)
+   C) Producto cartesiano
+   D) Diferencia
+   CORRECTA: B) Intersección (Cursaron ∩ Aprobaron). Se calculan los dos conjuntos por separado y se intersecan (así lo resolvió el final 2024).
+
+Q38 [M6] La proyección π:
+   A) Ordena el resultado
+   B) Filtra filas
+   C) Combina tablas
+   D) Elige columnas y elimina filas duplicadas
+   CORRECTA: D) Elige columnas y elimina filas duplicadas. σ filtra filas; π elige columnas.
+
+Q39 [M6] Necesitás filtrar inscripciones por año, pero primero proyectaste una relación que ya no contiene año. ¿Qué problema aparece?
+   A) El filtro ya no puede referirse a esa columna en ese resultado
+   B) Toda proyección conserva todas las columnas
+   C) La selección cambia por sí sola los nombres
+   D) La proyección recrea automáticamente el año
+   CORRECTA: A) El filtro ya no puede referirse a esa columna en ese resultado. Cada operación recibe una relación con atributos definidos. Si eliminás año antes de necesitarlo, el filtro no puede evaluarse allí. Seleccioná antes o conservá el atributo hasta usarlo.
+
+Q40 [M6] Una persona cursó y otra persona con el mismo nombre aprobó. Si intersecás nombres primero, ¿qué error podés cometer?
+   A) Concluir que una misma persona cumplió ambos requisitos
+   B) Eliminar necesariamente todos los resultados
+   C) Conservar siempre la identidad por legajo
+   D) Convertir la intersección en una clave primaria
+   CORRECTA: A) Concluir que una misma persona cumplió ambos requisitos. El nombre compartido no demuestra identidad. Intersecá los identificadores de alumnos y proyectá nombres después de comprobar los dos requisitos sobre la misma persona.
+
+Q41 [M7] Para restar dos relaciones se requiere que:
+   A) Sean iguales
+   B) Sean compatibles con la unión
+   C) Tengan el mismo número de filas
+   D) Nada
+   CORRECTA: B) Sean compatibles con la unión. Diferencia, unión e intersección piden mismo grado y dominios compatibles.
+
+Q42 [M7] Para el producto cartesiano se requiere:
+   A) Que tengan la misma clave
+   B) Compatibilidad con la unión
+   C) Que sean iguales
+   D) Nada en particular
+   CORRECTA: D) Nada en particular. El producto combina cada fila de una con cada fila de otra, sin condiciones.
+
+Q43 [M7] "Artículos que no son del rubro Bazar." En álgebra se resuelve con:
+   A) π codArt(Artículo) − π codArt(Artículo ⨝ σ nombre='Bazar'(Rubro))
+   B) Artículo × Rubro
+   C) π codArt(Artículo) ∪ π codRubro(Rubro)
+   D) σ nombre='Bazar'(Rubro)
+   CORRECTA: A) π codArt(Artículo) − π codArt(Artículo ⨝ σ nombre='Bazar'(Rubro)). Todos menos los que sí son de Bazar. (También vale seleccionar nombre ≠ 'Bazar' tras la junta, si cada artículo tiene un solo rubro).
+
+Q44 [M7] Combinás alumnos e inscripciones sin exigir igualdad de legajo. ¿Qué riesgo tiene ese producto cartesiano?
+   A) Asociar alumnos con inscripciones ajenas
+   B) Impedir cualquier duplicación sin filtros
+   C) Cambiar la PK de cada tabla
+   D) Conservar automáticamente solo sus propias inscripciones
+   CORRECTA: A) Asociar alumnos con inscripciones ajenas. El producto combina cada fila con todas las de la otra relación. La condición por legajo es la que recupera asociaciones correspondientes; sin ella no estás siguiendo la relación del esquema.
+
+Q45 [M7] Querés todos los alumnos que no tienen ninguna aprobación registrada. ¿De qué conjunto debe partir una diferencia relacional?
+   A) Solo los nombres de docentes
+   B) Solo las notas menores que 6
+   C) Todos los legajos de Alumno
+   D) Solo quienes tienen algún Examen
+   CORRECTA: C) Todos los legajos de Alumno. Todos menos los que aprobaron incluye a quienes no tienen exámenes. Partir de Examen elimina a esas personas del universo y cambia el significado de la consulta.
+
+Q46 [M7] Policías asignados a más de una comisaría, en álgebra:
+   A) Junta natural con ≠
+   B) Producto cartesiano de la tabla con su alias y selección
+   C) Proyección de comisaría
+   D) Unión
+   CORRECTA: B) Producto cartesiano de la tabla con su alias y selección. Mismo legajo y distinta comisaría sobre R X R1.
+
+Q47 [M8] Artículos cuyo código comienza con LIB:
+   A) WHERE CodArt = 'LIB%'
+   B) WHERE CodArt LIKE '%LIB'
+   C) WHERE CodArt LIKE 'LIB%'
+   D) WHERE CodArt >= 'LIB'
+   CORRECTA: C) WHERE CodArt LIKE 'LIB%'. % = cualquier secuencia. '%LIB' sería "termina con". Ojo: 'LIB %' con espacio exigiría un espacio después de LIB.
+
+Q48 [M8] Clientes sin e-mail:
+   A) WHERE email = NULL
+   B) WHERE email IS NULL
+   C) WHERE email = ' '
+   D) WHERE email NOT LIKE '%'
+   CORRECTA: B) WHERE email IS NULL. El nulo no se compara con =: se usa IS NULL.
+
+Q49 [M8] Pedidos del año 2017:
+   A) WHERE fecha = 2017
+   B) WHERE YEAR = 2017
+   C) WHERE fecha LIKE 2017
+   D) WHERE fecha BETWEEN '01-01-2017' AND '31-12-2017'
+   CORRECTA: D) WHERE fecha BETWEEN '01-01-2017' AND '31-12-2017'. BETWEEN incluye los extremos. También sirve fecha > '31-12-2016' AND fecha < '01-01-2018'.
+
+Q50 [M8] Nombre y apellido en una sola columna separados por un espacio:
+   A) SELECT nombre + ' ' + apellido FROM cliente
+   B) SELECT nombre AND apellido FROM cliente
+   C) SELECT 'nombre' + ' ' + 'apellido' FROM cliente
+   D) SELECT nombre, apellido FROM cliente
+   CORRECTA: A) SELECT nombre + ' ' + apellido FROM cliente. Con comillas, 'nombre' es un texto literal, no la columna.
+
+Q51 [M8] Querés incluir todo 2023 y 2024 en una columna fecha-hora. ¿Qué intervalo evita perder el último día?
+   A) fecha>2025-01-01
+   B) fecha≥2023-01-01 y fecha<2025-01-01
+   C) Solo fecha=2024-12-31
+   D) fecha<2024-12-31 a medianoche
+   CORRECTA: B) fecha≥2023-01-01 y fecha<2025-01-01. El intervalo semiabierto incluye el inicio de 2023 y excluye el inicio de 2025. Así conserva todas las horas del último día de 2024 sin adivinar la precisión del tipo temporal.
+
+Q52 [M9] Alumnos que rindieron con la profesora X y nunca aprobaron con ella:
+   A) … WHERE E.profesor = 'X' AND E.nota < 6
+   B) … WHERE nota NOT IN (6)
+   C) … HAVING nota < 6
+   D) … WHERE E.profesor = 'X' AND A.legajo NOT IN (SELECT legajo FROM Examen WHERE profesor = 'X' AND nota >= 6)
+   CORRECTA: D) … WHERE E.profesor = 'X' AND A.legajo NOT IN (SELECT legajo FROM Examen WHERE profesor = 'X' AND nota >= 6). "Nunca aprobó" no es "tuvo una nota < 6": alguien pudo desaprobar y después aprobar. Hace falta NOT IN (o NOT EXISTS) sobre los aprobados.
+
+Q53 [M9] Hacés Alumno LEFT JOIN Examen por legajo, sin filtros posteriores. ¿Qué ocurre con un alumno sin exámenes?
+   A) Se inventa una nota cero
+   B) Aparece con NULL en las columnas de Examen
+   C) Se duplica según todas las materias existentes
+   D) Desaparece necesariamente
+   CORRECTA: B) Aparece con NULL en las columnas de Examen. LEFT JOIN conserva filas del lado izquierdo sin coincidencia y completa el otro lado con NULL. Un WHERE posterior sobre Examen puede eliminar esas filas si no admite los nulos.
+
+Q54 [M9] La subconsulta de NOT IN devuelve un NULL y no encuentra una igualdad con el valor buscado. ¿Por qué puede fallar la interpretación de “no aparece”?
+   A) El resultado puede ser desconocido y no pasar WHERE
+   B) NOT IN elimina todos los NULL del mundo
+   C) NULL siempre equivale a cero
+   D) La subconsulta se convierte en un INNER JOIN obligatorio
+   CORRECTA: A) El resultado puede ser desconocido y no pasar WHERE. La comparación con NULL puede producir desconocido. WHERE conserva verdadero, no desconocido. NOT EXISTS con una correlación adecuada expresa ausencia sin ese problema del conjunto devuelto por NOT IN.
+
+Q55 [M10] Para filtrar "alumnos con más de un 10" se usa:
+   A) GROUP BY legajo HAVING COUNT(*) > 1 (con WHERE nota = 10)
+   B) WHERE nota > 1
+   C) WHERE COUNT(*) > 1
+   D) ORDER BY nota
+   CORRECTA: A) GROUP BY legajo HAVING COUNT(*) > 1 (con WHERE nota = 10). WHERE no admite funciones de agregado: el conteo por grupo va en HAVING.
+
+Q56 [M10] Con GROUP BY, el SELECT puede incluir cualquier columna aunque no esté agrupada ni agregada.
+   A) Verdadero
+   B) Falso
+   CORRECTA: B) Falso. Solo columnas del GROUP BY o funciones de agregado.
+
+Q57 [M10] Algunas filas tienen email NULL. ¿Qué diferencia hay entre COUNT(*) y COUNT(email)?
+   A) El primero cuenta filas; el segundo emails no nulos
+   B) COUNT(email) cuenta solo los NULL
+   C) COUNT(*) cuenta columnas
+   D) Ambos excluyen siempre toda fila con cualquier NULL
+   CORRECTA: A) El primero cuenta filas; el segundo emails no nulos. COUNT(*) cuenta filas del grupo. COUNT(expresión) cuenta las filas donde esa expresión no es NULL. Una cadena vacía y NULL tampoco son necesariamente el mismo valor.
+
+Q58 [M10] Filtraste WHERE nota=10. ¿Por qué COUNT(DISTINCT nota)>1 no encuentra alumnos con varios dieces?
+   A) Porque DISTINCT siempre cuenta todas las filas
+   B) Porque el filtro deja también todas las otras notas
+   C) Porque entre esas filas hay un único valor de nota distinto
+   D) Porque COUNT no puede usarse con GROUP BY
+   CORRECTA: C) Porque entre esas filas hay un único valor de nota distinto. Después del filtro, las notas retenidas valen diez. DISTINCT reduce esos valores a uno aunque existan varios exámenes. Para contar esos exámenes usá COUNT(*) agrupado por alumno.
+
+Q59 [M10] Dos alumnos comparten nombre. Para contar sus exámenes por separado, ¿qué agrupación corresponde?
+   A) Solo por nombre
+   B) Por el total general de toda la tabla
+   C) Por legajo, conservando el nombre según las reglas del SELECT
+   D) Solo por nota
+   CORRECTA: C) Por legajo, conservando el nombre según las reglas del SELECT. El legajo identifica personas distintas. Agrupar solo por nombre fusionaría sus exámenes. Podés agrupar por legajo y nombre, o contar por legajo en una subconsulta y recuperar el nombre después.
+
+Q60 [M11] Dar de baja a los alumnos con más de 10 exámenes desaprobados entre 2023 y 2024:
+   A) DELETE FROM Alumno WHERE nota < 6
+   B) UPDATE Alumno SET estado = 'baja' WHERE legajo IN (SELECT legajo FROM Examen WHERE nota < 6 AND fecha BETWEEN … GROUP BY legajo HAVING COUNT(*) > 10)
+   C) UPDATE Alumno SET estado = 'baja' WHERE COUNT(nota < 6) > 10
+   D) UPDATE Examen SET estado = 'baja'
+   CORRECTA: B) UPDATE Alumno SET estado = 'baja' WHERE legajo IN (SELECT legajo FROM Examen WHERE nota < 6 AND fecha BETWEEN … GROUP BY legajo HAVING COUNT(*) > 10). UPDATE con subconsulta: el conteo va en HAVING dentro del SELECT. "Dar de baja" es cambiar un estado, no borrar.
+
+Q61 [M11] Un UPDATE sin cláusula WHERE modifica todas las filas de la tabla.
+   A) Verdadero
+   B) Falso
+   CORRECTA: A) Verdadero. Sin filtro, aplica a todas.
+
+Q62 [M11] Escribís INSERT con una lista explícita de columnas. ¿Cómo se relacionan con los valores de VALUES?
+   A) El SGBD ignora la lista de columnas
+   B) Por el nombre que sugiera cada texto
+   C) Por orden alfabético del valor
+   D) Por su posición en esa lista
+   CORRECTA: D) Por su posición en esa lista. El primer valor corresponde a la primera columna indicada y así sucesivamente. Tipos, restricciones y cantidad deben ser compatibles; no dependas del orden físico de todas las columnas si podés declararlas.
+
+Q63 [M11] Subir 30 % el total de los pedidos con envío caro. El costo está en ENVIO. ¿Cómo se conecta?
+   A) UPDATE pedido, envio
+   B) WHERE CodPedido IN (SELECT Pedido FROM envio WHERE …)
+   C) HAVING CostoEnvio > 50000
+   D) INSERT INTO pedido
+   CORRECTA: B) WHERE CodPedido IN (SELECT Pedido FROM envio WHERE …). El estándar acepta una sola tabla en UPDATE: la otra va por subselect.
+
+Q64 [M12] ¿Qué distingue DELETE FROM Tabla de DROP TABLE Tabla?
+   A) DROP solo actualiza un valor
+   B) Ambos conservan siempre toda la estructura y las filas
+   C) DELETE solo cambia nombres de columnas
+   D) DELETE elimina filas; DROP elimina la tabla como objeto
+   CORRECTA: D) DELETE elimina filas; DROP elimina la tabla como objeto. DELETE es una operación sobre filas y puede filtrarse con WHERE. DROP elimina la definición del objeto y sus datos según las reglas del SGBD. No son sustitutos para el mismo objetivo.
+
+Q65 [M12] Un alumno tiene exámenes y la FK está configurada para restringir el borrado del alumno. ¿Qué debe ocurrir al intentar eliminarlo?
+   A) Se cambia la nota para evitar el problema
+   B) Siempre se borran en cascada todos los exámenes
+   C) El SGBD debe impedir el borrado que viola esa referencia
+   D) La FK se convierte automáticamente en texto
+   CORRECTA: C) El SGBD debe impedir el borrado que viola esa referencia. La acción referencial configurada determina el comportamiento. Con restricción no se elimina un padre todavía referenciado. No supongas cascada si el esquema no la declara.
+
+Q66 [M12] Para impedir que se borren sucursales con empleados:
+   A) ON DELETE CASCADE
+   B) ON DELETE NO ACTION
+   C) ON DELETE SET NULL
+   D) NOT NULL
+   CORRECTA: B) ON DELETE NO ACTION. NO ACTION rechaza el borrado del padre con hijos.

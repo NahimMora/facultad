@@ -3,3 +3,6 @@
 Versiones en texto plano, pensadas para asistentes de IA:
 
 - IISW (final): https://nahimmora.github.io/facultad/guias/iisw-gpt.txt
+- BD (final): https://nahimmora.github.io/facultad/guias/bd-gpt.txt
+- CA (final): https://nahimmora.github.io/facultad/guias/ca-gpt.txt
+- SD1 (final): https://nahimmora.github.io/facultad/guias/sd1-gpt.txt

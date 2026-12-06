@@ -325,6 +325,10 @@ export const SUBJECTS: Subject[] = [
     focus: { examId: 'final', note: 'Regularizada. Hay apuntes, parciales, recuperatorio y 7 clases de SQL y álgebra grabadas.' },
     material: { apuntes: 11, parciales: 5, practica: 9, clases: 7, nota: 'Además: finales viejos (2022 a jul-2026, uno resuelto) del Drive de estudiantes.' },
     missing: [FINAL_FORMAT_MISSING, 'Programa u hoja de ruta (para confirmar el orden de los módulos)'],
+    links: [
+      { label: 'Guía visual del final: teoría, los 6 finales resueltos, práctica y simulacro', url: 'guias/bd.html' },
+      { label: 'Guía en texto para ChatGPT (pegale este link)', url: 'guias/bd-gpt.txt' },
+    ],
   },
   {
     id: 'sym',
@@ -397,12 +401,17 @@ export const SUBJECTS: Subject[] = [
       { id: 'p1', name: '1er parcial', kind: 'parcial', state: 'rendido', modules: ['t1', 't2', 't3', 't4', 't5'] },
       { id: 'tpi', name: 'TP integrador', kind: 'tp', state: 'entregado', modules: [] },
       { id: 'final', name: 'Final', kind: 'final', state: 'pendiente', modules: [], format: [
+        { text: 'Final 2025: 5 preguntas en Blackboard (un V/F, forma canónica, Karnaugh, contador JK y decodificador).', source: 'final 2025 (Drive)', sure: false },
         { text: 'Escrito práctico de 7 ejercicios: expresión → compuertas y tabla de verdad, forma canónica SOP, Karnaugh, sumador/restador, MUX 16:1 con MUX 4:1, señal de un flip-flop y contador con FF T.', source: 'temas de final de la cátedra (Drive)', sure: false },
       ] },
     ],
     focus: { examId: 'final', note: 'Regularizada. Hay apuntes de casi todos los temas, guías, TP de ejercitación y TP integrador.' },
     material: { apuntes: 10, parciales: 1, practica: 13, clases: 1, nota: 'Además: finales 2023 (con resolución) y 2025 del Drive de estudiantes.' },
-    missing: [FINAL_FORMAT_MISSING, 'Enunciado del 2º parcial (si hubo)'],
+    missing: [FINAL_FORMAT_MISSING],
+    links: [
+      { label: 'Guía visual del final: 11 temas, 22 exámenes resueltos, práctica y simulacro', url: 'guias/sd1.html' },
+      { label: 'Guía en texto para ChatGPT (pegale este link)', url: 'guias/sd1-gpt.txt' },
+    ],
   },
   {
     id: 'ca',
@@ -436,6 +445,10 @@ export const SUBJECTS: Subject[] = [
     focus: { examId: 'final', note: 'Regularizada. Hay apuntes de los módulos 1 a 7, clases grabadas de los módulos 3 a 7 y el TP integrador.' },
     material: { apuntes: 10, parciales: 0, practica: 2, clases: 5, nota: 'Además: final 2023 y julio 2025 del Drive de estudiantes.' },
     missing: ['Formato del final actual (los de 2023 y 2025 fueron distintos)', 'Tres preguntas no recordadas en el registro del final anterior: solo hay 22 de 25 temas documentados'],
+    links: [
+      { label: 'Guía visual del final: teoría, finales y parciales resueltos, scripts y simulacro', url: 'guias/ca.html' },
+      { label: 'Guía en texto para ChatGPT (pegale este link)', url: 'guias/ca-gpt.txt' },
+    ],
   },
   {
     id: 'am2',
