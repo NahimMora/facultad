@@ -6,8 +6,8 @@ test('calendario: fechas exactas y registro diario de materias que persiste al c
   await expect(page.getByRole('heading',{name:'Tu calendario de estudio',exact:true})).toBeVisible();
   expect(await page.locator('.calendar-day').first().evaluate(e=>e.getBoundingClientRect().width)).toBeGreaterThanOrEqual(44);
   await expect(page.locator('.calendar-agenda [data-calendar-exam]')).toHaveCount(7);
-  await expect(page.locator('.calendar-agenda .calendar-registered')).toHaveCount(4);
-  await expect(page.locator('.calendar-agenda .calendar-pending')).toHaveCount(2);
+  await expect(page.locator('.calendar-agenda .calendar-registered')).toHaveCount(5);
+  await expect(page.locator('.calendar-agenda .calendar-pending')).toHaveCount(1);
   await expect(page.locator('.calendar-agenda [data-calendar-exam="pye-recu-2026"]')).toContainText('Horario no informado');
   await expect(page.locator('.calendar-agenda [data-calendar-exam="am2-final-2026"]')).toContainText('18:00 a 20:00');
   await expect(page.locator('.calendar-agenda [data-calendar-exam="am2-final-2026"]')).toContainText('equivalencias');
