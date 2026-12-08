@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CALENDAR_EXAMS, DAILY_STUDY_HOURS, DIARY_SUBJECTS, calendarSubject, examStudyUrl, type CalendarExam } from '../content/examCalendar';
+import { CALENDAR_EXAMS, DAILY_STUDY_HOURS, DIARY_SUBJECTS, calendarSubject, examSubjects, examStudyUrl, type CalendarExam } from '../content/examCalendar';
 import { adjacentMonth, diaryKey, emptyStudyDay, fullDayLabel, hasStudyEntry, localISODate, monthCells, monthLabel, validDiary, type StudyDay, type StudyDiary } from '../lib/studyCalendar';
 import { load, save } from '../lib/storage';
 import { dateLabel } from '../lib/plan';
@@ -18,7 +18,7 @@ export function CalendarPage() {
   const dayHeading=useRef<HTMLHeadingElement>(null);
   const day=diary[selected]??emptyStudyDay();
   const events=CALENDAR_EXAMS.filter(e=>e.date===selected);
-  const core=DIARY_SUBJECTS.filter(s=>CALENDAR_EXAMS.some(e=>e.subject===s.id));
+  const core=DIARY_SUBJECTS.filter(s=>examSubjects.includes(s.id));
   const others=DIARY_SUBJECTS.filter(s=>!core.some(c=>c.id===s.id));
   const entries=Object.entries(diary).filter(([date])=>date.startsWith(month));
   const hours=entries.reduce((sum,[,d])=>sum+(d.hours??0),0);
@@ -70,7 +70,7 @@ export function CalendarPage() {
         {cleared&&<button className="btn small" onClick={undo}>Restaurar registro del {dateLabel(cleared.date)}</button>}
       </section>
     </div>
-    <section className="calendar-agenda" aria-labelledby="calendar-agenda-title"><h2 id="calendar-agenda-title">Tus fechas de examen</h2><p className="hint">Fechas y estados que confirmaste. AM II, BD y SD I son prioritarias porque destraban correlativas.</p><ol>{CALENDAR_EXAMS.map(exam=><li key={exam.id}><ExamCard exam={exam} onSelect={()=>selectDay(exam.date,true)}/></li>)}</ol></section>
+    <section className="calendar-agenda" aria-labelledby="calendar-agenda-title"><h2 id="calendar-agenda-title">Tus fechas de examen</h2><p className="hint">Fechas y estados que confirmaste. BD y SD I son prioritarias porque destraban correlativas. AM II pasa a febrero: falta la fecha de mesa.</p><ol>{CALENDAR_EXAMS.map(exam=><li key={exam.id}><ExamCard exam={exam} onSelect={()=>selectDay(exam.date,true)}/></li>)}</ol></section>
     <p className="hint">El registro diario es independiente de las respuestas de práctica y de tu checklist por tema. <Link to="/plan">Abrir checklist por materia</Link>.</p>
   </div>;
 }

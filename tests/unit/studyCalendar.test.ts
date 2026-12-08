@@ -3,12 +3,12 @@ import { CALENDAR_EXAMS, DAILY_STUDY_HOURS, examStudyUrl } from '../../src/conte
 import { adjacentMonth, hasStudyEntry, localISODate, monthCells, validDiary } from '../../src/lib/studyCalendar';
 
 describe('calendario confirmado y registro diario',()=>{
-  it('distingue seis finales, cinco inscriptos, uno pendiente y un recuperatorio sin horario inventado',()=>{
-    expect(CALENDAR_EXAMS.filter(e=>e.kind==='final')).toHaveLength(6);
+  it('distingue cinco finales, todos inscriptos, y un recuperatorio sin horario inventado',()=>{
+    expect(CALENDAR_EXAMS.filter(e=>e.kind==='final')).toHaveLength(5);
     expect(CALENDAR_EXAMS.filter(e=>e.registration==='registered')).toHaveLength(5);
-    expect(CALENDAR_EXAMS.filter(e=>e.registration==='pending').map(e=>[e.subject,e.pendingReason])).toEqual([['am2','Trámite de equivalencias']]);
+    expect(CALENDAR_EXAMS.filter(e=>e.registration==='pending')).toEqual([]);
     expect(CALENDAR_EXAMS.map(e=>[e.date,e.start,e.end])).toEqual([
-      ['2026-11-30',undefined,undefined],['2026-12-02','19:00','21:00'],['2026-12-03','19:00','21:00'],['2026-12-09','18:00','20:00'],['2026-12-11','18:00','20:00'],['2026-12-14','19:00','21:00'],['2026-12-17','19:00','21:00'],
+      ['2026-11-30',undefined,undefined],['2026-12-02','19:00','21:00'],['2026-12-03','19:00','21:00'],['2026-12-11','18:00','20:00'],['2026-12-14','19:00','21:00'],['2026-12-17','19:00','21:00'],
     ]);
     expect(examStudyUrl(CALENDAR_EXAMS[0])).toBe('/m/pye/recuperatorio');
     expect(DAILY_STUDY_HOURS).toBe(4);
