@@ -46,13 +46,9 @@ Lo que enseñan las correcciones:
 
 ### Final del 3 de julio de 2026 — El más nuevo del Drive. Se aprueba con el 60 % de cada punto.
 
-[1a] (tema: m2) CONSIGNA: Una empresa de servicios tiene sucursales y quiere registrarlas junto con sus empleados.
-- De cada sucursal: código, domicilio, tipo (código y descripción) y la zona donde está.
-- De cada zona: código, nombre, código postal y una descripción de las calles que la limitan. Puede tener varias sucursales.
-- De cada empleado: legajo, nombre, apellido, edad y domicilio. Trabaja en una sola sucursal.
-- De su puesto: código, descripción y salario. Un puesto lo pueden ocupar varios empleados.
-- Cada empleado puede tener varias habilidades (código y descripción) y una habilidad la pueden tener varios.
-Hacé el DER normalizado.
+[1a] (tema: m2) CONSIGNA: Una empresa de servicios tiene varias sucursales. De cada sucursal se guarda el código, el domicilio, el tipo de sucursal y la zona a la que pertenece. De las zonas interesa el código, el nombre, el código postal y una descripción de las calles que la limitan. Cada tipo de sucursal tiene un código único y una descripción.
+En cada sucursal trabajan varios empleados, pero cada empleado puede estar asignado a una sola sucursal. De los empleados se registra legajo, nombre, apellido, edad y domicilio. Cada empleado ocupa un puesto en la empresa, y cada puesto tiene código, descripción y salario. Además, cada empleado puede tener distintas habilidades, por ejemplo recepcionista o traductor de portugués. Cada habilidad tiene un código único y una descripción.
+Hacé el DER normalizado, indicando entidades, relaciones, cardinalidades, claves primarias, foráneas y principales atributos. Si hace falta, agregá supuestos que no contradigan el enunciado.
 RESPUESTA: [Dibujo: DER: empresa de servicios. ZONA (*cod_zona, nombre, cod_postal, desc_calles); SUCURSAL (*cod_suc, domicilio, cod_tipo(fk), cod_zona(fk)); TIPO_SUCURSAL (*cod_tipo, descripcion); PUESTO (*cod_puesto, descripcion, salario); EMPLEADO (*legajo, nombre, apellido, edad, domicilio, cod_suc(fk), cod_puesto(fk)); EMPLEADO_HABILIDAD (*legajo(fk), *cod_hab(fk)); HABILIDAD (*cod_hab, descripcion)]
 Cómo se piensa:
 - Todo lo que viene como "código y descripción" es entidad aparte: TIPO, ZONA, PUESTO, HABILIDAD.
@@ -174,12 +170,10 @@ Se borra de VIAJE, no de CLIENTE. Las dos condiciones van con AND.
 
 ### Final de diciembre de 2025 — VTV, carreras y e-commerce. 60 % de cada punto.
 
-[1a] (tema: m2) CONSIGNA: Plantas de verificación vehicular (VTV):
-- Una persona (DNI, nombre, apellido, fecha de nacimiento, correo) puede tener varios vehículos (patente, año de patentamiento, número de motor y de chasis), y un vehículo puede ser de varias personas.
-- De cada planta: código, nombre, domicilio, teléfono y horario.
-- De cada inspector: legajo, nombre, apellido, fecha de ingreso y categoría actual (código, nombre y sueldo). Trabaja en una única planta.
-- De cada examen: número, fecha, kilometraje, resultado (código y descripción) y, si corresponde, fecha de vencimiento. Es de un vehículo, lo hace un inspector y se hace en una planta.
-Hacé el DER normalizado.
+[1a] (tema: m2) CONSIGNA: Plantas de verificación técnica vehicular (VTV). Una persona (DNI, nombre, apellido, fecha de nacimiento y correo) puede tener varios vehículos (patente, año de patentamiento, número de motor y número de chasis), y un vehículo puede ser de varias personas.
+De cada planta se registra código, nombre, domicilio, teléfono y horario. De cada inspector, legajo, nombre, apellido, fecha de ingreso y su categoría actual (código, nombre y sueldo); trabaja en una única planta.
+De cada examen se guarda número, fecha, kilometraje, resultado (código y descripción) y, si corresponde, fecha de vencimiento. Cada examen es de un vehículo, lo hace un inspector y se realiza en una planta.
+Hacé el DER normalizado, indicando entidades, relaciones, cardinalidades, claves primarias, foráneas y principales atributos. Si hace falta, agregá supuestos que no contradigan el enunciado.
 RESPUESTA: [Dibujo: DER: plantas de verificación técnica vehicular. PERSONA (*dni, nombre, apellido, fecha_nac, correo); PERSONA_VEHICULO (*dni(fk), *patente(fk)); VEHICULO (*patente, año_patentamiento, nro_motor, nro_chasis); CATEGORIA (*cod_cat, nombre, sueldo); RESULTADO (*cod_res, descripcion); EXAMEN_VTV (*nro_examen, fecha, km, ? fecha_vto, patente(fk), cod_res(fk), legajo(fk), cod_planta(fk)); INSPECTOR (*legajo, nombre, apellido, fecha_ingreso, cod_cat(fk), cod_planta(fk)); PLANTA (*cod_planta, nombre, domicilio, telefono, horario)]
 Cómo se piensa:
 - Persona ↔ vehículo es N:M: asociativa con clave (dni, patente).
@@ -296,13 +290,12 @@ En UPDATE va una sola tabla: la otra entra por subselect.
 
 ### Final de diciembre de 2024 — Farmacias, hospitales y teatros. 60 % de cada punto.
 
-[1a] (tema: m3) CONSIGNA: Cadena de farmacias con sucursales en varias ciudades:
-- De cada sucursal: número, nombre, dirección y la ciudad (código y nombre) donde está.
-- De cada empleado: legajo, DNI, nombre, apellido, fecha de ingreso, calle y número.
-- Un empleado puede trabajar en distintas sucursales a lo largo del tiempo, e incluso volver a la misma: se guarda fecha desde y hasta.
-- De cada medicamento: código, nombre comercial, precio, laboratorio y marca (código y nombre). Cada sucursal tiene su stock.
-- De cada laboratorio: código, nombre, dirección, teléfono, email y contacto.
-Hacé el DER normalizado.
+[1a] (tema: m3) CONSIGNA: Te contratan para diseñar la base de datos de una cadena de farmacias.
+Las sucursales están distribuidas en distintas ciudades, pero cada sucursal está en una sola ciudad. De estas ciudades se conoce su código y su nombre. Cada sucursal tiene un número que la identifica, un nombre y su dirección. Cada ciudad tiene un código de ciudad y una descripción. En cada ciudad puede haber varias sucursales.
+De los empleados de cada sucursal hay que conocer legajo, DNI, nombre, apellido, fecha de ingreso a la empresa y dirección (solo interesan calle y número). Interesa saber qué empleado fue asignado a cada sucursal, con las fechas de asignación y de desasignación. Tené en cuenta que el mismo empleado puede ser asignado a la misma sucursal varias veces.
+Cada medicamento puede venderse en varias sucursales y cada sucursal puede vender varios medicamentos. Es imprescindible conocer el stock de cada medicamento en cada sucursal.
+De cada medicamento se guarda su código, nombre comercial, precio, el laboratorio al que pertenece y la marca. Interesa mantener los datos de cada laboratorio para poder contactarlo cuando haga falta (código, nombre, dirección, teléfono, email y nombre del contacto). De las marcas de los medicamentos se registran el código y el nombre de la marca.
+Hacé el DER normalizado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos. Si hace falta, agregá supuestos que no contradigan el enunciado.
 RESPUESTA: [Dibujo: DER: cadena de farmacias. EMPLEADO (*legajo, dni, nombre, apellido, fecha_ingreso, calle, numero); ASIGNACION (*legajo(fk), *nro_suc(fk), *fecha_desde, fecha_hasta); SUCURSAL (*nro_suc, nombre, direccion, cod_ciudad(fk)); CIUDAD (*cod_ciudad, nombre); LABORATORIO (*cod_lab, nombre, direccion, telefono, email, contacto); MEDICAMENTO (*cod_med, nombre_comercial, precio, cod_lab(fk), cod_marca(fk)); SUCURSAL_MEDIC (*nro_suc(fk), *cod_med(fk), stock); MARCA (*cod_marca, nombre)]
 Cómo se piensa:
 - "Puede volver a la misma sucursal" obliga a poner fecha_desde en la clave. Sin eso, (legajo, sucursal) se repetiría.
@@ -417,12 +410,11 @@ HAVING COUNT(e.CodEspec) > 5;
 
 ### Final "trekking" (2024) — Corregido con 10: la resolución manuscrita está en el Drive. Acá van las mismas soluciones, redibujadas.
 
-[1a] (tema: m2) CONSIGNA: Empresa de trekking:
-- De cada ruta: código, nombre, duración y nivel de dificultad (código y descripción).
-- De cada guía: matrícula, nombre, apellido, domicilio, email y WhatsApp. Todos están capacitados para todos los paseos.
-- Cada ruta necesita ciertos equipos: código, nombre, descripción y cantidad disponible.
-- Cada equipo se compra a un solo proveedor: CUIT, nombre, domicilio, teléfono y email.
-Hacé el DER normalizado.
+[1a] (tema: m2) CONSIGNA: Hay que diseñar la base de datos de una empresa que vende paseos (también llamados "rutas") de trekking. La empresa ofrece distintas rutas. Cada ruta se identifica con un código único y tiene nombre, duración y nivel de dificultad. Las dificultades están codificadas (por ejemplo "baja", "media", "nivel experto").
+La empresa cuenta con un conjunto de guías, que están capacitados para hacer todos los paseos. De los guías se conoce matrícula, nombre y apellido, domicilio, email y WhatsApp.
+Cada paseo necesita distintos equipos, y se quiere registrar qué equipos hacen falta para cada ruta. Cada equipo se identifica con un código único y tiene nombre, descripción y cantidad disponible. Cada equipo puede usarse en una o más rutas.
+Los equipos se compran a proveedores. Cada proveedor vende varios equipos, pero un equipo dado lo vende un solo proveedor. De los proveedores conocemos CUIT, nombre, domicilio, teléfono y email.
+Hacé el DER normalizado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos. Si hace falta, agregá supuestos que no contradigan el enunciado.
 RESPUESTA: [Dibujo: DER: trekking. NIVEL_DIFICULTAD (*cod_dif, descripcion); RUTA (*cod_ruta, nombre, duracion, cod_dif(fk)); PASEO_GUIA (*matricula(fk), *cod_ruta(fk), *fecha); GUIA (*matricula, nombre, apellido, domicilio, email, whatsapp); EQUIPO_RUTA (*cod_ruta(fk), *cod_equipo(fk)); EQUIPO (*cod_equipo, nombre, descripcion, cant_disponible, cuit(fk)); PROVEEDOR (*cuit, nombre, domicilio, telefono, email)]
 Cómo se piensa:
 - Que todos puedan guiar todo no es una relación para guardar. PASEO_GUIA registra quién guió qué ruta y qué día: en el examen se agregó como supuesto escrito.
@@ -542,11 +534,10 @@ WHERE Legajo IN (
 
 ### Modelo de final resuelto por la cátedra (dic. 2022) — La solución oficial está en el Drive. Incluye la variante del otro modelo.
 
-[1a] (tema: m3) CONSIGNA: Asociación de lucha contra el mal de Chagas:
-- Se registra el historial de tratamientos de cada paciente y las clínicas donde se atendió, con fecha desde y hasta.
-- De cada paciente: DNI, nombre, apellido, fecha de nacimiento, teléfono, localidad (código y nombre) y médico de cabecera (matrícula, nombre, apellido y teléfono).
-- De cada clínica: código, nombre, dirección y localidad.
-Hacé el DER normalizado.
+[1a] (tema: m3) CONSIGNA: La asociación argentina de lucha contra el mal de Chagas quiere llevar registro de sus asociados y del historial de los tratamientos que recibieron. También interesa conocer las clínicas en que se atendió cada paciente, desde qué fecha y hasta qué fecha.
+De los pacientes interesan DNI, nombre, apellido, fecha de nacimiento, teléfono, código y nombre de la localidad, y la matrícula de su médico de cabecera, con nombre, apellido y teléfono de contacto del médico.
+De las clínicas se guardan código de clínica, nombre, dirección y los datos de la localidad en que se encuentra.
+Hacé el DER normalizado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos.
 RESPUESTA: [Dibujo: DER: asociación contra el mal de Chagas. MEDICO (*matricula, nombre, apellido, telefono); PACIENTE (*dni, nombre, apellido, fecha_nac, telefono, cod_loc(fk), matricula(fk)); ATENCION (*dni(fk), *cod_clinica(fk), *fecha_desde, fecha_hasta); CLINICA (*cod_clinica, nombre, direccion, cod_loc(fk)); LOCALIDAD (*cod_loc, nombre); HISTORIAL_TRAT (*dni(fk), *cod_trat(fk), *fecha_inicio, fecha_fin); TRATAMIENTO (*cod_trat, descripcion)]
 Cómo se piensa:
 - Las dos palabras que generan asociativas: "historial" y "desde / hasta".
@@ -676,12 +667,11 @@ RESPUESTA: NOT NULL obliga a cargar el dato. ON DELETE NO ACTION impide borrar l
 
 ### "Ejemplo final" (conflictos bélicos) — Cambia el DER; la normalización y las consultas son las del modelo 2022.
 
-[1a] (tema: m3) CONSIGNA: - De cada conflicto: código, nombre y causa (código y descripción).
-- De cada país que participa, la fecha de entrada. Puede salir y volver a entrar.
-- De cada soldado: código, documento, nombre, edad y rango (código y nombre).
-- Cada participación de un soldado en un conflicto, desde y hasta. En una fecha solo ingresa a un conflicto.
-- Las condecoraciones que recibió y cuándo.
-Hacé el DER normalizado.
+[1a] (tema: m3) CONSIGNA: Una organización internacional quiere hacer un seguimiento de los conflictos bélicos de los siglos XX y XXI. Todo conflicto se identifica con un código único y tiene un nombre y una causa que lo provoca (código y nombre de la causa). La causa tiene que estar codificada.
+Para cada conflicto se quieren guardar los países que afecta y la fecha de entrada de cada país al conflicto. Cada país puede ingresar al mismo conflicto más de una vez.
+De los soldados que intervienen se registran código único de soldado, número de documento, nombre, edad y rango actual (coronel, general, etc.). Todos los rangos tienen que estar codificados. Además se pide saber en qué conflictos participó cada soldado, desde qué fecha y hasta qué fecha. Tené en cuenta que un soldado pudo ingresar varias veces al mismo conflicto y también luchar en varios conflictos distintos, pero en una fecha determinada solo puede ingresar a un conflicto.
+Algunos soldados recibieron condecoraciones (cada soldado puede tener varias o ninguna). Hay que registrar qué condecoraciones se otorgaron a qué soldado y en qué fecha. Las condecoraciones también están codificadas y tienen una descripción, por ejemplo código 1 = "Mérito al valor".
+Hacé el DER normalizado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos.
 RESPUESTA: [Dibujo: DER: conflictos bélicos. CAUSA (*cod_causa, descripcion); CONFLICTO (*cod_conf, nombre, cod_causa(fk)); PAIS_CONFLICTO (*cod_pais(fk), *cod_conf(fk), *fecha_entrada); PAIS (*cod_pais, nombre); PARTICIPACION (*cod_sold(fk), *fecha_desde, fecha_hasta, cod_conf(fk)); SOLDADO (*cod_sold, nro_doc, nombre, edad, cod_rango(fk)); RANGO (*cod_rango, nombre); SOLDADO_CONDEC (*cod_sold(fk), *cod_condec(fk), *fecha); CONDECORACION (*cod_condec, nombre)]
 Cómo se piensa:
 - El país puede reingresar: fecha_entrada en la clave.
@@ -693,7 +683,6 @@ CodVajilla, DescripVajilla, CodMarca, NombreMarca, PrecioVajilla, CodArticulo, D
 - Cada vajilla es de una sola marca y tiene una descripción y un precio.
 - Cada vajilla tiene varios artículos, en cierta cantidad de cada uno.
 - Cada artículo tiene una descripción.
-Antes de mirar: ¿en qué tabla va CantArtVajilla?
 RESPUESTA: 0FN
 Dominante: CodVajilla. Una vajilla tiene varios artículos.
 - *CodVajilla
