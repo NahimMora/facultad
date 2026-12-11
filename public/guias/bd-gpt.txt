@@ -46,16 +46,16 @@ Lo que enseñan las correcciones:
 
 ### Final del 3 de julio de 2026 — El más nuevo del Drive. Se aprueba con el 60 % de cada punto.
 
-[1a] (tema: m2) CONSIGNA: Una empresa de servicios tiene varias sucursales. De cada sucursal se guarda el código, el domicilio, el tipo de sucursal y la zona a la que pertenece. De las zonas interesa el código, el nombre, el código postal y una descripción de las calles que la limitan. Cada tipo de sucursal tiene un código único y una descripción.
-En cada sucursal trabajan varios empleados, pero cada empleado puede estar asignado a una sola sucursal. De los empleados se registra legajo, nombre, apellido, edad y domicilio. Cada empleado ocupa un puesto en la empresa, y cada puesto tiene código, descripción y salario. Además, cada empleado puede tener distintas habilidades, por ejemplo recepcionista o traductor de portugués. Cada habilidad tiene un código único y una descripción.
-Hacé el DER normalizado, indicando entidades, relaciones, cardinalidades, claves primarias, foráneas y principales atributos. Si hace falta, agregá supuestos que no contradigan el enunciado.
+[1a] (tema: m2) CONSIGNA: a) Realice el DER NORMALIZADO para el siguiente enunciado, indicando entidades, relaciones, cardinalidades, claves primarias, foráneas y principales atributos. Si lo considera necesario, puede agregar supuestos que no contradigan el enunciado.
+Una empresa de servicios cuenta con varias sucursales. De las sucursales se registra código, domicilio, tipo de sucursal y zona a la que pertenece. De las zonas interesa conocer su código, nombre, código postal y descripción de las calles que la limitan. Del tipo de sucursal se guarda un código único y una descripción.
+En cada sucursal trabajan varios empleados, pero cada empleado puede estar asignado a una sola sucursal. En cuanto a los empleados, se registra su legajo, nombre, apellido, edad y domicilio. Cada empleado ocupa un puesto en la empresa. Cada puesto tiene un código, descripción y salario. A su vez, cada empleado puede poseer diversas habilidades, por ejemplo: recepcionista, traductor de portugués, etc. Cada habilidad tiene un código único y una descripción.
 RESPUESTA: [Dibujo: DER: empresa de servicios. ZONA (*cod_zona, nombre, cod_postal, desc_calles); SUCURSAL (*cod_suc, domicilio, cod_tipo(fk), cod_zona(fk)); TIPO_SUCURSAL (*cod_tipo, descripcion); PUESTO (*cod_puesto, descripcion, salario); EMPLEADO (*legajo, nombre, apellido, edad, domicilio, cod_suc(fk), cod_puesto(fk)); EMPLEADO_HABILIDAD (*legajo(fk), *cod_hab(fk)); HABILIDAD (*cod_hab, descripcion)]
 Cómo se piensa:
 - Todo lo que viene como "código y descripción" es entidad aparte: TIPO, ZONA, PUESTO, HABILIDAD.
 - Empleado ↔ habilidad es N:M: aparece la asociativa (naranja) con clave compuesta.
 - El salario va en PUESTO, porque depende del puesto y no de la persona.
 
-[1b] (tema: m4) CONSIGNA: Llevá a 3FN, justificando cada paso (sin explicación está todo mal):
+[1b] (tema: m4) CONSIGNA: b) Normalizar en 3FN la siguiente estructura de datos que corresponde a una empresa de servicios de internet. Deben estar explicados todos los pasos intermedios. Sin explicación se considera todo el ejercicio mal.
 Nro_reclamo, Fecha_reclamo, Cod_cliente, Nombre_cliente, Apellido_cliente, Saldo_cliente, Cod_servicio, Descrip_servicio, Fecha_estimada_soluc
 - Nro_reclamo → Fecha_reclamo, Cod_cliente
 - Cod_cliente → Nombre_cliente, Apellido_cliente, Saldo_cliente
@@ -124,7 +124,7 @@ se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de ot
 - VIAJE (codpaq FK, nrocli FK, fecha)
 - CIUDAD (cod_ciudad, nombre_ciudad)
 
-[2a] (tema: m7) CONSIGNA: Álgebra. Paquetes (descripción, operador y precio) que no fueron adquiridos ni en 2025 ni en 2026.
+[2a] (tema: m7) CONSIGNA: a) Mostrar los paquetes —descripción, operador y precio— que no fueron adquiridos en los dos últimos años, es decir, 2025 ni 2026.
 RESPUESTA: R1 ← σ[fecha >= 01/01/2025, ^, fecha <= 31/12/2026] (VIAJE)
 Los viajes prohibidos.
 R2 ← π[codpaq] (PAQUETE) − π[codpaq] (R1)
@@ -132,7 +132,7 @@ Todos menos los que sí se vendieron. Las dos partes con la misma columna.
 π[descripcion, operador, precio] (PAQUETE |x|[PAQUETE.codpaq = R2.codpaq]  R2)
 Recién ahora recupero los datos.
 
-[2b] (tema: m6) CONSIGNA: Álgebra. Clientes (número, nombre y mail) que compraron paquetes que incluyen Florencia o Madrid.
+[2b] (tema: m6) CONSIGNA: b) Mostrar los datos de los clientes —nro, nombre y mail— que han comprado paquetes que incluyan las ciudades de Florencia o Madrid (nombre_ciudad).
 RESPUESTA: R1 ← σ[nombre_ciudad = "Florencia", v, nombre_ciudad = "Madrid"] (CIUDAD)
 Filtro primero: la tabla queda chiquita.
 R2 ← ITINERARIO |x|[ITINERARIO.cod_ciudad = R1.cod_ciudad]  R1
@@ -141,7 +141,7 @@ R3 ← VIAJE |x|[VIAJE.codpaq = R2.codpaq]  R2
 Quiénes los compraron.
 π[CLIENTE.nrocli, nombre, email] (CLIENTE |x|[CLIENTE.nrocli = R3.nrocli]  R3)
 
-[2c] (tema: m10) CONSIGNA: SQL. Paquetes adquiridos en 2026 por más de 50 clientes: código, descripción, precio y la cantidad de clientes.
+[2c] (tema: m10) CONSIGNA: c) Por cada paquete que fue adquirido en el año 2026 por más de 50 clientes, mostrar su código, descripción, precio y cantidad de clientes que lo compraron en ese año.
 RESPUESTA: SELECT p.codpaq, p.descripcion, p.precio,
        COUNT(DISTINCT v.nrocli) AS cantidad
 FROM paquete p
@@ -151,7 +151,7 @@ GROUP BY p.codpaq, p.descripcion, p.precio
 HAVING COUNT(DISTINCT v.nrocli) > 50;
 El año es condición de fila (WHERE). "Más de 50" es condición de grupo (HAVING). Va DISTINCT porque un cliente puede comprar el mismo paquete dos veces.
 
-[2d] (tema: m9) CONSIGNA: SQL. Clientes que nunca viajaron a París, resuelto con subselect.
+[2d] (tema: m9) CONSIGNA: d) Mostrar todos los datos de los clientes que nunca viajaron a París (nombre_ciudad). Resolver empleando subselect.
 RESPUESTA: SELECT *
 FROM cliente
 WHERE nrocli NOT IN (
@@ -162,7 +162,7 @@ WHERE nrocli NOT IN (
   WHERE c.nombre_ciudad = 'París');
 Adentro: los que sí viajaron a París. Afuera: todos los que no están en esa lista, incluso los que nunca compraron nada.
 
-[2e] (tema: m11) CONSIGNA: SQL. Dar de baja el viaje del cliente 12345 del 25/08/2026.
+[2e] (tema: m11) CONSIGNA: e) Dar de baja el viaje reservado por el cliente con número de cliente 12345 para la fecha 25/08/2026.
 RESPUESTA: DELETE FROM viaje
 WHERE nrocli = 12345
   AND fecha = '2026-08-25';
@@ -170,7 +170,8 @@ Se borra de VIAJE, no de CLIENTE. Las dos condiciones van con AND.
 
 ### Final de diciembre de 2025 — VTV, carreras y e-commerce. 60 % de cada punto.
 
-[1a] (tema: m2) CONSIGNA: Plantas de verificación técnica vehicular (VTV). Una persona (DNI, nombre, apellido, fecha de nacimiento y correo) puede tener varios vehículos (patente, año de patentamiento, número de motor y número de chasis), y un vehículo puede ser de varias personas.
+[1a] (tema: m2) CONSIGNA: Este enunciado está reconstruido: el texto original no está en el Drive. Puede no coincidir palabra por palabra con el examen.
+Plantas de verificación técnica vehicular (VTV). Una persona (DNI, nombre, apellido, fecha de nacimiento y correo) puede tener varios vehículos (patente, año de patentamiento, número de motor y número de chasis), y un vehículo puede ser de varias personas.
 De cada planta se registra código, nombre, domicilio, teléfono y horario. De cada inspector, legajo, nombre, apellido, fecha de ingreso y su categoría actual (código, nombre y sueldo); trabaja en una única planta.
 De cada examen se guarda número, fecha, kilometraje, resultado (código y descripción) y, si corresponde, fecha de vencimiento. Cada examen es de un vehículo, lo hace un inspector y se realiza en una planta.
 Hacé el DER normalizado, indicando entidades, relaciones, cardinalidades, claves primarias, foráneas y principales atributos. Si hace falta, agregá supuestos que no contradigan el enunciado.
@@ -290,18 +291,18 @@ En UPDATE va una sola tabla: la otra entra por subselect.
 
 ### Final de diciembre de 2024 — Farmacias, hospitales y teatros. 60 % de cada punto.
 
-[1a] (tema: m3) CONSIGNA: Te contratan para diseñar la base de datos de una cadena de farmacias.
-Las sucursales están distribuidas en distintas ciudades, pero cada sucursal está en una sola ciudad. De estas ciudades se conoce su código y su nombre. Cada sucursal tiene un número que la identifica, un nombre y su dirección. Cada ciudad tiene un código de ciudad y una descripción. En cada ciudad puede haber varias sucursales.
-De los empleados de cada sucursal hay que conocer legajo, DNI, nombre, apellido, fecha de ingreso a la empresa y dirección (solo interesan calle y número). Interesa saber qué empleado fue asignado a cada sucursal, con las fechas de asignación y de desasignación. Tené en cuenta que el mismo empleado puede ser asignado a la misma sucursal varias veces.
+[1a] (tema: m3) CONSIGNA: 1) Realizar el DER NORMALIZADO para el siguiente enunciado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos. Si es necesario, adicionar supuestos que no contradigan el enunciado.
+Suponga que usted ha sido contratado con el motivo de diseñar una base de datos para una cadena de farmacias.
+Las sucursales se encuentran distribuidas en diferentes ciudades. Pero cada sucursal está en una sola ciudad. De estas ciudades se conoce su código y su nombre. Cada sucursal tiene un número para identificarla, nombre, y su dirección. Cada ciudad posee un código de ciudad y una descripción. En cada ciudad puede haber varias sucursales.
+De los empleados de cada sucursal se debe conocer su legajo, DNI, nombre, apellido, su fecha de ingreso a la empresa, dirección (solo interesa calle y número). Interesa poder saber qué empleado fue asignado a cada sucursal, indicando las fechas de asignación y desasignación respectivas. Se debe tener en cuenta que el mismo empleado puede ser asignado a la misma sucursal varias veces.
 Cada medicamento puede venderse en varias sucursales y cada sucursal puede vender varios medicamentos. Es imprescindible conocer el stock de cada medicamento en cada sucursal.
-De cada medicamento se guarda su código, nombre comercial, precio, el laboratorio al que pertenece y la marca. Interesa mantener los datos de cada laboratorio para poder contactarlo cuando haga falta (código, nombre, dirección, teléfono, email y nombre del contacto). De las marcas de los medicamentos se registran el código y el nombre de la marca.
-Hacé el DER normalizado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos. Si hace falta, agregá supuestos que no contradigan el enunciado.
+Por cada medicamento se guarda su código, nombre comercial, su precio, el laboratorio al que pertenece, y marca. Interesa mantener los datos de cada laboratorio para poder contactarlo cuando sea necesario (código, nombre, dirección, teléfono, email y nombre del contacto). En cuanto a las marcas de los medicamentos se deben registrar el código de marca y el nombre de la marca.
 RESPUESTA: [Dibujo: DER: cadena de farmacias. EMPLEADO (*legajo, dni, nombre, apellido, fecha_ingreso, calle, numero); ASIGNACION (*legajo(fk), *nro_suc(fk), *fecha_desde, fecha_hasta); SUCURSAL (*nro_suc, nombre, direccion, cod_ciudad(fk)); CIUDAD (*cod_ciudad, nombre); LABORATORIO (*cod_lab, nombre, direccion, telefono, email, contacto); MEDICAMENTO (*cod_med, nombre_comercial, precio, cod_lab(fk), cod_marca(fk)); SUCURSAL_MEDIC (*nro_suc(fk), *cod_med(fk), stock); MARCA (*cod_marca, nombre)]
 Cómo se piensa:
 - "Puede volver a la misma sucursal" obliga a poner fecha_desde en la clave. Sin eso, (legajo, sucursal) se repetiría.
 - El stock no es del medicamento ni de la sucursal: es del par. Va en la asociativa.
 
-[1b] (tema: m4) CONSIGNA: Llevá a 3FN justificando. Un hospital tiene un único director:
+[1b] (tema: m4) CONSIGNA: 2) Normalizar en 3FN la siguiente estructura de datos dejando explícitos todos los pasos intermedios (1FN, 2FN y 3FN). Se considera mal el ejercicio si no están correctamente explicadas cada una de las estructuras obtenidas en cada forma normal. Considere que un hospital tiene un único Director.
 CodHospital, NombreHospital, DniDirector, NombreDirector, ApellidoDirector, MatriculaMedico, NombreMedico, ApellidoMedico, CantidadHsAsignadas
 - CodHospital → NombreHospital, DniDirector
 - DniDirector → NombreDirector, ApellidoDirector
@@ -369,19 +370,19 @@ se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de ot
 - ESPECTACULO (CodEspec, NombreEspec, fechaEstreno, IdTeatro FK, precio)
 - ELENCO (CodEspec FK, CodActor FK)
 
-[2a] (tema: m6) CONSIGNA: Álgebra a. Actores (código, nombre y apellido) que están en algún espectáculo estrenado este año (2024, fecha > 31/12/2023).
+[2a] (tema: m6) CONSIGNA: 3.1 a) Listar los códigos de actores, nombres y apellidos de aquellos actores que participaron en algún espectáculo que se estrenó este año (fecha > 31/12/2023).
 RESPUESTA: R1 ← σ[fechaEstreno > 31/12/2023] (ESPECTACULO)
 R2 ← ELENCO |x|[ELENCO.CodEspec = R1.CodEspec]  R1
 π[ACTOR.CodActor, nombre, apellido] (ACTOR |x|[ACTOR.CodActor = R2.CodActor]  R2)
 
-[2b] (tema: m7) CONSIGNA: Álgebra b. Teatros (código y nombre) que no tuvieron estrenos después del 1/3/2024.
+[2b] (tema: m7) CONSIGNA: 3.1 b) Listar los códigos y nombres de los teatros que NO tuvieron estrenos posteriores al 1/3/2024.
 RESPUESTA: R1 ← σ[fechaEstreno > 01/03/2024] (ESPECTACULO)
 R2 ← TEATRO |x|[TEATRO.IdTeatro = R1.IdTeatro]  R1
 Teatros que sí estrenaron.
 π[IdTeatro, NombreTeatro] (TEATRO) − π[TEATRO.IdTeatro, NombreTeatro] (R2)
 Mismas columnas de los dos lados.
 
-[2c] (tema: m11) CONSIGNA: SQL a. Aumentar 20 % el precio de los espectáculos estrenados este año (2024) en el teatro "Colón".
+[2c] (tema: m11) CONSIGNA: 3.2 a) Incrementar un 20% el precio de los espectáculos que se estrenaron este año en el teatro con nombre "Colón".
 RESPUESTA: UPDATE espectaculo
 SET precio = precio * 1.20
 WHERE YEAR(fechaEstreno) = 2024
@@ -390,7 +391,7 @@ WHERE YEAR(fechaEstreno) = 2024
     FROM teatro
     WHERE NombreTeatro = 'Colón');
 
-[2d] (tema: m9) CONSIGNA: SQL b. Actores que nunca trabajaron en el teatro "San Martín".
+[2d] (tema: m9) CONSIGNA: 3.2 b) Listar los datos de los actores que nunca trabajaron en el teatro con nombre "San Martín".
 RESPUESTA: SELECT *
 FROM actor
 WHERE CodActor NOT IN (
@@ -400,7 +401,7 @@ WHERE CodActor NOT IN (
   INNER JOIN teatro t ON (es.IdTeatro = t.IdTeatro)
   WHERE t.NombreTeatro = 'San Martín');
 
-[2e] (tema: m10) CONSIGNA: SQL c. Código, nombre y precio promedio de cada teatro que este año (2024) estrenó más de 5 espectáculos.
+[2e] (tema: m10) CONSIGNA: 3.2 c) Listar código de teatro, nombre del teatro y el precio promedio de los espectáculos de cada teatro que este año estrenó más de 5 espectáculos.
 RESPUESTA: SELECT t.IdTeatro, t.NombreTeatro, AVG(e.precio) AS promedio
 FROM teatro t
 INNER JOIN espectaculo e ON (t.IdTeatro = e.IdTeatro)
@@ -410,17 +411,19 @@ HAVING COUNT(e.CodEspec) > 5;
 
 ### Final "trekking" (2024) — Corregido con 10: la resolución manuscrita está en el Drive. Acá van las mismas soluciones, redibujadas.
 
-[1a] (tema: m2) CONSIGNA: Hay que diseñar la base de datos de una empresa que vende paseos (también llamados "rutas") de trekking. La empresa ofrece distintas rutas. Cada ruta se identifica con un código único y tiene nombre, duración y nivel de dificultad. Las dificultades están codificadas (por ejemplo "baja", "media", "nivel experto").
-La empresa cuenta con un conjunto de guías, que están capacitados para hacer todos los paseos. De los guías se conoce matrícula, nombre y apellido, domicilio, email y WhatsApp.
-Cada paseo necesita distintos equipos, y se quiere registrar qué equipos hacen falta para cada ruta. Cada equipo se identifica con un código único y tiene nombre, descripción y cantidad disponible. Cada equipo puede usarse en una o más rutas.
-Los equipos se compran a proveedores. Cada proveedor vende varios equipos, pero un equipo dado lo vende un solo proveedor. De los proveedores conocemos CUIT, nombre, domicilio, teléfono y email.
-Hacé el DER normalizado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos. Si hace falta, agregá supuestos que no contradigan el enunciado.
+[1a] (tema: m2) CONSIGNA: 1) Realice el DER NORMALIZADO para el siguiente enunciado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos. Si lo considera necesario puede agregar supuestos que no contradigan el enunciado.
+Se necesita diseñar un esquema de base de datos para una empresa que vende paseos (también llamados "rutas" de trekking). La empresa ofrece diferentes rutas de trekking. Cada ruta se identifica por un código único y tiene atributos como nombre, duración y nivel de dificultad. Estas dificultades se encuentran codificadas (por ejemplo "baja", "media", "nivel experto", entre otros).
+La empresa cuenta con un conjunto de guías, que están capacitados para realizar todos los paseos. De los guías se conoce su matrícula, su nombre y apellido, su domicilio, su email y su whatsapp.
+Cada paseo necesita de diferentes equipos, y se desea mantener un registro de los equipos necesarios para cada ruta de trekking. Cada equipo se identifica por un código único y tiene atributos como nombre, descripción y cantidad disponible. Cada equipo puede ser utilizado en una o más rutas de trekking.
+Los equipos son comprados a proveedores. Cada proveedor vende varios equipos, pero un equipo dado solo es vendido por un proveedor. De los proveedores conocemos su CUIT, su nombre, su domicilio, teléfono y email.
 RESPUESTA: [Dibujo: DER: trekking. NIVEL_DIFICULTAD (*cod_dif, descripcion); RUTA (*cod_ruta, nombre, duracion, cod_dif(fk)); PASEO_GUIA (*matricula(fk), *cod_ruta(fk), *fecha); GUIA (*matricula, nombre, apellido, domicilio, email, whatsapp); EQUIPO_RUTA (*cod_ruta(fk), *cod_equipo(fk)); EQUIPO (*cod_equipo, nombre, descripcion, cant_disponible, cuit(fk)); PROVEEDOR (*cuit, nombre, domicilio, telefono, email)]
 Cómo se piensa:
 - Que todos puedan guiar todo no es una relación para guardar. PASEO_GUIA registra quién guió qué ruta y qué día: en el examen se agregó como supuesto escrito.
 - Equipo ↔ ruta es N:M. Proveedor → equipo es 1:N.
 
-[1b] (tema: m4) CONSIGNA: Llevá a 3FN. Una fila por consulta veterinaria:
+[1b] (tema: m4) CONSIGNA: 2) Normalizar en 3FN la siguiente estructura de datos que corresponde a una liga de fútbol, dejando justificados todos los pasos intermedios (Sin justificación se considera todo el ejercicio mal). Leer atentamente enunciado y dependencias funcionales.
+En una juguetería se preparan cajas de juguetes para ocasiones especiales, como el día del niño o la festividad de Reyes Magos, por ejemplo, que pueden contener una variedad de juguetes distintos y que también pueden compartir los mismos juguetes entre diferentes cajas.
+(Así vino en el examen: el texto habla de fútbol y de juguetes, pero la estructura es de una veterinaria. Resolvé con la estructura y las dependencias.)
 Nro_Mascota, Nom_Mascota, Matr_Vet, Nom_Vet, Cod_Esp, Nom_Esp, Fecha_Consulta, Diagnostico
 - Nro_Mascota → Nom_Mascota
 - Matr_Vet → Nom_Vet, Cod_Esp
@@ -484,13 +487,13 @@ se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de ot
 - MATERIA (cod_mat, descripcion)
 - EXAMEN (Legajo FK, materia FK, nota, fecha, profesor)
 
-[2a] (tema: m6) CONSIGNA: Álgebra a. Datos de los alumnos que cursaron "Algebra I" en el primer cuatrimestre de 2023.
+[2a] (tema: m6) CONSIGNA: 1.a) Hallar los datos de los alumnos que cursan actualmente la materia "Algebra I" (año 2023, cuatrimestre 1).
 RESPUESTA: R1 ← σ[descripcion = "Algebra I"] (MATERIA)
 R2 ← σ[año = 2023, ^, cuatrimestre = 1] (CURSA)
 R3 ← R2 |x|[R2.Materia = R1.cod_mat]  R1
 π[ALUMNO.Legajo, Nombre, Direccion, Telefono, estado] (ALUMNO |x|[ALUMNO.Legajo = R3.Legajo]  R3)
 
-[2b] (tema: m6) CONSIGNA: Álgebra b. Nombres de los alumnos que cursaron "Análisis I" y aprobaron el final.
+[2b] (tema: m6) CONSIGNA: 1.b) Obtener los nombres de los alumnos que hayan cursado la materia "Análisis I" y hayan aprobado el final.
 RESPUESTA: M1 ← σ[descripcion = "Análisis I"] (MATERIA)
 R1 ← π[Legajo] (CURSA |x|[CURSA.Materia = M1.cod_mat]  M1)
 Los que la cursaron.
@@ -501,7 +504,7 @@ Los que están en las dos listas.
 π[Nombre] (ALUMNO |x|[ALUMNO.Legajo = R3.Legajo]  R3)
 Intersecá por legajo, nunca por nombre: puede haber dos personas que se llamen igual. La resolución con 10 usó nota ≥ 6; el apunte usa ≥ 4. Escribí cuál tomás.
 
-[2c] (tema: m9) CONSIGNA: SQL a. Nombres de los alumnos que no aprobaron ningún examen de una profesora dada.
+[2c] (tema: m9) CONSIGNA: 2.a) Obtener los nombres de los alumnos que no hayan aprobado ningún examen tomado por la profesora Wanda Nara.
 RESPUESTA: SELECT Nombre
 FROM alumno
 WHERE Legajo NOT IN (
@@ -511,7 +514,7 @@ WHERE Legajo NOT IN (
     AND nota >= 6);
 Error que corrigió la cátedra: poner profesor = 'X' en la consulta de afuera. Así perdés a los que nunca rindieron con esa persona, que tampoco aprobaron. Todas las condiciones van adentro.
 
-[2d] (tema: m10) CONSIGNA: SQL b. Alumnos que sacaron 10 más de una vez.
+[2d] (tema: m10) CONSIGNA: 2.b) Obtener los nombres de los alumnos que obtuvieron más de una vez la nota 10 en sus exámenes finales.
 RESPUESTA: SELECT a.Legajo, a.Nombre
 FROM alumno a
 INNER JOIN examen e ON (a.Legajo = e.Legajo)
@@ -520,7 +523,7 @@ GROUP BY a.Legajo, a.Nombre
 HAVING COUNT(*) > 1;
 Agrupá también por legajo: si agrupás solo por nombre, mezclás a dos tocayos.
 
-[2e] (tema: m11) CONSIGNA: SQL c. Poner estado "baja" a los que desaprobaron más de 10 exámenes entre 2023 y 2024.
+[2e] (tema: m11) CONSIGNA: 2.c) Cambiar el estado a "baja" a los alumnos que desaprobaron más de 10 exámenes durante 2023 y 2024.
 RESPUESTA: UPDATE alumno
 SET estado = 'baja'
 WHERE Legajo IN (
@@ -534,17 +537,17 @@ WHERE Legajo IN (
 
 ### Modelo de final resuelto por la cátedra (dic. 2022) — La solución oficial está en el Drive. Incluye la variante del otro modelo.
 
-[1a] (tema: m3) CONSIGNA: La asociación argentina de lucha contra el mal de Chagas quiere llevar registro de sus asociados y del historial de los tratamientos que recibieron. También interesa conocer las clínicas en que se atendió cada paciente, desde qué fecha y hasta qué fecha.
-De los pacientes interesan DNI, nombre, apellido, fecha de nacimiento, teléfono, código y nombre de la localidad, y la matrícula de su médico de cabecera, con nombre, apellido y teléfono de contacto del médico.
-De las clínicas se guardan código de clínica, nombre, dirección y los datos de la localidad en que se encuentra.
-Hacé el DER normalizado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos.
+[1a] (tema: m3) CONSIGNA: a.- Realice el DER NORMALIZADO para el siguiente enunciado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos:
+La asociación argentina de lucha contra el mal de chagas desea llevar registro de sus asociados, historial de los tratamientos recibidos. Por otro lado, también interesa conocer las clínicas en que se atendieron cada uno de los pacientes, desde que fecha y hasta que fecha.
+De los pacientes interesa dni, nombre, apellido, fecha de nacimiento, teléfono, código y nombre de la localidad; matrícula de su médico de cabecera, nombre del médico, apellido y teléfono de contacto.
+De las clínicas se guarda: código de clínica, nombre, dirección y datos de la localidad en que se encuentra.
 RESPUESTA: [Dibujo: DER: asociación contra el mal de Chagas. MEDICO (*matricula, nombre, apellido, telefono); PACIENTE (*dni, nombre, apellido, fecha_nac, telefono, cod_loc(fk), matricula(fk)); ATENCION (*dni(fk), *cod_clinica(fk), *fecha_desde, fecha_hasta); CLINICA (*cod_clinica, nombre, direccion, cod_loc(fk)); LOCALIDAD (*cod_loc, nombre); HISTORIAL_TRAT (*dni(fk), *cod_trat(fk), *fecha_inicio, fecha_fin); TRATAMIENTO (*cod_trat, descripcion)]
 Cómo se piensa:
 - Las dos palabras que generan asociativas: "historial" y "desde / hasta".
 - LOCALIDAD es una sola y la usan paciente y clínica.
 - El enunciado no dice qué datos lleva el tratamiento: código y descripción son un supuesto. Escribilo.
 
-[1b] (tema: m4) CONSIGNA: Llevá a 3FN, indicando todos los pasos:
+[1b] (tema: m4) CONSIGNA: b- Llevar a la 3FN la siguiente estructura de datos, indicando todos los pasos intermedios:
 CodVajilla, DescripVajilla, CodMarca, NombreMarca, PrecioVajilla, CodArticulo, DescripArt, CantArtVajilla
 - Cada vajilla es de una sola marca y tiene una descripción y un precio.
 - Cada vajilla tiene varios artículos, en cierta cantidad de cada uno.
@@ -608,17 +611,17 @@ La cátedra aclara que sin la justificación de cada paso el ejercicio no se con
 - ASIGNACIONES (Legajo FK, comisaria FK, fecha_desde, fecha_hasta)
 - DENUNCIAS (NroDenuncia, dniDenunciante, fecha, legajoPoliciaResponsable FK)
 
-[2.i] (tema: m7) CONSIGNA: Álgebra i. Policías que ganan más de 100000 y no fueron asignados a ninguna comisaría el año pasado (2021).
+[2.i] (tema: m7) CONSIGNA: i) Listar los datos de los policías que ganan más de $100000 y no fueron asignados el año pasado a alguna comisaría.
 RESPUESTA: P21 ← π[P.Legajo, estado, nombre, apellido, sueldo] (POLICIAS P |x|[P.Legajo = A.Legajo]  σ[fecha_desde > 31/12/2020, ^, fecha_desde < 01/01/2022] (ASIGNACIONES A))
 Los que sí fueron asignados, proyectados a las columnas de POLICIAS.
 σ[sueldo > 100000] (POLICIAS) − P21
 Por eso se puede restar: las dos tienen las mismas cinco columnas.
 
-[2.ii] (tema: m6) CONSIGNA: Álgebra ii. Datos de los policías que ayer (28/11/2022) estuvieron a cargo de alguna denuncia.
+[2.ii] (tema: m6) CONSIGNA: ii) Listar los datos de los policías que ayer estuvieron a cargo de alguna denuncia.
 RESPUESTA: D1 ← σ[fecha = 28/11/2022] (DENUNCIAS)
 π[Legajo, estado, nombre, apellido, sueldo] (POLICIAS |x|[POLICIAS.Legajo = D1.legajoPoliciaResponsable]  D1)
 
-[2.i bis] (tema: m7) CONSIGNA: Variante del otro modelo (álgebra). Policías asignados a más de una comisaría el año pasado (2021).
+[2.i bis] (tema: m7) CONSIGNA: i) del otro modelo Listar los datos de los policías que el año pasado fueron asignados a más de 1 comisaría.
 RESPUESTA: R ← π[Legajo, comisaria] (σ[fecha_desde > 31/12/2020, ^, fecha_desde < 01/01/2022] (ASIGNACIONES))
 Solo lo necesario.
 R1 alias R
@@ -627,7 +630,7 @@ R2 ← π[R.Legajo] (σ[R.Legajo = R1.Legajo, ^, R.comisaria ≠ R1.comisaria] (
 Mismo policía, distinta comisaría.
 POLICIAS |x|[POLICIAS.Legajo = R2.Legajo]  R2
 
-[2.iii] (tema: m11) CONSIGNA: SQL iii. Aumentar 10 % el sueldo de los policías activos que alguna vez estuvieron asignados a la comisaría 10.
+[2.iii] (tema: m11) CONSIGNA: iii) Aumentar un 10% el sueldo de los policías que tienen estado activo y alguna vez estuvieron asignados a la comisaría 10.
 RESPUESTA: UPDATE policias
 SET sueldo = sueldo * 1.10
 WHERE estado = 'activo'
@@ -636,7 +639,7 @@ WHERE estado = 'activo'
     FROM asignaciones
     WHERE comisaria = 10);
 
-[2.iv] (tema: m9) CONSIGNA: SQL iv. Datos de los policías que nunca estuvieron a cargo de una denuncia.
+[2.iv] (tema: m9) CONSIGNA: iv) Listar los datos de los policías que NUNCA estuvieron a cargo (responsable) de alguna denuncia.
 RESPUESTA: SELECT *
 FROM policias
 WHERE Legajo NOT IN (
@@ -644,7 +647,7 @@ WHERE Legajo NOT IN (
   FROM denuncias);
 Si la columna del subselect pudiera ser NULL, NOT IN no devuelve nada: agregá where legajoPoliciaResponsable is not null.
 
-[2.v] (tema: m10) CONSIGNA: SQL v. Datos de cada policía que el año pasado (2021) estuvo a cargo de más de 100 denuncias, con esa cantidad.
+[2.v] (tema: m10) CONSIGNA: v) Listar los datos de cada policía que el año pasado estuvo a cargo (responsable) de más de 100 denuncias junto con dicha cantidad.
 RESPUESTA: SELECT p.Legajo, p.estado, p.nombre, p.apellido, p.sueldo,
        COUNT(d.NroDenuncia) AS cantidad
 FROM policias p
@@ -653,7 +656,7 @@ WHERE YEAR(d.fecha) = 2021
 GROUP BY p.Legajo, p.estado, p.nombre, p.apellido, p.sueldo
 HAVING COUNT(d.NroDenuncia) > 100;
 
-[2.vi] (tema: m12) CONSIGNA: SQL vi. Completá para que no se puedan eliminar sucursales con empleados y todos los empleados tengan nombre y apellido.
+[2.vi] (tema: m12) CONSIGNA: vi) Dada la siguiente sentencia Sql completarla para que no se puedan eliminar sucursales que tengan empleados asignados y todos los empleados tengan cargados sus nombres y apellidos.
 CREATE TABLE Empleado (
   Legajo integer CHECK (Legajo > 1),
   Nombre varchar(50) ___1___,
@@ -667,18 +670,16 @@ RESPUESTA: NOT NULL obliga a cargar el dato. ON DELETE NO ACTION impide borrar l
 
 ### "Ejemplo final" (conflictos bélicos) — Cambia el DER; la normalización y las consultas son las del modelo 2022.
 
-[1a] (tema: m3) CONSIGNA: Una organización internacional quiere hacer un seguimiento de los conflictos bélicos de los siglos XX y XXI. Todo conflicto se identifica con un código único y tiene un nombre y una causa que lo provoca (código y nombre de la causa). La causa tiene que estar codificada.
-Para cada conflicto se quieren guardar los países que afecta y la fecha de entrada de cada país al conflicto. Cada país puede ingresar al mismo conflicto más de una vez.
-De los soldados que intervienen se registran código único de soldado, número de documento, nombre, edad y rango actual (coronel, general, etc.). Todos los rangos tienen que estar codificados. Además se pide saber en qué conflictos participó cada soldado, desde qué fecha y hasta qué fecha. Tené en cuenta que un soldado pudo ingresar varias veces al mismo conflicto y también luchar en varios conflictos distintos, pero en una fecha determinada solo puede ingresar a un conflicto.
-Algunos soldados recibieron condecoraciones (cada soldado puede tener varias o ninguna). Hay que registrar qué condecoraciones se otorgaron a qué soldado y en qué fecha. Las condecoraciones también están codificadas y tienen una descripción, por ejemplo código 1 = "Mérito al valor".
-Hacé el DER normalizado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos.
+[1a] (tema: m3) CONSIGNA: a.- Realice el DER NORMALIZADO para el siguiente enunciado, indicando entidades, relaciones, claves primarias, foráneas y principales atributos:
+Una organización internacional quiere hacer un seguimiento de los conflictos bélicos que se produjeron durante los siglos XX y XXI. Motivo por el cual requiere una base de datos que contenga la siguiente información: Todo conflicto se identificará con un código único, nombre y causa que lo provoca (código y nombre de la causa). Para cada conflicto se quiere guardar los países que afecta, y la fecha de entrada de cada país al conflicto. Cada país puede ingresar al mismo conflicto más de una vez. Se quiere llevar un registro con los siguientes datos de los soldados que intervienen en los conflictos: código único de soldado, nro de documento, nombre, edad y rango actual (coronel, general, etc.). Es importante que todos los rangos estén codificados. Y además se pide saber en qué conflictos participó, desde qué fecha Y hasta qué fecha (tenga en cuenta que un soldado pudo ingresar varias veces al mismo conflicto y también haber luchado en varios conflictos diferentes, pero en una determinada fecha solamente puede ingresar a un conflicto) También existieron condecoraciones para algunos soldados. (cada soldado puede tener varias o ninguna condecoración) Se debe registrar qué condecoraciones fueron otorgadas a qué soldado y en qué fecha. (las condecoraciones también están codificadas y tienen una descripción, por ejemplo codigoCondecor =1 tiene como descripción="Mérito al valor")
+La causa debe estar codificada.
 RESPUESTA: [Dibujo: DER: conflictos bélicos. CAUSA (*cod_causa, descripcion); CONFLICTO (*cod_conf, nombre, cod_causa(fk)); PAIS_CONFLICTO (*cod_pais(fk), *cod_conf(fk), *fecha_entrada); PAIS (*cod_pais, nombre); PARTICIPACION (*cod_sold(fk), *fecha_desde, fecha_hasta, cod_conf(fk)); SOLDADO (*cod_sold, nro_doc, nombre, edad, cod_rango(fk)); RANGO (*cod_rango, nombre); SOLDADO_CONDEC (*cod_sold(fk), *cod_condec(fk), *fecha); CONDECORACION (*cod_condec, nombre)]
 Cómo se piensa:
 - El país puede reingresar: fecha_entrada en la clave.
 - El soldado entra a un solo conflicto por fecha: alcanza con (soldado, fecha_desde) y el conflicto queda como FK común.
 - Leé qué frase te define cada clave: es lo que más miran.
 
-[1b] (tema: m4) CONSIGNA: Llevá a 3FN, indicando todos los pasos:
+[1b] (tema: m4) CONSIGNA: b- Llevar a la 3FN la siguiente estructura de datos, indicando todos los pasos intermedios:
 CodVajilla, DescripVajilla, CodMarca, NombreMarca, PrecioVajilla, CodArticulo, DescripArt, CantArtVajilla
 - Cada vajilla es de una sola marca y tiene una descripción y un precio.
 - Cada vajilla tiene varios artículos, en cierta cantidad de cada uno.
@@ -742,13 +743,13 @@ Error típico (aparece en la resolución de estudiante del Drive): sacar CantArt
 - ASIGNACIONES (Legajo FK, comisaria FK, fecha_desde, fecha_hasta)
 - DENUNCIAS (NroDenuncia, dniDenunciante, fecha, legajoPoliciaResponsable FK)
 
-[2.i] (tema: m7) CONSIGNA: Álgebra i. Policías que ganan más de 100000 y no fueron asignados a ninguna comisaría el año pasado (2021).
+[2.i] (tema: m7) CONSIGNA: i) Listar los datos de los policías que ganan más de $100000 y no fueron asignados el año pasado a alguna comisaría.
 RESPUESTA: P21 ← π[P.Legajo, estado, nombre, apellido, sueldo] (POLICIAS P |x|[P.Legajo = A.Legajo]  σ[fecha_desde > 31/12/2020, ^, fecha_desde < 01/01/2022] (ASIGNACIONES A))
 Los que sí fueron asignados, proyectados a las columnas de POLICIAS.
 σ[sueldo > 100000] (POLICIAS) − P21
 Por eso se puede restar: las dos tienen las mismas cinco columnas.
 
-[2.ii] (tema: m6) CONSIGNA: Álgebra ii. Datos de los policías que ayer (28/11/2022) estuvieron a cargo de alguna denuncia.
+[2.ii] (tema: m6) CONSIGNA: ii) Listar los datos de los policías que ayer estuvieron a cargo de alguna denuncia.
 RESPUESTA: D1 ← σ[fecha = 28/11/2022] (DENUNCIAS)
 π[Legajo, estado, nombre, apellido, sueldo] (POLICIAS |x|[POLICIAS.Legajo = D1.legajoPoliciaResponsable]  D1)
 
