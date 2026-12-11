@@ -1301,43 +1301,96 @@ CASCADE la borra y se lleva a los empleados. El que impide es NO ACTION.
 
 ## PRÁCTICA
 DE
-### DER: los siete enunciados de los TP y parciales
+### DER: los siete enunciados de los TP y parciales, textuales
 Dibujalo en papel y después abrí. Puede haber otra solución válida si cambia un supuesto: escribilo.
-Cines. Sucursales con salas numeradas desde 1 en cada una y con su capacidad. Películas con género y calificación. Qué película se da en qué sala, en qué período y cuánto recaudó. Puede reponerse en la misma sala. TP 2
+En base a la descripción de los siguientes ejercicios realizar el modelo DER correspondiente. Definir las entidades, sus atributos, claves y las relaciones con su clasificación. Establecer los supuestos que creas necesarios.
+Una cadena de cines posee diversas sucursales y cada sucursal cuenta con cierta cantidad de salas de exhibición (numeradas a partir del numero 1 en cada sucursal). La capacidad de cada sala varía según la sucursal. En las salas se exhiben películas, de las cuales se desea registrar código, nombre y una codificación especial para los géneros (terror, suspenso, comedia, etc.) y calificaciones de las mismas (apta todo público, pm16, etc.). Se desea poder saber qué película se exhibe en qué sala de qué sucursal y durante qué período, así como también la recaudación total de cada película en cada período y en cada sucursal. Considerá que la misma película puede reponerse en la misma sala durante otro período.
+ TP 2
 [Dibujo: DER: cadena de cines. SUCURSAL (*cod_suc, nombre, direccion); SALA (*cod_suc(fk), *nro_sala, capacidad); EXHIBICION (*cod_suc(fk), *nro_sala(fk), *cod_peli(fk), *fecha_desde, fecha_hasta, recaudacion); PELICULA (*cod_peli, nombre, cod_genero(fk), cod_calif(fk)); GENERO (*cod_genero, descripcion); CALIFICACION (*cod_calif, descripcion)]
 - La sala 1 existe en cada sucursal: clave compuesta (sucursal, nro_sala).
 - La película puede volver a la misma sala: fecha_desde en la clave.
 - La recaudación por película, período y sucursal se obtiene sumando las salas.
-Empresa comercial. Empleados, departamentos con su gerente, artículos (cada uno se vende en un solo departamento) y fabricantes (N:M con artículos). TP 2
+En una empresa de comercialización se ha realizado un relevamiento a efectos de diseñar una Base de Datos. Se considera necesario poder mantener información acerca de los siguientes datos:
+- Nombre, Dirección, Sueldo, Antigüedad de los empleados.
+- Departamentos en que se divide la empresa, cada uno de los cuales vende una determinada serie de artículos. Cada artículo se vende en un solo departamento.
+- Las personas que son gerentes de cada departamento.
+- Los artículos a comercializar: código, nombre, descripción, tipo, stock, precio, etc.
+- Datos de los fabricantes de los artículos: CUIT, razón social, teléfono, domicilio y email. Un fabricante puede producir más de un artículo y este, a su vez, ser producido por varios fabricantes.
+ TP 2
 [Dibujo: DER: empresa de comercialización. DEPARTAMENTO (*cod_depto, nombre, legajo_gerente(fk)); EMPLEADO (*legajo, nombre, direccion, sueldo, antigüedad, cod_depto(fk)); ARTICULO (*cod_art, nombre, descripcion, tipo, stock, precio, cod_depto(fk)); ARTICULO_FABRIC (*cod_art(fk), *cuit(fk)); FABRICANTE (*cuit, razon_social, telefono, domicilio, email)]
 - Hay dos relaciones entre empleado y departamento: trabaja en y es gerente de.
-Biblioteca. Libros (ISBN, título, edición, género, autores si se conocen, una editorial), ejemplares identificados por ISBN + número, y los ejemplares que retira cada socio. TP 2
+La administración de una Biblioteca ha decidido generar una Base de Datos con la información que maneja. Se poseen los siguientes datos acerca de la misma:
+- Existen varios ejemplares de cada libro. Los libros están identificados por su ISBN, se conoce el título, fecha de edición, género al que pertenece y en caso de conocerse, el o los autores.
+- Cada ejemplar (de un mismo libro) está claramente identificado: Isbn + nro. de ejemplar.
+- Cada libro, sea cual sea la cantidad de ejemplares, se adquiere en una sola editorial.
+- De cada editorial se conoce código, razón social y contacto. De los autores: nro. de autor, nombre, apellido, fecha de nacimiento y país de nacimiento.
+- Se lleva un registro de los ejemplares retirados por cada socio. Los socios pueden retirar tanta cantidad de ejemplares como deseen.
+- Se desea poder acceder a la información de cada título perteneciente a un género determinado.
+ TP 2
 [Dibujo: DER: biblioteca. GENERO (*cod_genero, nombre); EDITORIAL (*cod_edit, razon_social, contacto); LIBRO (*isbn, titulo, fecha_edicion, cod_genero(fk), cod_edit(fk)); LIBRO_AUTOR (*isbn(fk), *nro_autor(fk)); AUTOR (*nro_autor, nombre, apellido, fecha_nac, cod_pais(fk)); PAIS (*cod_pais, nombre); EJEMPLAR (*isbn(fk), *nro_ejemplar); RETIRO (*isbn(fk), *nro_ejemplar(fk), *fecha_retiro, nro_socio(fk)); SOCIO (*nro_socio, nombre, apellido)]
 - EJEMPLAR es entidad débil: sin el libro no se identifica.
 - Autores "en caso de conocerse": mínimo 0.
-Tránsito. Agentes y máquinas comparten un código de ente y la fecha de incorporación. Se asignan a zonas. Cada multa: número, infractor, fecha, ente, zona y tipo de infracción. El ente tiene que estar asignado a esa zona. TP 3
+Realiza el DERE normalizado para los siguientes enunciados:
+Con el fin de normalizar el tránsito en la ciudad se han tomado varias decisiones. Desde ahora, la ciudad será dividida en zonas. Habrá agentes de tránsito que se encargarán de detectar las infracciones. Debido a que se cuenta con poco personal, en algunas zonas se usarán máquinas móviles que tomarán fotos de los autos que cometen infracciones. Cada tipo de infracción está codificada y tiene una descripción y precio actual. Los agentes y las máquinas se identificarán por un código en común (código ente). Cada ente tendrá una fecha de incorporación. De los agentes se desea registrar el D.N.I., nombre, apellido, dirección, e-mail y número de legajo. En cuanto a las máquinas: el modelo, características y fecha de compra. En cada zona se asignarán determinados agentes y cada agente podrá ser asignado a varias zonas. Las multas contarán con un número único que las identifica, el número de registro del infractor, la fecha, el ente que la detectó, la zona donde se produjo (El ente debe estar asignado a la zona donde se emitió la multa).
+ TP 3
 [Dibujo: DER: tránsito, extendido. ENTE (supertipo) (*cod_ente, fecha_incorporacion, tipo); AGENTE (subtipo) (*cod_ente(fk), dni, legajo, nombre, apellido, direccion, email); MAQUINA (subtipo) (*cod_ente(fk), modelo, caracteristicas, fecha_compra); ENTE_ZONA (*cod_ente(fk), *cod_zona(fk)); ZONA (*cod_zona, nombre); MULTA (*nro_multa, nro_reg_infractor, fecha, cod_ente(fk), cod_zona(fk), cod_infr(fk)); TIPO_INFRACCION (*cod_infr, descripcion, precio_actual)]
 - Datos comunes en el supertipo ENTE, propios en cada subtipo. Es una o la otra: subtipos disjuntos.
 - La multa apunta a ENTE_ZONA (FK compuesta) y no a ENTE y ZONA por separado: así la base garantiza la asignación.
-Biblioteca universitaria. Socios que consultan en sala o se llevan libros. Libros y revistas, pero las revistas solo se consultan. Cada consulta y cada préstamo es de un solo ejemplar. TP 3
+Se necesita modelizar la base de datos de la biblioteca de la universidad. Cada usuario tiene un número único de socio, nombre, apellido, teléfono, email y domicilio. Los socios pueden realizar consultas en sala de lectura o pueden llevarse libros en préstamo hasta por una semana. Interesa registrar todos los préstamos y consultas. Cada número de consulta se corresponde con un único ejemplar de la biblioteca. Cada número de préstamo está relacionado con un solo ejemplar de un libro. Es importante conocer las fechas de las consultas y fechas de préstamos y devoluciones. El material bibliográfico está compuesto únicamente por libros y revistas, estas últimas solo pueden consultarse en sala de lectura. Un libro o revista puede tener varios ejemplares. De cada ejemplar se guarda la fecha de compra y el precio de compra.
+ TP 3
 [Dibujo: DER: biblioteca universitaria, extendido. SOCIO (*nro_socio, nombre, apellido, telefono, email, domicilio); CONSULTA (*nro_consulta, fecha, nro_socio(fk), cod_mat(fk), nro_ejemplar(fk)); PRESTAMO (*nro_prestamo, fecha, fecha_devol, nro_socio(fk), cod_libro(fk), nro_ejemplar(fk)); EJEMPLAR (*cod_mat(fk), *nro_ejemplar, fecha_compra, precio_compra); MATERIAL (supertipo) (*cod_mat, titulo, tipo); LIBRO (subtipo) (*cod_mat(fk), isbn); REVISTA (subtipo) (*cod_mat(fk), nro_edicion)]
 - Supertipo MATERIAL con subtipos LIBRO y REVISTA.
 - En PRESTAMO la FK es de un ejemplar de libro: las revistas no se prestan.
 - Los atributos isbn y nro_edicion son supuestos.
-Grupo empresarial. Empresas con su rubro, que operan en varias zonas. Empleados que trabajan en varias empresas, con fecha de ingreso en cada una, y localidad donde viven. 1er parcial
+1. Realizar el DER normalizado para el siguiente enunciado, aclarando todas las consideraciones que creas necesarias:
+Un grupo empresarial está formado por varias empresas. De cada una de las empresas se registra su CUIT, razón social, domicilio, código y descripción del rubro al que pertenece. Existen varias zonas en las que operan estas empresas. Cada empresa puede operar en varias zonas y cada zona tener varias empresas operando. Cada empresa pertenece a un solo rubro. Pero en cada rubro puede haber varias empresas. De las zonas interesa conocer su código, nombre y una breve descripción de las calles que la limitan.
+En cada empresa trabajan varios empleados y cada empleado puede trabajar en varias empresas del grupo. Debe guardarse también la fecha de ingreso de cada empleado en cada una de las empresas del grupo en que trabajó. De cada empleado se registra cuil, nombre, apellido, edad, domicilio, sueldo y localidad en la que vive.
+ 1er parcial
 [Dibujo: DER: grupo empresarial. RUBRO (*cod_rubro, descripcion); EMPRESA (*cuit, razon_social, domicilio, cod_rubro(fk)); EMPRESA_ZONA (*cuit(fk), *cod_zona(fk)); ZONA (*cod_zona, nombre, desc_calles); TRABAJA (*cuit(fk), *cuil(fk), *fecha_ingreso); EMPLEADO (*cuil, nombre, apellido, edad, domicilio, sueldo, cod_loc(fk)); LOCALIDAD (*cod_loc, nombre)]
-Conferencias. Oradores con especialidad, conferencias en un salón de una localidad, e inscriptos con número único de inscripción. Recuperatorio
+1. Realizar el DER normalizado para el siguiente enunciado, aclarando todas las consideraciones que creas necesarias:
+La asociación argentina de lucha contra el stress desea construir una base de datos para registrar información sobre las conferencias organizadas por esta institución.
+A tal fin se desea registrar los datos personales de cada uno de los oradores que participan en alguna o varias conferencias. Estos datos son: código único de orador, DNI, nombre, apellido, código de especialidad, nombre de la especialidad, foto y breve curriculum vitae (una descripción).
+De las conferencias se guardará código único de conferencia, fecha, hora comienzo, duración, salón (código, nombre del salón, dirección y localidad en que se encuentra el salón). Se guardan los códigos y nombres de la localidad). Cada una de las conferencias se desarrolla en un solo salón, cada salón pertenece a una sola localidad, pero en cada salón se pueden realizar varias conferencias y cada localidad tiene varios salones.
+Por último se deberán registrar los datos de cada uno de los inscriptos (personas que asisten a las conferencias pero no son oradores) a cada una de las conferencias. Cada inscripción tiene un número único de inscripción. En cuanto a los inscriptos, bastará registrar el DNI, nombre, apellido, email y teléfono de contacto.
+ Recuperatorio
 [Dibujo: DER: conferencias. ESPECIALIDAD (*cod_esp, nombre); ORADOR (*cod_orador, dni, nombre, apellido, foto, cv, cod_esp(fk)); ORADOR_CONF (*cod_orador(fk), *cod_conf(fk)); CONFERENCIA (*cod_conf, fecha, hora_comienzo, duracion, cod_salon(fk)); SALON (*cod_salon, nombre, direccion, cod_loc(fk)); LOCALIDAD (*cod_loc, nombre); INSCRIPCION (*nro_inscripcion, cod_conf(fk), dni(fk)); INSCRIPTO (*dni, nombre, apellido, email, telefono)]
 Corrección real: faltaba la entidad INSCRIPTO. Con los datos de la persona dentro de INSCRIPCION se repiten en cada inscripción y no queda normalizado. También bajaron puntos por dos cardinalidades sin dibujar.
 3F
 ### Normalización: todos los ejercicios
 Siempre el mismo camino: dominante, repetitiva, parcial, transitiva. Y una frase por paso.
-¿Por qué no está en 1FN? *NroSocio, NombreSocio, ApellidoSocio, FechaNacimiento, NroPrestamo, FechaPrestamo TP 4
+a) Justifica porque la siguiente estructura de datos no esta en 1FN:
+* NroSocio
+NombreSocio
+ApellidoSocio
+FechaNacimiento
+NroPrestamo
+FechaPrestamo
+ TP 4
 Porque un socio puede tener varios préstamos: NroPrestamo y FechaPrestamo quedarían multivaluados para un mismo NroSocio.
-R(A, B, C, D) con clave AB. Dependencias si está en 1FN pero no en 2FN, y si está en 2FN pero no en 3FN. TP 4
+b) Dado el esquema de relación R(A, B, C, D) cuya clave primaria es AB:
+- Listar las dependencias funcionales suponiendo que R esta en 1FN pero no en 2FN
+- Listar las dependencias funcionales suponiendo que R esta en 2FN pero no en 3FN
+ TP 4
 - 1FN y no 2FN: algún no primo depende de parte de la clave: A → C, A → D, B → C o B → D.
 - 2FN y no 3FN: un no primo depende de otro no primo: C → D o D → C.
-Pedidos. Un pedido es de un cliente y tiene varios artículos. Precio actual y stock dependen del artículo. Precio unitario y cantidad, de artículo y pedido. TP 4 y 5
+Normaliza en 3FN las siguientes estructuras de datos, dejando expresadas las etapas intermedias del proceso de normalización:
+1. Pedidos
+Cada pedido corresponde a un solo cliente.
+Cada pedido puede contener varios artículos diferentes.
+Cada artículo puede ser pedido varias veces.
+El precio actual y stock depende solo del artículo.
+El precio unitario y cantidad depende del artículo y nro. de pedido.
+Nro_Pedido
+Fecha_Pedido
+Nro_Cliente
+Nombre_Cliente
+Nro_Artículo
+Descripción_Artículo
+Precio_Unitario
+Precio_Actual
+Cantidad
+Stock
+ TP 4 y 5
 0FN
 Dominante: Nro_Pedido. Varios artículos por pedido.
 - *Nro_Pedido
@@ -1398,7 +1451,24 @@ ARTICULO
 - Stock
 se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
 Precio unitario ≠ precio actual: el unitario es lo que se cobró en ese pedido. Por eso depende de los dos.
-CDs. Un CD tiene varias canciones, numeradas dentro del CD, y es de una discográfica. TP 4
+Normaliza en 3FN las siguientes estructuras de datos, dejando expresadas las etapas intermedias del proceso de normalización:
+2. CDs
+Cada cd tiene varias canciones.
+Cada canción puede estar en varios cds.
+Cada cd tiene su propia numeración de cds.
+Cada cd pertenece a una sola discográfica.
+Dependencias funcionales:
+Codigo_CD -> Titulo_CD, Codigo_Discografica
+Codigo_CD, Nro_Cancion -> Titulo_CD, DuracionCancion
+CodigoDiscografica -> Razon_social_Discog
+Codigo_CD
+Titulo_CD
+Nro_Cancion
+TituloCancion
+DuracionCancion
+Codigo_Discografica
+Razon_social_Discog
+ TP 4
 0FN
 Dominante: Codigo_CD. Varias canciones por CD.
 - *Codigo_CD
@@ -1435,7 +1505,22 @@ CANCION
 - TituloCancion
 - DuracionCancion
 se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
-Fábrica de artículos. Un artículo es de una marca y lleva varias piezas. Cada pieza tiene un país de origen y puede estar en varios artículos. TP 4 y 5
+Normaliza en 3FN las siguientes estructuras de datos, dejando expresadas las etapas intermedias del proceso de normalización:
+3. Fábrica de artículos
+Cada artículo tiene una sola marca
+Cada pieza puede estar en varios artículos
+Cod_Articulo
+NombreArticulo
+MarcaArticulo
+NombreMarca
+Precio
+StockActualArt
+CodPieza
+NombrePieza
+CodPaisOrig
+NombrePais
+CantPiezasPorArtic
+ TP 4 y 5
 0FN
 Dominante: Cod_articulo. Varias piezas.
 - *Cod_articulo
@@ -1501,7 +1586,23 @@ PAIS
 - *CodPaisOrig
 - NombrePais
 se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
-Clínica odontológica. Cada número de consulta tiene un único paciente, consultorio, odontólogo y diagnóstico. TP 4 y 5
+Normaliza en 3FN las siguientes estructuras de datos, dejando expresadas las etapas intermedias del proceso de normalización:
+4. Clínica odontológica
+El número de consulta es único e irrepetible. El paciente puede concurrir a varios consultorios. Cada consulta es realizada por un solo odontólogo y en un solo consultorio.
+Cada consulta tiene un único paciente, un único consultorio, un único odontólogo y un único diagnóstico.
+Nro_Consulta
+Fecha_consulta
+Cod_odontologo_consulta
+Nombre_odontologo_consulta
+Diagnostico_consulta
+Cod_consultorio
+Direccion_consultorio
+Cod_paciente
+Nombre_paciente
+Fecha_Nacim
+Direccion_paciente
+Telefono_paciente
+ TP 4 y 5
 1FN y 2FN
 Dominante: Nro_consulta. Todo tiene un solo valor por consulta: ya está en 1FN. La clave es simple: ya está en 2FN. Igual hay que escribirlo.
 - *Nro_consulta
@@ -1538,7 +1639,21 @@ PACIENTE
 - Direccion
 - Telefono
 se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
-Reparación de PC (indentada). Un modelo tiene varias tareas y cada tarea, en cada modelo, requiere varios materiales. TP 5
+Normaliza en 3FN las siguientes estructuras de datos, dejando expresadas las etapas intermedias del proceso de normalización:
+2. Reparacion de PC:
+Cada modelo de PC puede tener varias tareas planeadas.
+Cada tarea en cada modelo puede requerir varios materiales diferentes.
+CodModelo
+DescripcionModelo
+TareaPlaneada
+DescripcionTarea
+DiasEstimadosDeTrabajo
+CodMaterial
+DescripMaterial
+CantRequerida
+CodModelo,TareaPlaneada -> DiasEstimadosDeTrabajo
+CodModelo,TareaPlaneada,CodMaterial -> CantRequerida
+ TP 5
 0FN
 Dominante: CodModelo. Adentro de la repetitiva "tareas" hay otra, "materiales".
 - *CodModelo
@@ -1583,7 +1698,27 @@ MATERIAL
 - *CodMaterial
 - DescripMaterial
 se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
-Artículos y proveedores. Artículo con una marca y un rubro. Varios proveedores por artículo y al revés. (Artículo, proveedor) → costo. 1er parcial
+2. Normalizar en 3FN la siguiente estructura de datos dejando explícitos todos los pasos intermedios y teniendo en cuenta que:
+CodigoArticulo
+descripcionArticulo
+CodigoMarca
+NombreMarca
+CodigoRubro
+NombreRubro
+CuitProveedor
+NombreProveedor
+Costo
+-Cada artículo posee una sola marca.
+-Cada articulo pertenece a un solo rubro.
+-Cada artículo se puede comprar a varios proveedores.
+-Cada proveedor puede vender varios artículos diferentes.
+Dependencias funcionales:
+CodigoArticulo → descripcionArticulo, CodigoMarca, CodigoRubro
+CodigoMarca → NombreMarca
+CodigoRubro → NombreRubro
+CuitProveedor → NombreProveedor
+CodigoArticulo, CuitProveedor → costo
+ 1er parcial
 0FN
 Dominante: CodigoArticulo.
 - *CodigoArticulo
@@ -1630,7 +1765,26 @@ PROVEEDOR
 - *CuitProveedor
 - NombreProveedor
 se repite (sale en 1FN) depende de parte de la clave (sale en 2FN) depende de otro no clave (sale en 3FN)
-Películas. Cada película es de una productora y tiene varios actores. Cada actor nació en un país. Recuperatorio
+2. Indicar en qué forma normal se encuentra la siguiente estructura de datos y llévela a la 3FN, indicando cada uno de los pasos.
+CodigoPelicula
+TituloPelicula
+CodigoProductora
+RazonSocialProductora
+CodigoActor
+NombreActor
+ApellidoActor
+CodigoPaisNacActor
+NombrePaisActor
+Donde cada película es producida por una única empresa productora.
+Cada actor tiene un solo país de nacimiento
+Cada película puede tener VARIOS actores
+Cada actor puede participar en VARIAS películas.
+Dependencias funcionales:
+CodigoPelicula→ TituloPelicula, CodigoProductora
+CodigoProductora → RazonSocialProductora
+CodigoActor→ NombreActor, ApellidoActor, CodigoPaisNacActor
+CodigoPaisNacActor → NombrePaisActor
+ Recuperatorio
 0FN
 Dominante: CodigoPelicula. Varios actores.
 - *CodigoPelicula
@@ -1686,16 +1840,16 @@ Perfumería (TP 6 y 7)
 - MEZCLA (cod_perfume FK, cod_esencia FK, porcentaje)
 - PROVEEDOR (cod_prov, razon_social, tel, e_mail, localidad FK)
 - LOCALIDAD (cod_localidad, nombre_localidad)
-Perfumes que cuestan más de $1000. TP 6
+1. Listar todos los datos de los perfumes que cuestan más de $ 1000. TP 6
 σ[precio > 1000] (PERFUME)
-Perfumes que contienen la esencia "capurai". TP 6
+2. Listar los datos de los perfumes que contienen la esencia que se llama "capurai". TP 6
 R1 ← σ[nombre_ese = "capurai"] (ESENCIA)
 R2 ← MEZCLA |x|[MEZCLA.cod_esencia = R1.cod_esencia]  R1
 π[PERFUME.cod_perfume, nombre_perf, precio, stock] (PERFUME |x|[PERFUME.cod_perfume = R2.cod_perfume]  R2)
-Proveedores de Capital Federal (nombre de la localidad). TP 6
+3. Listar los proveedores que son de Capital Federal (nombre de la localidad). TP 6
 R1 ← σ[nombre_localidad = "Capital Federal"] (LOCALIDAD)
 π[cod_prov, razon_social, tel, e_mail] (PROVEEDOR |x|[PROVEEDOR.localidad = R1.cod_localidad]  R1)
-Perfumes que contienen "jazmín" y "rosa mosqueta". TP 6
+4. Listar los perfumes (cód_perfume y nombre_perf) que contienen la esencia "jazmín" y "rosa mosqueta". TP 6
 A ← π[cod_perfume] (MEZCLA |x|[cod_esencia]  σ[nombre_ese = "jazmín"] (ESENCIA))
 Los que tienen una.
 B ← π[cod_perfume] (MEZCLA |x|[cod_esencia]  σ[nombre_ese = "rosa mosqueta"] (ESENCIA))
@@ -1704,45 +1858,46 @@ C ← A ∩ B
 Las dos: intersección.
 π[PERFUME.cod_perfume, nombre_perf] (PERFUME |x|[PERFUME.cod_perfume = C.cod_perfume]  C)
 Trampa: con "v" (o) te trae los que tienen una sola. Con "^" en una misma fila no trae nada: una esencia no se llama de dos formas.
-Perfumes con alguna esencia vendida por un proveedor de "Avellaneda". TP 6
+5. Listar los perfumes que contienen alguna esencia vendida por algún proveedor de "Avellaneda". TP 6
 R0 ← PROVEEDOR |x|[localidad = cod_localidad]  σ[nombre_localidad = "Avellaneda"] (LOCALIDAD)
 R1 ← ESENCIA |x|[ESENCIA.cod_provee = R0.cod_prov]  R0
 R2 ← MEZCLA |x|[MEZCLA.cod_esencia = R1.cod_esencia]  R1
 π[PERFUME.cod_perfume, nombre_perf, precio, stock] (PERFUME |x|[PERFUME.cod_perfume = R2.cod_perfume]  R2)
-Código y razón social de proveedores de esencias para algún perfume que cuesta más de $500 o tiene stock menor a 10. TP 6
+6. Listar las razones sociales y códigos de proveedores que suministren alguna esencia para algún perfume que cuesta más de $500 o su stock sea inferior a 10 unidades. TP 6
 R0 ← σ[precio > 500, v, stock < 10] (PERFUME)
 R1 ← MEZCLA |x|[MEZCLA.cod_perfume = R0.cod_perfume]  R0
 R2 ← ESENCIA |x|[ESENCIA.cod_esencia = R1.cod_esencia]  R1
 π[cod_prov, razon_social] (PROVEEDOR |x|[PROVEEDOR.cod_prov = R2.cod_provee]  R2)
-Proveedores de Capital Federal que suministran esencias para "Rose Parissian". TP 6
+7. Listar los datos de los proveedores que son de Capital Federal y suministran esencias para el perfume que se llama "Rose Parissian". TP 6
 R0 ← MEZCLA |x|[cod_perfume]  σ[nombre_perf = "Rose Parissian"] (PERFUME)
 R2 ← ESENCIA |x|[ESENCIA.cod_esencia = R0.cod_esencia]  R0
 L ← σ[nombre_localidad = "Capital Federal"] (LOCALIDAD)
 π[cod_prov, razon_social, tel, e_mail] ((PROVEEDOR |x|[localidad = cod_localidad]  L) |x|[cod_prov = cod_provee]  R2)
-Esencias que no son del proveedor 241. TP 7
+1. Listar las esencias que no son del proveedor que tiene código 241. TP 7
 σ[cod_provee ≠ 241] (ESENCIA)
 Acá sí alcanza con ≠: cada esencia tiene un solo proveedor. La resta hace falta cuando hay varios.
-Perfumes que no tienen la esencia "jazmín". TP 7
+2. Listar los perfumes que No tienen la esencia "jazmín". TP 7
 R1 ← σ[nombre_ese = "jazmín"] (ESENCIA)
 R2 ← MEZCLA |x|[MEZCLA.cod_esencia = R1.cod_esencia]  R1
 R3 ← π[cod_perfume] (PERFUME) − π[cod_perfume] (R2)
 Con ≠ "jazmín" saldría mal: un perfume con jazmín y rosa pasaría por la fila de rosa.
 PERFUME |x|[PERFUME.cod_perfume = R3.cod_perfume]  R3
-Código y razón social de los proveedores que suministran varias esencias. TP 7
+3. Listar los códigos de proveedores y razones sociales de aquellos que suministran varias esencias diferentes. (El 7 repite esta consigna.) TP 7
 R ← π[cod_provee, cod_esencia] (ESENCIA)
 R1 alias R
 R2 ← π[R.cod_provee] (σ[R.cod_provee = R1.cod_provee, ^, R.cod_esencia ≠ R1.cod_esencia] (R X R1))
 π[cod_prov, razon_social] (PROVEEDOR |x|[PROVEEDOR.cod_prov = R2.cod_provee]  R2)
-Proveedores que suministran una sola esencia. TP 7
+4. Listar los códigos de proveedores y razones sociales de aquellos que suministran una sola esencia. TP 7
 R3 ← π[cod_provee] (ESENCIA) − R2
 Los que tienen alguna, menos los que tienen más de una (R2 del ejercicio anterior).
 π[cod_prov, razon_social] (PROVEEDOR |x|[PROVEEDOR.cod_prov = R3.cod_provee]  R3)
-Perfumes con más de una esencia del proveedor "pr108" (el otro ítem es igual, con "pr49"). TP 7
+5. Listar los perfumes (cód-perfume y nombre-perf) que poseen más de una esencia provista por el proveedor con código "pr108".
+8. Listar los perfumes (código y nombre) que poseen más de una esencia provista por el proveedor con código "pr49". TP 7
 R ← π[cod_perfume, MEZCLA.cod_esencia] (MEZCLA |x|[cod_esencia]  σ[cod_provee = "pr108"] (ESENCIA))
 R1 alias R
 R2 ← π[R.cod_perfume] (σ[R.cod_perfume = R1.cod_perfume, ^, R.cod_esencia ≠ R1.cod_esencia] (R X R1))
 π[PERFUME.cod_perfume, nombre_perf] (PERFUME |x|[PERFUME.cod_perfume = R2.cod_perfume]  R2)
-Código, nombre y precio de los perfumes sin esencias del proveedor 148. TP 7
+6. Listar los códigos, nombres y precios de los perfumes que no tienen esencias suministradas por el proveedor con código de proveedor 148. TP 7
 R1 ← σ[cod_provee = 148] (ESENCIA)
 R2 ← MEZCLA |x|[MEZCLA.cod_esencia = R1.cod_esencia]  R1
 R3 ← π[cod_perfume] (PERFUME) − π[cod_perfume] (R2)
@@ -1752,16 +1907,16 @@ Cerraduras (modelo de 2º parcial de la cátedra)
 - PIEZA (cod_pieza, pi_nombre, cod_proveedor FK, costo, pi_stock)
 - COMPOSICION (cod_cerradura FK, cod_pieza FK, cant)
 - PROVEEDOR (cod_proveedor, razon_social, tel, e_mail)
-Cerraduras (código, nombre y precio) que no contienen la pieza "Pestillo p32". Modelo
+a) Obtener las cerraduras (códigos de cerraduras, nombres y precios) que NO contienen la pieza cuyo nombre es "Pestillo p32". Modelo
 R1 ← COMPOSICION |x|[cod_pieza]  σ[pi_nombre = "Pestillo p32"] (PIEZA)
 R2 ← CERRADURA |x|[CERRADURA.cod_cerradura = R1.cod_cerradura]  R1
 π[cod_cerradura, ce_nombre, precio] (CERRADURA) − π[cod_cerradura, ce_nombre, precio] (R2)
-Cerraduras con más de una pieza distinta del proveedor ita612. Modelo
+b) Obtener los códigos y nombres de las cerraduras que contienen más de una pieza distinta comprada al proveedor con código ita612. Modelo
 R0 ← COMPOSICION |x|[cod_pieza]  σ[cod_proveedor = "ita612"] (PIEZA)
 R ← π[CERRADURA.cod_cerradura, ce_nombre, cod_pieza] (CERRADURA |x|[cod_cerradura]  R0)
 R1 alias R
 π[R.cod_cerradura, R.ce_nombre] (σ[R.cod_cerradura = R1.cod_cerradura, ^, R.cod_pieza ≠ R1.cod_pieza] (R X R1))
-Proveedores de alguna pieza usada en la cerradura "Siempre seguro". Modelo
+c) Listar los proveedores que venden alguna pieza que se emplean en la cerradura con nombre "Siempre seguro". Modelo
 R1 ← COMPOSICION |x|[cod_cerradura]  σ[ce_nombre = "Siempre seguro"] (CERRADURA)
 R2 ← PIEZA |x|[PIEZA.cod_pieza = R1.cod_pieza]  R1
 π[PROVEEDOR.cod_proveedor, razon_social, tel, e_mail] (PROVEEDOR |x|[PROVEEDOR.cod_proveedor = R2.cod_proveedor]  R2)
@@ -1770,31 +1925,31 @@ CDs (2º parcial 2019)
 - DISCOGRAFICA (cod_disc, razon_social, telefono, contacto)
 - DEPOSITO (cod_dep, domicilio, zona, telefono)
 - STOCK (cod_dep FK, cod_cd FK, cant_actual, cant_min, cant_max)
-Depósitos con más de un CD diferente de "Pantaleón S.R.L.". 2º parcial
+a. Listar los depósitos (códigos) que contienen más de un cd diferente (diferentes códigos de cds) de la discográfica 'Pantaleón S.R.L.' (Razón social). 2º parcial
 R1 ← σ[razon_social = "Pantaleón S.R.L."] (DISCOGRAFICA)
 R2 ← CD |x|[CD.cod_disc = R1.cod_disc]  R1
 R3 ← R2 |x|[R2.cod_cd = STOCK.cod_cd]  STOCK
 R4 alias R3
 π[R4.cod_dep] (σ[R4.cod_dep = R3.cod_dep, ^, R4.cod_cd ≠ R3.cod_cd] (R4 X R3))
 Corrección real: quien lo rindió puso el ≠ dentro de la junta. La junta natural solo acepta igualdad en las columnas de junta: va producto cartesiano y después selección.
-Teléfonos de los depósitos con algún CD de la discográfica 869. 2º parcial
+b. Listar los números de teléfono de los depósitos que contienen algún cd de la discográfica con código 869. 2º parcial
 R1 ← STOCK |x|[cod_cd]  σ[cod_disc = 869] (CD)
 π[DEPOSITO.telefono] (DEPOSITO |x|[DEPOSITO.cod_dep = R1.cod_dep]  R1)
-Discográficas (código y razón social) que no tuvieron estrenos este año (fecha > 31/12/2017). 2º parcial
+c. Listar las discográficas (código y razón-social) que NO tuvieron estrenos este año (fecha > 31/12/2017). (Ningún estreno durante este año). 2º parcial
 R1 ← DISCOGRAFICA |x|[cod_disc]  σ[fecha_estreno > 31/12/2017] (CD)
 π[cod_disc, razon_social] (DISCOGRAFICA) − π[cod_disc, razon_social] (R1)
 Corrección real: la resta estaba sin proyectar. Con distintas columnas "no se puede ejecutar".
 Red social tipo Instagram (2º parcial, 2º cuatrimestre 2025)
 [Dibujo: DER: red social. USUARIO (*CodUsuario, Nyape, Email, FechaRegistro, Seguidores); PUBLICACION (*CodPublicacion, Usuario(fk), Fecha, Texto, Likes); IMAGEN (*CodImagen, Publicacion(fk), NombreArchivo, Descripcion, Ubicacion); COMENTARIO (*CodComentario, Publicacion(fk), Texto, Fecha); ETIQUETA (*CodEtiqueta, Comentario(fk), NombreEtiqueta)]
-Nyape y email de los usuarios que no tengan etiquetas "#Vacaciones". 2º parcial 2025
+1. Obtener el Nyape y email de los usuarios que NO tengan etiquetas con nombre igual a '#Vacaciones'. 2º parcial 2025
 R1 ← COMENTARIO |x|[CodComentario = Comentario]  σ[NombreEtiqueta = "#Vacaciones"] (ETIQUETA)
 R2 ← PUBLICACION |x|[PUBLICACION.CodPublicacion = R1.Publicacion]  R1
 R3 ← π[CodUsuario] (USUARIO) − π[Usuario] (R2)
 π[Nyape, Email] (USUARIO |x|[USUARIO.CodUsuario = R3.CodUsuario]  R3)
-Fecha y texto de las publicaciones con alguna etiqueta "#segundoparcial". 2º parcial 2025
+2. Obtener la fecha y texto de las publicaciones que tengan alguna etiqueta con NombreEtiqueta='#segundoparcial'. 2º parcial 2025
 R1 ← COMENTARIO |x|[CodComentario = Comentario]  σ[NombreEtiqueta = "#segundoparcial"] (ETIQUETA)
 π[PUBLICACION.Fecha, PUBLICACION.Texto] (PUBLICACION |x|[PUBLICACION.CodPublicacion = R1.Publicacion]  R1)
-Nombre y seguidores de los usuarios que no tengan la imagen con código 1100. 2º parcial 2025
+3. Obtener el nombre y seguidores de los usuarios que NO tengan imágenes con CodImagen igual a 1100. 2º parcial 2025
 R1 ← PUBLICACION |x|[CodPublicacion = Publicacion]  σ[CodImagen = 1100] (IMAGEN)
 R2 ← π[CodUsuario] (USUARIO) − π[Usuario] (R1)
 π[Nyape, Seguidores] (USUARIO |x|[USUARIO.CodUsuario = R2.CodUsuario]  R2)
@@ -1807,44 +1962,44 @@ Facturación (TP 8 a 11)
 - DETALLE (Nrofactura FK, Renglon, Articulo FK, Cantidad, Preciouni)
 - ARTICULO (Nroartic, Descripcion, Rubro FK, Stock, Pto_reposicion, precio)
 - RUBRO (Cod_rubro, Descripcion)
-Clientes deudores (saldo menor a 0). TP 8
+Hallar todos los datos de los clientes deudores (saldo < 0). TP 8
 SELECT * FROM cliente WHERE Saldocli < 0;
-Clientes de Capital o Carapachay que no sean deudores. TP 8
+Averiguar todos los datos de los clientes que vivan en Capital o en Carapachay y no sean deudores. TP 8
 SELECT *
 FROM cliente
 WHERE (Localidad = 'Capital' OR Localidad = 'Carapachay')
   AND Saldocli >= 0;
 Sin los paréntesis, el AND se aplica solo a Carapachay.
-Artículos con stock por debajo del punto de reposición. TP 8
+Listar los artículos (Nroartic, Descripción) que posean actualmente stock por debajo del punto de reposición. TP 8
 SELECT Nroartic, Descripcion
 FROM articulo
 WHERE Stock < Pto_reposicion;
-Clientes de apellido González o Gonzalez. TP 8
+Listar los datos de los clientes que tengan apellido González o Gonzalez. TP 8
 SELECT *
 FROM cliente
 WHERE Nyape LIKE '%Gonz_lez';
 _ es un solo carácter y % cualquier cantidad. Con = no funcionan los comodines.
-Artículos con precio entre $150 y $1000, inclusive. TP 8
+Listar los artículos que tienen un precio mayor o igual a $150 y menor o igual a $1000. TP 8
 SELECT *
 FROM articulo
 WHERE precio BETWEEN 150 AND 1000;
-Todos los artículos con una columna "Incremento": el precio más 25 %. TP 8
+Mostrar los datos de todos los artículos y agregar una columna con el precio incrementado un 25 %. Llamar a la columna calculada "Incremento". TP 8
 SELECT *, precio * 1.25 AS Incremento
 FROM articulo;
-Fechas distintas en que compró el cliente 138. TP 8
+Obtener todas las fechas distintas donde haya comprado el cliente 138. TP 8
 SELECT DISTINCT Fecha
 FROM factura
 WHERE Cliente = 138;
-Artículos a reponer, con la diferencia en otra columna. TP 8
+Mostrar los datos de todos los artículos que deban reponerse (stock actual < pto. de reposición) y agregar una columna con dicha diferencia. TP 8
 SELECT *, Pto_reposicion - Stock AS diferencia
 FROM articulo
 WHERE Stock < Pto_reposicion;
-Artículos sin rubro asignado. TP 8
+Listar el número de artículo y descripción de aquellos artículos que no tengan asignado un rubro. TP 8
 SELECT Nroartic, Descripcion
 FROM articulo
 WHERE Rubro IS NULL;
 Nunca = null.
-Clientes que nunca compraron durante este año, ordenados por nombre. TP 9
+Listar todos los datos de los clientes que NUNCA compraron durante este año. Ordenar el resultado alfabéticamente por nombre y apellido. TP 9
 SELECT *
 FROM cliente
 WHERE Nrocli NOT IN (
@@ -1853,7 +2008,7 @@ WHERE Nrocli NOT IN (
   WHERE YEAR(Fecha) = 2026
     AND Cliente is NOT NULL)
 ORDER BY Nyape;
-Clientes que nunca compraron el artículo 4030. TP 9
+Listar todos los datos de los clientes que nunca compraron el artículo con código 4030. TP 9
 SELECT *
 FROM cliente
 WHERE Nrocli NOT IN (
@@ -1863,7 +2018,7 @@ WHERE Nrocli NOT IN (
   WHERE d.Articulo = 4030
     AND f.Cliente is NOT NULL);
 Error típico: NOT IN afuera y Articulo != 4030 adentro. Es doble negación y da otra cosa.
-Facturas de este año en que se vendieron artículos del rubro "clavo". TP 9
+Listar los datos de las facturas de este año en que se vendieron artículos del rubro clavo (descripción). TP 9
 SELECT DISTINCT f.*
 FROM factura f
 INNER JOIN detalle d ON (f.Nrofactura = d.Nrofactura)
@@ -1871,7 +2026,7 @@ INNER JOIN articulo a ON (d.Articulo = a.Nroartic)
 INNER JOIN rubro r ON (a.Rubro = r.Cod_rubro)
 WHERE r.Descripcion = 'clavo'
   AND YEAR(f.Fecha) = 2026;
-Facturas de este año en que no se vendieron electrodomésticos. TP 9
+Listar los datos de las facturas de este año en que NO se vendieron artículos del rubro electrodomésticos (descripción). TP 9
 SELECT *
 FROM factura
 WHERE YEAR(Fecha) = 2026
@@ -1882,25 +2037,25 @@ WHERE YEAR(Fecha) = 2026
     INNER JOIN rubro r ON (a.Rubro = r.Cod_rubro)
     WHERE r.Descripcion = 'electrodomésticos');
 El año va afuera: es de la factura que listás. Lo negado va adentro.
-Listado completo: facturas sin cliente y clientes sin facturas incluidos. TP 9
+Realizar un listado completo de facturación que incluya las facturas a consumidores finales (nrocli = NULL) y los clientes que aún no tienen facturación. TP 9
 SELECT f.*, c.*
 FROM factura f
 FULL JOIN cliente c ON (f.Cliente = c.Nrocli);
-Mejor precio y cantidad de artículos de cada rubro, con código y descripción. TP 10
+1. Mostrar el mejor precio de cada rubro, la cantidad de artículos del rubro, el código de rubro y la descripción del rubro. TP 10
 SELECT r.Cod_rubro, r.Descripcion,
        MAX(a.precio) AS mejor, COUNT(*) AS cantidad
 FROM rubro r
 INNER JOIN articulo a ON (r.Cod_rubro = a.Rubro)
 GROUP BY r.Cod_rubro, r.Descripcion;
 "Mejor" lo tomo como el mayor, igual que la resolución del Drive. Si fuera el más barato, MIN.
-Rubros con precio promedio mayor a $800 y más de 2 artículos. TP 10
+2. Mostrar los datos de los rubros cuyo precio promedio de sus artículos supere los $800 y el rubro tenga más de 2 artículos. TP 10
 SELECT r.Cod_rubro, r.Descripcion
 FROM rubro r
 INNER JOIN articulo a ON (r.Cod_rubro = a.Rubro)
 GROUP BY r.Cod_rubro, r.Descripcion
 HAVING AVG(a.precio) > 800
    AND COUNT(*) > 2;
-Datos y cantidad de facturas de los clientes que compraron los artículos 4000 o 4010. TP 10
+3. Mostrar la cantidad de facturas de cada uno de los clientes que hayan comprado los artículos 4000 o 4010 y los datos de dichos clientes. TP 10
 SELECT c.Nrocli, c.Nyape, c.Domicilio, c.Localidad, c.Saldocli,
        COUNT(DISTINCT f.Nrofactura) AS facturas
 FROM cliente c
@@ -1912,7 +2067,7 @@ WHERE c.Nrocli IN (
   WHERE d.Articulo IN (4000, 4010))
 GROUP BY c.Nrocli, c.Nyape, c.Domicilio, c.Localidad, c.Saldocli;
 El subselect elige quiénes; la de afuera cuenta todas sus facturas. Si filtrás el artículo en el WHERE de afuera, contás solo las facturas con esos artículos.
-Clientes que compraron del rubro 1 y tienen más de 2 facturas, con la cantidad. TP 10
+4. Mostrar los datos de los clientes que compraron artículos del rubro 1 y que tienen más de 2 facturas, mostrar también dicha cantidad. TP 10
 SELECT c.Nrocli, c.Nyape, c.Domicilio, c.Localidad, c.Saldocli,
        COUNT(f.Nrofactura) AS facturas
 FROM cliente c
@@ -1925,26 +2080,32 @@ WHERE c.Nrocli IN (
   WHERE a.Rubro = 1)
 GROUP BY c.Nrocli, c.Nyape, c.Domicilio, c.Localidad, c.Saldocli
 HAVING COUNT(f.Nrofactura) > 2;
-Incrementar 25 % los artículos del rubro "Herramienta Eléctrica". TP 11
+1. Incrementar un 25 % el precio de artículos del rubro con descripción Herramienta Eléctrica. TP 11
 UPDATE articulo
 SET precio = precio * 1.25
 WHERE Rubro IN (
   SELECT Cod_rubro
   FROM rubro
   WHERE Descripcion = 'Herramienta Eléctrica');
-Ingresar el rubro 18, "Informática". TP 11
+2. Ingresar un nuevo rubro con código 18 y descripción "Informática". TP 11
 INSERT INTO rubro (Cod_rubro, Descripcion)
 VALUES (18, 'Informática');
-Sumar 2 unidades al artículo 4040 en la factura 1005. TP 11
+3. Sumar 2 unidades a la cantidad comprada del artículo con código 4040 en la factura nro. 1005. TP 11
 UPDATE detalle
 SET Cantidad = Cantidad + 2
 WHERE Articulo = 4040
   AND Nrofactura = 1005;
-Dar de baja los artículos que nunca se vendieron. TP 11
+4. Dar de baja a los artículos que nunca se vendieron. TP 11
 DELETE FROM articulo
 WHERE Nroartic NOT IN (
   SELECT Articulo FROM detalle);
-DDL. Crear las tablas de un consultorio: paciente, médico y consulta, con claves y restricciones. TP 12
+Crear una base de datos llamada Consultorio que contenga los siguientes datos:
+Paciente (codPaciente, nombre, apellido, fechaNacim)
+Medico (matricula, nombreM, apellidoM)
+Consulta (nroConsulta, fecha, codPaciente, matricula, diagnostico)
+- Se deberán definir las claves primarias y foráneas con sus respectivas restricciones tanto para el borrado como para la modificación de registros de la tabla padre.
+- Definí todas las restricciones de columna que consideres necesario.
+ TP 12
 CREATE TABLE Paciente (
   codPaciente integer CHECK (codPaciente > 0),
   nombre varchar(50) NOT NULL,
@@ -1976,7 +2137,7 @@ Cerraduras (modelo de 2º parcial de la cátedra)
 - PIEZA (cod_pieza, pi_nombre, cod_proveedor FK, costo, pi_stock)
 - COMPOSICION (cod_cerradura FK, cod_pieza FK, cant)
 - PROVEEDOR (cod_proveedor, razon_social, tel, e_mail)
-Cerraduras con más de 10 piezas diferentes del proveedor p148, y el valor promedio de esas piezas. Modelo
+i) Listar las cerraduras (Cod_cerradura, ce_nombre, precio, ce_stock) que contienen más de 10 piezas diferentes del proveedor con código p148 y el valor promedio de las piezas de cada una de esas cerraduras. Modelo
 SELECT c.cod_cerradura, c.ce_nombre, c.precio, c.ce_stock,
        AVG(p.costo) AS promedio
 FROM cerradura c
@@ -1985,7 +2146,7 @@ INNER JOIN pieza p ON (co.cod_pieza = p.cod_pieza)
 WHERE p.cod_proveedor = 'p148'
 GROUP BY c.cod_cerradura, c.ce_nombre, c.precio, c.ce_stock
 HAVING COUNT(DISTINCT p.cod_pieza) > 10;
-Incrementar 30 % las cerraduras que contienen la pieza "Pestillo Muelle". Modelo
+ii) Incrementar un 30 % el precio de las cerraduras que contienen la pieza Pestillo Muelle (nombre de la pieza). Modelo
 UPDATE cerradura
 SET precio = precio * 1.30
 WHERE cod_cerradura IN (
@@ -1993,7 +2154,7 @@ WHERE cod_cerradura IN (
   FROM composicion co
   INNER JOIN pieza p ON (co.cod_pieza = p.cod_pieza)
   WHERE p.pi_nombre = 'Pestillo Muelle');
-Cerraduras que no contienen piezas del proveedor arg432. Modelo
+iii) Listar las cerraduras (Cod_cerradura, ce_nombre, precio, ce_stock) que NO contienen piezas del proveedor arg432 (código). Modelo
 SELECT *
 FROM cerradura
 WHERE cod_cerradura NOT IN (
@@ -2001,7 +2162,7 @@ WHERE cod_cerradura NOT IN (
   FROM composicion co
   INNER JOIN pieza p ON (co.cod_pieza = p.cod_pieza)
   WHERE p.cod_proveedor = 'arg432');
-Cerraduras de más de $2000 con alguna pieza cuyo nombre empiece con "cilindro". Modelo
+iv) Listar las cerraduras que tienen precio superior a $ 2000 y alguna pieza cuyo nombre comience con cilindro. Modelo
 SELECT DISTINCT c.*
 FROM cerradura c
 INNER JOIN composicion co ON (c.cod_cerradura = co.cod_cerradura)
@@ -2013,7 +2174,7 @@ CDs (2º parcial 2019)
 - DISCOGRAFICA (cod_disc, razon_social, telefono, contacto)
 - DEPOSITO (cod_dep, domicilio, zona, telefono)
 - STOCK (cod_dep FK, cod_cd FK, cant_actual, cant_min, cant_max)
-Depósitos que nunca tuvieron CDs de "EMI". 2º parcial
+a. Listar los depósitos (Cod-deposito y telefono) que nunca tuvieron cds de la discográfica "EMI" (Razón social). 2º parcial
 SELECT cod_dep, telefono
 FROM deposito
 WHERE cod_dep NOT IN (
@@ -2022,7 +2183,7 @@ WHERE cod_dep NOT IN (
   INNER JOIN cd ON (s.cod_cd = cd.cod_cd)
   INNER JOIN discografica d ON (cd.cod_disc = d.cod_disc)
   WHERE d.razon_social = 'EMI');
-Depósitos de la zona 1 con más de 1000 CDs diferentes y el precio máximo de sus CDs. 2º parcial
+b. Listar cada uno de los depósitos (Cod-deposito y telefono) que pertenecen a la zona 1 y tienen más de 1000 cds diferentes, indicando también el precio máximo de los cds de cada uno de esos depósitos. 2º parcial
 SELECT de.cod_dep, de.telefono, MAX(cd.precio) AS maximo
 FROM deposito de
 INNER JOIN stock s ON (de.cod_dep = s.cod_dep)
@@ -2031,7 +2192,7 @@ WHERE de.zona = 1
 GROUP BY de.cod_dep, de.telefono
 HAVING COUNT(DISTINCT s.cod_cd) > 1000;
 Corrección real: faltó mostrar el máximo y filtrar la zona. Releé la consigna y tachá cada pedido a medida que lo resolvés.
-Aumentar 50 % el precio de los CDs de "Sony". 2º parcial
+c. Aumentar un 50 % el precio de los cds de la discográfica con razón-social "Sony". 2º parcial
 UPDATE cd
 SET precio = precio * 1.5
 WHERE cod_disc IN (
@@ -2040,7 +2201,7 @@ WHERE cod_disc IN (
   WHERE razon_social = 'Sony');
 Red social tipo Instagram (2º parcial, 2º cuatrimestre 2025)
 [Dibujo: DER: red social. USUARIO (*CodUsuario, Nyape, Email, FechaRegistro, Seguidores); PUBLICACION (*CodPublicacion, Usuario(fk), Fecha, Texto, Likes); IMAGEN (*CodImagen, Publicacion(fk), NombreArchivo, Descripcion, Ubicacion); COMENTARIO (*CodComentario, Publicacion(fk), Texto, Fecha); ETIQUETA (*CodEtiqueta, Comentario(fk), NombreEtiqueta)]
-Usuarios con la cantidad de publicaciones de este año (2025), con promedio de likes mayor a 300 y más de 3 publicaciones. 2º parcial 2025
+1. Listar los usuarios (CodUsuario, Nyape, Email, FechaRegistro, Seguidores) y la cantidad de publicaciones de este año donde el promedio de likes en publicaciones sea mayor a 300 y que tengan más de 3 publicaciones. 2º parcial 2025
 SELECT u.CodUsuario, u.Nyape, u.Email, u.FechaRegistro, u.Seguidores,
        COUNT(p.CodPublicacion) AS cantidad
 FROM usuario u
@@ -2049,7 +2210,7 @@ WHERE YEAR(p.Fecha) = 2025
 GROUP BY u.CodUsuario, u.Nyape, u.Email, u.FechaRegistro, u.Seguidores
 HAVING AVG(p.Likes) > 300
    AND COUNT(p.CodPublicacion) > 3;
-Nyape y fecha de registro de los usuarios que nunca hayan hecho comentarios en 2025. 2º parcial 2025
+2. Listar los Nyape y fecha de registro de los usuarios que NUNCA hayan hecho comentarios en el año 2025. 2º parcial 2025
 SELECT Nyape, FechaRegistro
 FROM usuario
 WHERE CodUsuario NOT IN (
@@ -2058,7 +2219,7 @@ WHERE CodUsuario NOT IN (
   INNER JOIN comentario c ON (p.CodPublicacion = c.Publicacion)
   WHERE YEAR(c.Fecha) = 2025);
 COMENTARIO no guarda quién comentó: el único camino al usuario es por la publicación. Escribilo como supuesto.
-Incrementar 30 % los seguidores de los usuarios con alguna publicación de más de 50 likes. 2º parcial 2025
+3. Incrementar un 30% los seguidores de los usuarios que tengan alguna publicación con más de 50 likes. 2º parcial 2025
 UPDATE usuario
 SET Seguidores = Seguidores * 1.30
 WHERE CodUsuario IN (
