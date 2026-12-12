@@ -47,6 +47,37 @@ code{font:600 .92em var(--mono);background:var(--line-soft);padding:1px 5px;bord
 .dev .ans{min-width:0}@media (max-width:600px){.dev .ans{padding:0 12px 14px}}
 #resolver .rz-fill input.ok{border-color:var(--ok);background:var(--ok-soft)}#resolver .rz-fill input.no{border-color:var(--no);background:var(--no-soft)}
 #resolver .rz-ot{min-width:0}
+
+.lab{display:grid;gap:12px}
+.lab-task{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.lab-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:700 13px var(--body);color:var(--muted)}
+.lab-count{margin-left:auto}
+.lab-dots{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.lab-dots button{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);background:var(--card);padding:0;cursor:pointer}
+.lab-dots button.ok{background:var(--ok);border-color:var(--ok)}
+.lab-dots button.cur{outline:2px solid var(--carbon);outline-offset:2px}
+.lab-q{font:500 16.5px/1.5 var(--body);margin:6px 0 10px;overflow-wrap:anywhere}
+.lab-q code,.lab-fb code{font:600 .92em var(--mono);background:var(--carbon-soft);padding:1px 5px;border-radius:5px}
+.lab-btns,.lab-bar{display:flex;flex-wrap:wrap;gap:8px}
+.lab-btns button,.lab-bar button{font:600 14px var(--body);padding:9px 14px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.lab-btns button:hover,.lab-bar button:hover{border-color:var(--carbon)}
+.lab-bar button:disabled{opacity:.4;cursor:default}
+.lab-sol{margin-top:10px}
+.lab-fb{margin-top:10px;padding:10px 12px;border-radius:10px;font:500 14.5px/1.5 var(--body);overflow-wrap:anywhere}
+.lab-fb.ok{background:var(--ok-soft);color:var(--ink);border-left:4px solid var(--ok)}
+.lab-fb.warn{background:var(--warn-soft);color:var(--ink);border-left:4px solid var(--warn)}
+.lab-fb.hint{background:var(--carbon-soft);color:var(--ink);border-left:4px solid var(--carbon)}
+.lab-term{background:#0f1520;color:#d6dde9;border-radius:var(--r);padding:12px 12px 8px;height:340px;overflow-y:auto;font:500 13.5px/1.5 var(--mono);cursor:text;-webkit-overflow-scrolling:touch}
+.lab-term .l{white-space:pre-wrap;overflow-wrap:anywhere}
+.lab-term .cmd{color:#fff}
+.lab-term .err{color:#ffb4a8}
+.lab-term .dim{color:#7f8aa3;font-style:italic}
+.lab-term form{display:flex;align-items:center;gap:0;margin:0}
+.lab-term label{color:#6ee7a8;white-space:pre;flex:none}
+.lab-term input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:500 16px var(--mono);padding:4px 0}
+.lab-keys{display:flex;flex-wrap:wrap;gap:6px}
+.lab-keys button{font:600 15px var(--mono);min-width:42px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+@media(min-width:900px){.lab-term{height:400px}.lab-keys{display:none}}
 .cam ol{margin:6px 0 0;padding-left:24px;font-size:14.5px}.cam li{margin:3px 0;overflow-wrap:anywhere}.cam .code{font-size:12.5px}</style>
 </head>
 <body data-key="ca" data-exam="2026-12-14T19:00:00-03:00">
@@ -56,7 +87,7 @@ code{font:600 .92em var(--mono);background:var(--line-soft);padding:1px 5px;bord
 <div class="countdown" aria-live="off"><p class="when">Lunes 14/12 · 19 a 21 h</p><div class="left" id="left"></div><div class="meter" aria-hidden="true"><i id="meter"></i></div><p class="prog" id="prog"></p></div></div>
 <div class="plan"><a href="#finales"><span class="step">0</span><b>Leé el final 2025 · 15 min</b><span>Para ver el tipo de pregunta.</span></a><a href="#m1"><span class="step">1</span><b>Módulos 1 a 3 · 1 h</b><span>Kernel, carpetas, apt y redirecciones.</span></a><a href="#m4"><span class="step">2</span><b>Módulos 4 a 7 · 1 h 30</b><span>SSH, usuarios, permisos y discos.</span></a><a href="#m8"><span class="step">3</span><b>Módulos 8 a 10 · 1 h</b><span>Procesos, GRUB y scripts.</span></a><a href="#resolver"><span class="step">4</span><b>Resolvé los cinco · 2 h</b><span>Escribí los comandos, no los pienses.</span></a></div>
 <div class="shell">
-<nav class="rail" aria-label="Módulos"><div class="rail-in"><h2>Tu recorrido</h2><div class="ug" style="--uc:var(--u1)"><span class="ut">Arrancar</span><a href="#m1" style="--uc:var(--u1)"><span class="n">1</span><span class="t">Kernel, Unix y VM</span><span class="heat" title="salió 5 veces"><i></i><i></i><i></i><i></i><i></i></span></a><a href="#m2" style="--uc:var(--u1)"><span class="n">2</span><span class="t">FHS, comandos y vi</span><span class="heat" title="salió 4 veces"><i></i><i></i><i></i><i></i></span></a><a href="#m3" style="--uc:var(--u1)"><span class="n">3</span><span class="t">APT y redirecciones</span><span class="heat" title="salió 4 veces"><i></i><i></i><i></i><i></i></span></a></div><div class="ug" style="--uc:var(--u2)"><span class="ut">Administrar</span><a href="#m4" style="--uc:var(--u2)"><span class="n">4</span><span class="t">Redes y SSH</span><span class="heat" title="salió 4 veces"><i></i><i></i><i></i><i></i></span></a><a href="#m5" style="--uc:var(--u2)"><span class="n">5</span><span class="t">Usuarios y sudo</span><span class="heat" title="salió 4 veces"><i></i><i></i><i></i><i></i></span></a><a href="#m6" style="--uc:var(--u2)"><span class="n">6</span><span class="t">Permisos</span><span class="heat" title="salió 4 veces"><i></i><i></i><i></i><i></i></span></a><a href="#m7" style="--uc:var(--u2)"><span class="n">7</span><span class="t">Discos, fstab y links</span><span class="heat" title="salió 3 veces"><i></i><i></i><i></i></span></a></div><div class="ug" style="--uc:var(--u3)"><span class="ut">Automatizar</span><a href="#m8" style="--uc:var(--u3)"><span class="n">8</span><span class="t">Procesos</span><span class="heat" title="salió 1 veces"><i></i></span></a><a href="#m9" style="--uc:var(--u3)"><span class="n">9</span><span class="t">GRUB y systemd</span><span class="heat" title="salió 1 veces"><i></i></span></a><a href="#m10" style="--uc:var(--u3)"><span class="n">10</span><span class="t">Scripts y cron</span><span class="heat" title="salió 1 veces"><i></i></span></a></div><div class="ug"><a class="extra" href="#finales"><span class="n">★</span><span class="t">Los 5 finales</span></a><a class="extra" href="#resolver"><span class="n">✍</span><span class="t">Resolver los finales</span></a><a class="extra" href="#prac"><span class="n">✐</span><span class="t">Práctica</span></a><a class="extra" href="#dev"><span class="n">✎</span><span class="t">Desarrollo</span></a><a class="extra" href="#express"><span class="n">⚡</span><span class="t">La última hora</span></a><a class="extra" href="#quiz"><span class="n">?</span><span class="t">Simulacro</span></a></div><p class="legend"><i></i> cuántas veces salió</p></div></nav>
+<nav class="rail" aria-label="Módulos"><div class="rail-in"><h2>Tu recorrido</h2><div class="ug" style="--uc:var(--u1)"><span class="ut">Arrancar</span><a href="#m1" style="--uc:var(--u1)"><span class="n">1</span><span class="t">Kernel, Unix y VM</span><span class="heat" title="salió 5 veces"><i></i><i></i><i></i><i></i><i></i></span></a><a href="#m2" style="--uc:var(--u1)"><span class="n">2</span><span class="t">FHS, comandos y vi</span><span class="heat" title="salió 4 veces"><i></i><i></i><i></i><i></i></span></a><a href="#m3" style="--uc:var(--u1)"><span class="n">3</span><span class="t">APT y redirecciones</span><span class="heat" title="salió 4 veces"><i></i><i></i><i></i><i></i></span></a></div><div class="ug" style="--uc:var(--u2)"><span class="ut">Administrar</span><a href="#m4" style="--uc:var(--u2)"><span class="n">4</span><span class="t">Redes y SSH</span><span class="heat" title="salió 4 veces"><i></i><i></i><i></i><i></i></span></a><a href="#m5" style="--uc:var(--u2)"><span class="n">5</span><span class="t">Usuarios y sudo</span><span class="heat" title="salió 4 veces"><i></i><i></i><i></i><i></i></span></a><a href="#m6" style="--uc:var(--u2)"><span class="n">6</span><span class="t">Permisos</span><span class="heat" title="salió 4 veces"><i></i><i></i><i></i><i></i></span></a><a href="#m7" style="--uc:var(--u2)"><span class="n">7</span><span class="t">Discos, fstab y links</span><span class="heat" title="salió 3 veces"><i></i><i></i><i></i></span></a></div><div class="ug" style="--uc:var(--u3)"><span class="ut">Automatizar</span><a href="#m8" style="--uc:var(--u3)"><span class="n">8</span><span class="t">Procesos</span><span class="heat" title="salió 1 veces"><i></i></span></a><a href="#m9" style="--uc:var(--u3)"><span class="n">9</span><span class="t">GRUB y systemd</span><span class="heat" title="salió 1 veces"><i></i></span></a><a href="#m10" style="--uc:var(--u3)"><span class="n">10</span><span class="t">Scripts y cron</span><span class="heat" title="salió 1 veces"><i></i></span></a></div><div class="ug"><a class="extra" href="#finales"><span class="n">★</span><span class="t">Los 5 finales</span></a><a class="extra" href="#resolver"><span class="n">✍</span><span class="t">Resolver los finales</span></a><a class="extra" href="#lab"><span class="n">>_</span><span class="t">Consola</span></a><a class="extra" href="#prac"><span class="n">✐</span><span class="t">Práctica</span></a><a class="extra" href="#dev"><span class="n">✎</span><span class="t">Desarrollo</span></a><a class="extra" href="#express"><span class="n">⚡</span><span class="t">La última hora</span></a><a class="extra" href="#quiz"><span class="n">?</span><span class="t">Simulacro</span></a></div><p class="legend"><i></i> cuántas veces salió</p></div></nav>
 <main id="top">
 <div class="unit" style="--uc:var(--u1)"><div class="unit-head"><span class="lbl">Módulos 1 a 3</span><h2>Arrancar</h2></div><section class="mod" id="m1" data-short="M1" aria-label="Módulo 1: GNU/Linux, kernel y virtualización" style="--uc:var(--u1)"><header class="mod-head"><span class="mod-num" aria-hidden="true">1</span><div><h3>GNU/Linux, kernel y virtualización</h3><p class="gist">De dónde sale Linux, qué hace el kernel y qué es una máquina virtual.</p></div><div class="mod-meta"><span class="tag hot">Salió en los 5 exámenes</span><span class="tag">10 min</span></div></header><p class="hook">Stallman quiso arreglar una impresora y no le dieron el código. Se enojó tanto que arrancó un sistema operativo libre.</p><div class="flow arrow"><div class="st"><span class=n>1969</span><b>Unix</b><span class="d">Bell Labs. Termina <b>propietario</b></span></div><div class="st"><span class=n>1983</span><b>GNU</b><span class="d">Stallman: todo libre. Faltaba el kernel</span></div><div class="st"><span class=n>1991</span><b>Linux</b><span class="d">Torvalds: el <b>kernel</b></span></div><div class="st"><span class=n>=</span><b>GNU/Linux</b><span class="d">tipo Unix, libre, sin su código</span></div></div><div class="grid2"><div class="fig"><span class="lbl">Dónde está el kernel</span><div class="dg"><svg viewBox="0 0 360 196" style="--mw:280px;max-width:413px" role="img" aria-label="capas: usuario, shell, kernel, hardware"><rect class="bx c" x="10" y="6" width="340" height="38" rx="8"/><text x="180" y="18" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">Vos y tus programas</text><text x="180" y="34" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">ls, firefox, scripts</text><rect class="bx o" x="10" y="54" width="340" height="38" rx="8"/><text x="180" y="66" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">Shell (bash)</text><text x="180" y="82" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">traduce lo que escribís</text><rect class="bx w" x="10" y="102" width="340" height="38" rx="8"/><text x="180" y="114" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">KERNEL (Linux)</text><text x="180" y="130" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">reparte CPU, memoria, discos</text><rect class="bx " x="10" y="150" width="340" height="38" rx="8"/><text x="180" y="162" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">Hardware</text><text x="180" y="178" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">CPU, RAM, disco, red</text></svg></div></div><div class="fig"><span class="lbl">Unix vs GNU/Linux</span><dl class="kv"><dt>Licencia</dt><dd>propietario · libre (GPL)</dd><dt>Soporte</dt><dd>fabricante, pago · comunidad, o pago opcional</dd><dt>Costo</dt><dd>licencia · gratis</dd><dt>Código</dt><dd>cerrado · abierto</dd></dl></div></div><div class="fig"><span class="lbl">Máquina virtual: una compu simulada por software</span><div class="dg"><svg viewBox="0 0 480 190" style="--mw:420px;max-width:552px" role="img" aria-label="hipervisor tipo 1 corre sobre el hardware; tipo 2 sobre un sistema operativo anfitrión"><text x="115" y="10" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">Tipo 1 · bare metal</text><rect class="bx c" x="10" y="24" width="100" height="40" rx="8"/><text x="60" y="37" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">VM</text><text x="60" y="53" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">Debian</text><rect class="bx c" x="120" y="24" width="100" height="40" rx="8"/><text x="170" y="37" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">VM</text><text x="170" y="53" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">Windows</text><rect class="bx w" x="10" y="72" width="210" height="34" rx="8"/><text x="115" y="89" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">Hipervisor (ESXi)</text><rect class="bx " x="10" y="114" width="210" height="34" rx="8"/><text x="115" y="131" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">Hardware</text><text x="365" y="10" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">Tipo 2 · hosted</text><rect class="bx c" x="260" y="24" width="210" height="36" rx="8"/><text x="365" y="42" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">VM · Debian</text><rect class="bx w" x="260" y="66" width="210" height="34" rx="8"/><text x="365" y="83" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">VirtualBox</text><rect class="bx o" x="260" y="106" width="210" height="34" rx="8"/><text x="365" y="123" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">Windows (anfitrión)</text><rect class="bx " x="260" y="146" width="210" height="34" rx="8"/><text x="365" y="163" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">Hardware</text></svg></div><p>Tipo 1 para servidores, tipo 2 para tu notebook.</p></div><aside class="remember"><p>El <mark>kernel</mark> es el intermediario entre los programas y el hardware. GNU + Linux = sistema completo.</p></aside><div class="probes"><span class="lbl">¿Verdadero o falso?</span><div class="probe" data-ans="F"><p class="claim">Linux está hecho con el código de Unix.</p><p class="why">Está inspirado en Unix, pero se escribió de cero.</p></div></div></section>
 <section class="mod" id="m2" data-short="M2" aria-label="Módulo 2: Terminal, FHS y vi" style="--uc:var(--u1)"><header class="mod-head"><span class="mod-num" aria-hidden="true">2</span><div><h3>Terminal, FHS y vi</h3><p class="gist">Moverte, crear, borrar, editar y saber qué hay en cada carpeta.</p></div><div class="mod-meta"><span class="tag hot">Salió en 4 de 5</span><span class="tag">15 min</span></div></header><p class="hook">La terminal es un mozo literal: hace exactamente lo que le pedís. Si le decís que tire todo, lo tira. No hay papelera.</p><h4>El árbol (FHS)</h4><div class="dg"><svg viewBox="0 0 440 250" style="--mw:400px;max-width:505px" role="img" aria-label="árbol de directorios: /etc configuración, /home usuarios, /root casa de root, /var logs, lo variable, /bin comandos, /sbin los del admin, /dev dispositivos, /boot kernel y GRUB, /proc procesos, en RAM, /mnt discos, /media pendrives, /opt software extra"><rect class="bx w" x="180" y="4" width="80" height="30" rx="8"/><text x="220" y="19" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/</text><path class="ln" d="M220 34V56H55V66"/><path class="ln" d="M220 34V56H165V66"/><path class="ln" d="M220 34V56H275V66"/><path class="ln" d="M220 34V56H385V66"/><path class="ln" d="M220 34V120H55V130"/><path class="ln" d="M220 34V120H165V130"/><path class="ln" d="M220 34V120H275V130"/><path class="ln" d="M220 34V120H385V130"/><path class="ln" d="M220 34V184H55V194"/><path class="ln" d="M220 34V184H165V194"/><path class="ln" d="M220 34V184H275V194"/><path class="ln" d="M220 34V184H385V194"/><rect class="bx c" x="5" y="66" width="100" height="42" rx="8"/><text x="55" y="80" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/etc</text><text x="55" y="96" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">configuración</text><rect class="bx c" x="115" y="66" width="100" height="42" rx="8"/><text x="165" y="80" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/home</text><text x="165" y="96" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">usuarios</text><rect class="bx c" x="225" y="66" width="100" height="42" rx="8"/><text x="275" y="80" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/root</text><text x="275" y="96" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">casa de root</text><rect class="bx c" x="335" y="66" width="100" height="42" rx="8"/><text x="385" y="80" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/var</text><text x="385" y="96" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">logs, lo variable</text><rect class="bx c" x="5" y="130" width="100" height="42" rx="8"/><text x="55" y="144" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/bin</text><text x="55" y="160" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">comandos</text><rect class="bx c" x="115" y="130" width="100" height="42" rx="8"/><text x="165" y="144" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/sbin</text><text x="165" y="160" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">los del admin</text><rect class="bx c" x="225" y="130" width="100" height="42" rx="8"/><text x="275" y="144" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/dev</text><text x="275" y="160" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">dispositivos</text><rect class="bx c" x="335" y="130" width="100" height="42" rx="8"/><text x="385" y="144" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/boot</text><text x="385" y="160" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">kernel y GRUB</text><rect class="bx c" x="5" y="194" width="100" height="42" rx="8"/><text x="55" y="208" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/proc</text><text x="55" y="224" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">procesos, en RAM</text><rect class="bx c" x="115" y="194" width="100" height="42" rx="8"/><text x="165" y="208" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/mnt</text><text x="165" y="224" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">discos</text><rect class="bx c" x="225" y="194" width="100" height="42" rx="8"/><text x="275" y="208" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/media</text><text x="275" y="224" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">pendrives</text><rect class="bx c" x="335" y="194" width="100" height="42" rx="8"/><text x="385" y="208" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">/opt</text><text x="385" y="224" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">software extra</text></svg></div><div class="grid2"><div class="fig"><span class="lbl">Comandos</span><dl class="kv"><dt>pwd · cd · ls</dt><dd>dónde estoy · moverme · listar</dd><dt>ls -l · -a</dt><dd>detalle · <b>ocultos</b></dd><dt>touch · mkdir -p</dt><dd>archivo vacío · carpetas</dd><dt>cp -r · mv</dt><dd>copiar · mover o renombrar</dd><dt>rm -r · rmdir</dt><dd>borra con todo · solo <b>vacías</b></dd><dt>cat · man</dt><dd>ver · manual</dd></dl></div><div class="fig"><span class="lbl">Primera letra de ls -l</span><dl class="kv"><dt>-</dt><dd>archivo</dd><dt>d</dt><dd>directorio</dd><dt>l</dt><dd>link</dd><dt>b</dt><dd>bloques: disco</dd><dt>c</dt><dd>caracteres: teclado</dd></dl></div></div><div class="fig"><span class="lbl">vi: tres modos</span><div class="dg"><svg viewBox="0 0 440 130" style="--mw:400px;max-width:505px" role="img" aria-label="modos de vi: comando al centro, i pasa a insertar, dos puntos pasa a EX, Esc vuelve"><rect class="bx w" x="150" y="40" width="140" height="44" rx="8"/><text x="220" y="55" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">COMANDO</text><text x="220" y="71" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">x, dd, yy, p, u</text><rect class="bx o" x="5" y="40" width="100" height="44" rx="8"/><text x="55" y="55" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">INSERTAR</text><text x="55" y="71" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">escribís</text><rect class="bx c" x="335" y="40" width="100" height="44" rx="8"/><text x="385" y="55" font-size="12.5" font-weight="750" text-anchor="middle" dominant-baseline="middle">EX</text><text x="385" y="71" font-size="10.5" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">:w :q :wq</text><path class="ln" d="M150 52L106 52"/><path class="lnh" d="M106 52L114.0 48.0L114.0 56.0Z"/><path class="ln" d="M105 74L149 74"/><path class="lnh" d="M149 74L141.0 78.0L141.0 70.0Z"/><path class="ln" d="M290 52L334 52"/><path class="lnh" d="M334 52L326.0 56.0L326.0 48.0Z"/><path class="ln" d="M335 74L291 74"/><path class="lnh" d="M291 74L299.0 70.0L299.0 78.0Z"/><text x="128" y="30" font-size="14" font-weight="800" text-anchor="middle" dominant-baseline="middle">i</text><text x="128" y="96" font-size="12" font-weight="750" text-anchor="middle" dominant-baseline="middle">Esc</text><text x="312" y="30" font-size="14" font-weight="800" text-anchor="middle" dominant-baseline="middle">:</text><text x="312" y="96" font-size="12" font-weight="750" text-anchor="middle" dominant-baseline="middle">Esc</text><text x="220" y="116" font-size="11" font-weight="400" text-anchor="middle" dominant-baseline="middle" class="m">vi siempre arranca en modo comando</text></svg></div><dl class="kv"><dt>x · dd</dt><dd>borra carácter · línea</dd><dt>yy · p</dt><dd>copia línea · pega</dd><dt>u · /</dt><dd>deshace · busca</dd><dt>:wq · :q!</dt><dd>guarda y sale · sale sin guardar</dd></dl></div><aside class="remember"><p><mark>/etc</mark> configura, <mark>/home</mark> usuarios, <mark>/var</mark> logs, <mark>/sbin</mark> admin. rmdir solo <mark>vacíos</mark>.</p></aside><div class="probes"><span class="lbl">¿Verdadero o falso?</span><div class="probe" data-ans="F"><p class="claim">rmdir borra una carpeta con archivos adentro.</p><p class="why">Solo vacías. Con contenido va rm -r.</p></div><div class="probe" data-ans="F"><p class="claim">El home de root es /home/root.</p><p class="why">Es /root.</p></div></div></section>
@@ -297,6 +328,738 @@ q.querySelector('.rz-rev').addEventListener('click',()=>{let k=0;I.forEach(i=>{c
 const b=[...q.querySelectorAll('.rz-self button')];if(I.some(i=>i.value.trim()))b[k===I.length?0:k?1:2].click()});
 q.querySelector('.rz-clr').addEventListener('click',()=>I.forEach(i=>i.className=''))});
 </script></section>
+<section class="big-section" id="lab" aria-labelledby="lab-h"><div class="unit-head"><span class="lbl">Probá los comandos</span><h2 id="lab-h">Consola de práctica</h2></div><p class="intro">Un Linux simulado en la página: escribís los comandos, ves lo que devolvería y la consigna se corrige sola mirando el resultado, no cómo lo escribiste. Si algo falla por un error típico de examen (apt update vs upgrade, <code>&gt;</code> vs <code>&gt;&gt;</code>, rmdir con contenido, sudo con redirección) te lo marca. No es un Linux real: sirve para practicar la sintaxis, no para reemplazar una máquina virtual.</p><div class="lab" id="labbox">
+<div class="lab-task">
+<div class="lab-meta"><span id="lab-n"></span><span class="tag" id="lab-mod"></span><span class="lab-count" id="lab-count"></span></div>
+<div class="lab-dots" id="lab-dots"></div>
+<p class="lab-q" id="lab-q"></p>
+<div class="lab-btns"><button type="button" id="lab-hint">Pista</button><button type="button" id="lab-show" aria-expanded="false">Ver una solución</button></div>
+<pre class="term lab-sol" id="lab-sol" hidden></pre>
+<div class="lab-fb" id="lab-fb" hidden role="status"></div>
+</div>
+<div class="lab-term" id="lab-term" role="log" aria-label="Terminal simulada">
+<div id="lab-out"></div>
+<form id="lab-form" autocomplete="off"><label for="lab-in" id="lab-ps"></label><input id="lab-in" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Escribí un comando"></form>
+</div>
+<div class="lab-keys" id="lab-keys" aria-label="Símbolos"><button type="button" data-k="|" aria-label="Insertar |">|</button><button type="button" data-k=">" aria-label="Insertar >">></button><button type="button" data-k=">>" aria-label="Insertar >>">>></button><button type="button" data-k="2>" aria-label="Insertar 2>">2></button><button type="button" data-k="~" aria-label="Insertar ~">~</button><button type="button" data-k="/" aria-label="Insertar /">/</button><button type="button" data-k="-" aria-label="Insertar -">-</button><button type="button" data-k="*" aria-label="Insertar *">*</button><button type="button" data-k="$" aria-label="Insertar $">$</button></div>
+<div class="lab-bar"><button type="button" id="lab-prev">← Anterior</button><button type="button" id="lab-next">Siguiente →</button><button type="button" id="lab-reset">Reiniciar entorno</button><button type="button" id="lab-clear">Borrar progreso</button></div>
+<script>/* Consola de práctica de CA: un Linux simulado (no es un Linux real) con consignas, chequeo y devolución. */
+(function () {
+'use strict';
+const NOW = 'Dec 12 10:00', OLD = 'Nov 20 09:15', HOME = '/home/alumno';
+let INO = 1000;
+function node(t, o) {
+  return Object.assign({ t, m: t === 'd' ? 0o755 : 0o644, o: 'alumno', g: 'alumno', c: '', k: t === 'd' ? {} : null, d: OLD, n: 1, ino: ++INO }, o || {});
+}
+const SYSLOG = ['Dec 12 08:01:12 debian systemd[1]: Started Session 4 of user alumno.',
+  'Dec 12 08:03:40 debian kernel: ERROR: usb 1-1: device descriptor read/64, error -71',
+  'Dec 12 08:05:02 debian CRON[812]: (root) CMD (/opt/scripts/backup_full.sh)',
+  'Dec 12 08:20:17 debian sshd[901]: Accepted publickey for alumno from 192.168.0.10',
+  'Dec 12 08:41:55 debian apache2[1100]: [error] File does not exist: /var/www/favicon.ico',
+  'Dec 12 09:02:31 debian systemd[1]: Reloading.',
+  'Dec 12 09:15:08 debian sshd[955]: Failed password for invalid user admin from 192.168.0.77',
+  'Dec 12 09:15:09 debian sshd[955]: Error: maximum authentication attempts exceeded',
+  'Dec 12 09:30:00 debian CRON[1204]: (root) CMD (apt update)',
+  'Dec 12 09:58:44 debian NetworkManager[610]: <info> device (enp0s3): state change: activated'].join('\n') + '\n';
+
+function fresh() {
+  INO = 1000;
+  const S = { fs: node('d', { o: 'root', g: 'root' }), cwd: HOME, user: 'alumno', euid: 'alumno', umask: 0o022, hist: [], aptUpd: false, nextUid: 1001, screen: '',
+    users: { root: 0, alumno: 1000, daemon: 1, 'www-data': 33, sshd: 105, nobody: 65534 },
+    procs: [{ pid: 1, name: 'systemd', o: 'root', nice: 0 }, { pid: 1342, name: 'firefox', o: 'alumno', nice: 0 }, { pid: 2210, name: 'code', o: 'alumno', nice: 0 }],
+    pkgs: new Set(['nano', 'htop']), conf: new Set(['nano', 'htop']) };
+  const put = (path, n) => { const p = path.split('/').filter(Boolean); let d = S.fs; for (let i = 0; i < p.length - 1; i++) d = d.k[p[i]]; d.k[p[p.length - 1]] = n; return n; };
+  const R = { o: 'root', g: 'root' };
+  const dir = (p, o) => put(p, node('d', Object.assign({}, o)));
+  const file = (p, c, o) => put(p, node('f', Object.assign({ c }, o)));
+  ['etc', 'var', 'var/log', 'tmp', 'home', 'usr', 'bin', 'sbin', 'dev', 'boot', 'opt'].forEach(d => dir(d, R));
+  dir('tmp', { o: 'root', g: 'root', m: 0o1777 }); dir('root', { o: 'root', g: 'root', m: 0o700 });
+  dir('home/alumno');
+  file('etc/passwd', 'root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\nsshd:x:105:65534::/run/sshd:/usr/sbin/nologin\nnobody:x:65534:65534:nobody:/nonexistent:/usr/sbin/nologin\nalumno:x:1000:1000:Alumno,,,:/home/alumno:/bin/bash\n', R);
+  file('etc/hostname', 'debian\n', R);
+  file('etc/shadow', 'root:$y$j9T$Xk2$hash:19700:0:99999:7:::\nalumno:$y$j9T$Qp7$hash:19700:0:99999:7:::\n', { o: 'root', g: 'shadow', m: 0o640 });
+  file('etc/fstab', '# /etc/fstab: static file system information.\nUUID=3f2a-91c0 / ext4 errors=remount-ro 0 1\nUUID=88b1-02de none swap sw 0 0\n', R);
+  file('var/log/syslog', SYSLOG, R);
+  const H = HOME.slice(1);
+  file(H + '/notas.txt', 'Comprar pan\nLlamar a Ana\nEstudiar Linux\n');
+  file(H + '/lista.txt', 'leche\nhuevos\n');
+  file(H + '/script.sh', '#!/bin/bash\necho "hola"\n');
+  file(H + '/datos.txt', 'a,b,c\n1,2,3\n', { m: 0o664 });
+  file(H + '/secreto.txt', 'clave: 1234\n');
+  file(H + '/informe.txt', 'Informe de diciembre\n');
+  file(H + '/saludo.sh', '#!/bin/bash\n# saluda\necho "Hola, $USER"\necho "Este script anda"\n');
+  file(H + '/.bashrc', '# ~/.bashrc\nalias ll="ls -l"\n');
+  file(H + '/.profile', '# ~/.profile\n');
+  dir(H + '/vieja'); dir(H + '/basura');
+  file(H + '/basura/a.tmp', 'x'); file(H + '/basura/b.tmp', 'y');
+  return S;
+}
+
+// ---------------------------------------------------------------- rutas y permisos
+function norm(S, p, cwd) {
+  let parts = p.startsWith('/') ? [] : (cwd || S.cwd).split('/').filter(Boolean);
+  if (p === '~' || p.startsWith('~/')) { parts = HOME.split('/').filter(Boolean); p = p.slice(1); }
+  for (const s of p.split('/')) { if (!s || s === '.') continue; if (s === '..') parts.pop(); else parts.push(s); }
+  return parts;
+}
+function can(S, n, bit) {
+  if (S.euid === 'root') return true;
+  const sh = n.o === S.euid ? 6 : (n.g === S.euid ? 3 : 0);
+  return !!((n.m >> sh) & bit);
+}
+// {n,parts} si existe · {miss,dir,name,parts} si falta solo el último · {denied} · null
+function look(S, p, follow = true) {
+  let parts = norm(S, p), loops = 0;
+  for (;;) {
+    let n = S.fs, redo = false;
+    for (let i = 0; i < parts.length; i++) {
+      if (n.t !== 'd') return null;
+      if (!can(S, n, 1)) return { denied: true };
+      const c = n.k[parts[i]];
+      if (!c) return i === parts.length - 1 ? { miss: true, dir: n, name: parts[i], parts } : null;
+      if (c.t === 'l' && (follow || i < parts.length - 1)) {
+        if (++loops > 8) return null;
+        const base = '/' + parts.slice(0, i).join('/');
+        parts = norm(S, c.to, base).concat(parts.slice(i + 1)); redo = true; break;
+      }
+      n = c;
+    }
+    if (!redo) return { n, parts };
+  }
+}
+const ENOENT = 'No such file or directory';
+const mstr = n => {
+  let s = n.t === 'd' ? 'd' : n.t === 'l' ? 'l' : '-';
+  for (let i = 0; i < 3; i++) {
+    const b = (n.m >> (6 - 3 * i)) & 7, sp = [0o4000, 0o2000, 0o1000][i] & n.m, x = b & 1;
+    s += (b & 4 ? 'r' : '-') + (b & 2 ? 'w' : '-') + (sp ? (i === 2 ? (x ? 't' : 'T') : (x ? 's' : 'S')) : (x ? 'x' : '-'));
+  }
+  return s;
+};
+const lines = t => t === '' ? [] : t.replace(/\n$/, '').split('\n');
+const unl = a => a.length ? a.join('\n') + '\n' : '';
+function size(n) { return n.t === 'd' ? 4096 : n.t === 'l' ? n.to.length : n.c.length; }
+function mkpath(S, parts) {
+  let d = S.fs;
+  for (const s of parts) {
+    if (!d.k[s]) { d.k[s] = node('d', { m: 0o777 & ~S.umask, o: S.euid, g: S.euid, d: NOW }); }
+    d = d.k[s]; if (d.t !== 'd') return null;
+  }
+  return d;
+}
+function globExpand(S, tk) {
+  if (!tk.g) return [tk.v];
+  const i = tk.v.lastIndexOf('/'), dirp = i < 0 ? '.' : (tk.v.slice(0, i) || '/'), pat = tk.v.slice(i + 1);
+  const r = look(S, dirp); if (!r || !r.n || r.n.t !== 'd') return [tk.v];
+  const re = new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+  const m = Object.keys(r.n.k).filter(k => re.test(k) && (pat[0] === '.' || k[0] !== '.')).sort().map(k => i < 0 ? k : tk.v.slice(0, i + 1) + k);
+  return m.length ? m : [tk.v];
+}
+function writeFile(S, path, text, append, asUser) {
+  const save = S.euid; if (asUser) S.euid = S.user;
+  try {
+    const r = look(S, path);
+    if (r && r.denied) return `bash: ${path}: Permission denied`;
+    if (!r) return `bash: ${path}: ${ENOENT}`;
+    if (r.miss) {
+      if (!can(S, r.dir, 2)) return `bash: ${path}: Permission denied`;
+      r.dir.k[r.name] = node('f', { c: text, m: 0o666 & ~S.umask, o: S.user, g: S.user, d: NOW }); return '';
+    }
+    if (r.n.t === 'd') return `bash: ${path}: Is a directory`;
+    if (!can(S, r.n, 2)) return `bash: ${path}: Permission denied`;
+    r.n.c = append ? r.n.c + text : text; r.n.d = NOW; return '';
+  } finally { S.euid = save; }
+}
+function readFile(S, path, cmd) {
+  const r = look(S, path);
+  if (r && r.denied) return { e: `${cmd}: ${path}: Permission denied\n` };
+  if (!r || r.miss) return { e: `${cmd}: ${path}: ${ENOENT}\n` };
+  if (r.n.t === 'd') return { e: `${cmd}: ${path}: Is a directory\n` };
+  if (!can(S, r.n, 4)) return { e: `${cmd}: ${path}: Permission denied\n` };
+  return { t: r.n.c };
+}
+function opts(args, withVal = '') {
+  const f = new Set(), v = {}, rest = []; let end = false;
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (end || a === '-' || a[0] !== '-') { rest.push(a); continue; }
+    if (a === '--') { end = true; continue; }
+    if (/^-\d+$/.test(a)) { v.n = a.slice(1); continue; }
+    for (let j = 1; j < a.length; j++) {
+      const c = a[j];
+      if (withVal.includes(c)) { v[c] = a.slice(j + 1) || args[++i] || ''; break; }
+      f.add(c);
+    }
+  }
+  return { f, v, rest };
+}
+function clone(n) { const c = Object.assign({}, n, { ino: ++INO, n: 1 }); if (n.t === 'd') { c.k = {}; for (const k in n.k) c.k[k] = clone(n.k[k]); } return c; }
+function dirOf(S, p) { const r = look(S, p); return r && r.n && r.n.t === 'd' ? r.n : null; }
+function parentOf(S, path) {
+  const parts = norm(S, path); if (!parts.length) return null;
+  const name = parts.pop(), r = look(S, '/' + parts.join('/'));
+  return r && r.n && r.n.t === 'd' ? { dir: r.n, name } : null;
+}
+
+// ---------------------------------------------------------------- comandos
+const C = {};
+const ok = (o) => ({ o: o || '', e: '', c: 0 });
+const bad = (e, c = 1) => ({ o: '', e, c });
+C.pwd = (a, i, S) => ok(S.cwd + '\n');
+C.cd = (a, i, S) => {
+  const p = a[0] || '~', r = look(S, p);
+  if (r && r.denied) return bad(`bash: cd: ${p}: Permission denied\n`);
+  if (!r || r.miss) return bad(`bash: cd: ${p}: ${ENOENT}\n`);
+  if (r.n.t !== 'd') return bad(`bash: cd: ${p}: Not a directory\n`);
+  if (!can(S, r.n, 1)) return bad(`bash: cd: ${p}: Permission denied\n`);
+  S.cwd = '/' + r.parts.join('/'); return ok();
+};
+C.ls = (args, i, S) => {
+  const { f, rest } = opts(args), long = f.has('l'), all = f.has('a'), ino = f.has('i');
+  let out = '', err = '', code = 0;
+  const row = (name, n) => (ino ? n.ino + ' ' : '') + (long ? `${mstr(n)} ${n.t === 'd' ? 2 + Object.values(n.k).filter(x => x.t === 'd').length : n.n} ${n.o} ${n.g} ${String(size(n)).padStart(5)} ${n.d} ${name}${n.t === 'l' ? ' -> ' + n.to : ''}` : name);
+  const targets = rest.length ? rest : ['.'];
+  const files = [], dirs = [];
+  for (const p of targets) {
+    const r = look(S, p, false), rr = r && r.n && r.n.t === 'l' ? look(S, p, true) : r;
+    if (r && r.denied) { err += `ls: cannot access '${p}': Permission denied\n`; code = 2; continue; }
+    if (!r || r.miss) { err += `ls: cannot access '${p}': ${ENOENT}\n`; code = 2; continue; }
+    if (rr && rr.n && rr.n.t === 'd' && !(long && r.n.t === 'l') && !f.has('d')) dirs.push([p, rr.n]); else files.push([p, r.n]);
+  }
+  files.forEach(([p, n]) => { out += row(p, n) + '\n'; });
+  dirs.forEach(([p, d], idx) => {
+    if (!can(S, d, 4)) { err += `ls: cannot open directory '${p}': Permission denied\n`; code = 2; return; }
+    if (targets.length > 1) out += (out ? '\n' : '') + p + ':\n';
+    let names = Object.keys(d.k).filter(k => all || k[0] !== '.').sort((x, y) => x.replace(/^\./, '').toLowerCase() < y.replace(/^\./, '').toLowerCase() ? -1 : 1);
+    const ents = (all ? [['.', d], ['..', d]] : []).concat(names.map(k => [k, d.k[k]]));
+    if (long) out += 'total ' + ents.reduce((s, [, n]) => s + Math.max(4, Math.ceil(size(n) / 4096) * 4), 0) + '\n';
+    out += long || ino ? ents.map(([k, n]) => row(k, n)).join('\n') + (ents.length ? '\n' : '') : (ents.length ? ents.map(e => e[0]).join('  ') + '\n' : '');
+  });
+  return { o: out, e: err, c: code };
+};
+C.mkdir = (args, i, S) => {
+  const { f, rest } = opts(args); let e = '';
+  if (!rest.length) return bad('mkdir: missing operand\n');
+  for (const p of rest) {
+    const r = look(S, p);
+    if (r && r.denied) { e += `mkdir: cannot create directory '${p}': Permission denied\n`; continue; }
+    if (r && r.n) { if (!f.has('p')) e += `mkdir: cannot create directory '${p}': File exists\n`; continue; }
+    if (r && r.miss) { if (!can(S, r.dir, 2)) { e += `mkdir: cannot create directory '${p}': Permission denied\n`; continue; }
+      r.dir.k[r.name] = node('d', { m: 0o777 & ~S.umask, o: S.euid, g: S.euid, d: NOW }); continue; }
+    if (f.has('p')) { if (!mkpath(S, norm(S, p))) e += `mkdir: cannot create directory '${p}': Not a directory\n`; }
+    else e += `mkdir: cannot create directory '${p}': ${ENOENT}\n`;
+  }
+  return { o: '', e, c: e ? 1 : 0 };
+};
+C.touch = (args, i, S) => {
+  let e = '';
+  for (const p of opts(args).rest) {
+    const r = look(S, p);
+    if (r && r.n) { r.n.d = NOW; continue; }
+    if (r && r.miss && can(S, r.dir, 2)) { r.dir.k[r.name] = node('f', { m: 0o666 & ~S.umask, o: S.euid, g: S.euid, d: NOW }); continue; }
+    e += `touch: cannot touch '${p}': ${r && (r.miss || r.denied) ? 'Permission denied' : ENOENT}\n`;
+  }
+  return { o: '', e, c: e ? 1 : 0 };
+};
+C.rm = (args, i, S) => {
+  const { f, rest } = opts(args); let e = '';
+  if (!rest.length && !f.has('f')) return bad('rm: missing operand\n');
+  for (const p of rest) {
+    const r = look(S, p, false);
+    if (!r || r.miss || r.denied) { if (!f.has('f')) e += `rm: cannot remove '${p}': ${r && r.denied ? 'Permission denied' : ENOENT}\n`; continue; }
+    if (r.n.t === 'd' && !(f.has('r') || f.has('R'))) { e += `rm: cannot remove '${p}': Is a directory\n`; continue; }
+    const par = parentOf(S, p);
+    if (!par || !can(S, par.dir, 2)) { e += `rm: cannot remove '${p}': Permission denied\n`; continue; }
+    delete par.dir.k[par.name]; r.n.n = Math.max(0, r.n.n - 1);
+  }
+  return { o: '', e, c: e ? 1 : 0 };
+};
+C.rmdir = (args, i, S) => {
+  let e = '';
+  for (const p of opts(args).rest) {
+    const r = look(S, p, false);
+    if (!r || r.miss || r.denied) { e += `rmdir: failed to remove '${p}': ${ENOENT}\n`; continue; }
+    if (r.n.t !== 'd') { e += `rmdir: failed to remove '${p}': Not a directory\n`; continue; }
+    if (Object.keys(r.n.k).length) { e += `rmdir: failed to remove '${p}': Directory not empty\n`; continue; }
+    const par = parentOf(S, p);
+    if (!par || !can(S, par.dir, 2)) { e += `rmdir: failed to remove '${p}': Permission denied\n`; continue; }
+    delete par.dir.k[par.name];
+  }
+  return { o: '', e, c: e ? 1 : 0 };
+};
+function place(S, cmd, src, dst) {
+  const s = look(S, src, false);
+  if (!s || s.miss || s.denied) return `${cmd}: cannot stat '${src}': ${ENOENT}\n`;
+  let d = look(S, dst), name, dir;
+  if (d && d.n && d.n.t === 'd') { dir = d.n; name = norm(S, src).pop(); }
+  else if (d && (d.n || d.miss)) { const par = parentOf(S, dst); dir = par.dir; name = par.name; }
+  else return `${cmd}: cannot create regular file '${dst}': ${ENOENT}\n`;
+  if (!can(S, dir, 2)) return `${cmd}: cannot create regular file '${dst}': Permission denied\n`;
+  if (cmd === 'cp') { if (s.n.t === 'd') return null; if (!can(S, s.n, 4)) return `cp: cannot open '${src}' for reading: Permission denied\n`;
+    const c = clone(s.n); c.m = s.n.m & ~S.umask & 0o777; c.o = S.euid; c.g = S.euid; c.d = NOW; dir.k[name] = c; }
+  else { const sp = parentOf(S, src); if (!can(S, sp.dir, 2)) return `mv: cannot move '${src}' to '${dst}': Permission denied\n`; delete sp.dir.k[sp.name]; dir.k[name] = s.n; }
+  return '';
+}
+C.cp = (args, i, S) => {
+  const { f, rest } = opts(args); if (rest.length < 2) return bad('cp: missing destination file operand\n');
+  let e = ''; const dst = rest.pop();
+  for (const s of rest) {
+    const r = look(S, s, false);
+    if (r && r.n && r.n.t === 'd' && !(f.has('r') || f.has('R'))) { e += `cp: -r not specified; omitting directory '${s}'\n`; continue; }
+    if (r && r.n && r.n.t === 'd') { const d = look(S, dst); const tgt = d && d.n && d.n.t === 'd' ? d.n : null; const nm = tgt ? norm(S, s).pop() : parentOf(S, dst).name; const dd = tgt || parentOf(S, dst).dir; dd.k[nm] = clone(r.n); continue; }
+    e += place(S, 'cp', s, dst) || '';
+  }
+  return { o: '', e, c: e ? 1 : 0 };
+};
+C.mv = (args, i, S) => {
+  const { rest } = opts(args); if (rest.length < 2) return bad('mv: missing destination file operand\n');
+  let e = ''; const dst = rest.pop();
+  for (const s of rest) e += place(S, 'mv', s, dst) || '';
+  return { o: '', e, c: e ? 1 : 0 };
+};
+C.cat = (args, inp, S) => {
+  const rest = opts(args).rest; if (!rest.length) return ok(inp);
+  let o = '', e = '';
+  for (const p of rest) { const r = readFile(S, p, 'cat'); if (r.e) e += r.e; else o += r.t; }
+  return { o, e, c: e ? 1 : 0 };
+};
+C.echo = (args) => { const n = args[0] === '-n'; return ok(args.slice(n ? 1 : 0).join(' ') + (n ? '' : '\n')); };
+function src(args, inp, S, cmd, withVal) {
+  const { f, v, rest } = opts(args, withVal); let t = '', e = '';
+  if (!rest.length) t = inp; else for (const p of rest) { const r = readFile(S, p, cmd); if (r.e) e += r.e; else t += r.t; }
+  return { f, v, rest, t, e };
+}
+C.head = (a, i, S) => { const s = src(a, i, S, 'head', 'n'); const n = parseInt(s.v.n || '10', 10); return { o: unl(lines(s.t).slice(0, n)), e: s.e, c: s.e ? 1 : 0 }; };
+C.tail = (a, i, S) => { const s = src(a, i, S, 'tail', 'n'); const n = parseInt(s.v.n || '10', 10); return { o: unl(n ? lines(s.t).slice(-n) : []), e: s.e, c: s.e ? 1 : 0 }; };
+C.wc = (a, i, S) => {
+  const s = src(a, i, S, 'wc'), L = lines(s.t).length, W = s.t.split(/\s+/).filter(Boolean).length, B = s.t.length;
+  const sel = ['l', 'w', 'c'].filter(x => s.f.has(x)), use = sel.length ? sel : ['l', 'w', 'c'];
+  const val = { l: L, w: W, c: B };
+  return { o: use.map(x => val[x]).join(' ') + (s.rest.length === 1 ? ' ' + s.rest[0] : '') + '\n', e: s.e, c: 0 };
+};
+C.sort = (a, i, S) => { const s = src(a, i, S, 'sort'); const l = lines(s.t).sort((x, y) => x.toLowerCase() < y.toLowerCase() ? -1 : x.toLowerCase() > y.toLowerCase() ? 1 : 0); if (s.f.has('r')) l.reverse(); return { o: unl(l), e: s.e, c: 0 }; };
+C.uniq = (a, i, S) => {
+  const s = src(a, i, S, 'uniq'), o = []; lines(s.t).forEach(l => { if (o.length && o[o.length - 1][0] === l) o[o.length - 1][1]++; else o.push([l, 1]); });
+  return { o: unl(o.map(([l, n]) => (s.f.has('c') ? String(n).padStart(7) + ' ' : '') + l)), e: s.e, c: 0 };
+};
+C.grep = (args, inp, S) => {
+  const { f, rest } = opts(args); if (!rest.length) return bad('Usage: grep [OPTION]... PATTERNS [FILE]...\n', 2);
+  const pat = rest.shift(); let re; try { re = new RegExp(pat, f.has('i') ? 'i' : ''); } catch (x) { re = new RegExp(pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), f.has('i') ? 'i' : ''); }
+  const srcs = rest.length ? rest.map(p => [p, readFile(S, p, 'grep')]) : [['', { t: inp }]];
+  let o = '', e = '', cnt = 0;
+  for (const [p, r] of srcs) {
+    if (r.e) { e += r.e; continue; }
+    lines(r.t).forEach((l, n) => { if (re.test(l) !== f.has('v')) { cnt++; if (!f.has('c')) o += (srcs.length > 1 ? p + ':' : '') + (f.has('n') ? (n + 1) + ':' : '') + l + '\n'; } });
+  }
+  if (f.has('c')) o = cnt + '\n';
+  return { o, e, c: cnt ? 0 : 1 };
+};
+C.cut = (a, i, S) => {
+  const s = src(a, i, S, 'cut', 'df'); const d = s.v.d == null ? '\t' : s.v.d, fl = (s.v.f || '1').split(',').map(x => parseInt(x, 10) - 1);
+  return { o: unl(lines(s.t).map(l => l.split(d).filter((x, k) => fl.includes(k)).join(d))), e: s.e, c: 0 };
+};
+C.tee = (args, inp, S) => {
+  const { f, rest } = opts(args); let e = '';
+  for (const p of rest) { const err = writeFile(S, p, inp, f.has('a'), false); if (err) e += err.replace('bash: ', 'tee: ') + '\n'; }
+  return { o: inp, e, c: e ? 1 : 0 };
+};
+C.chmod = (args, i, S) => {
+  if (args.length < 2) return bad('chmod: missing operand\n');
+  const mode = args[0]; let e = '';
+  for (const p of args.slice(1)) {
+    const r = look(S, p); if (!r || !r.n) { e += `chmod: cannot access '${p}': ${ENOENT}\n`; continue; }
+    const n = r.n; if (S.euid !== 'root' && n.o !== S.euid) { e += `chmod: changing permissions of '${p}': Operation not permitted\n`; continue; }
+    if (/^[0-7]{3,4}$/.test(mode)) { n.m = parseInt(mode, 8); continue; }
+    let m = n.m, valid = true;
+    for (const cl of mode.split(',')) {
+      const x = /^([ugoa]*)([-+=])([rwxst]*)$/.exec(cl); if (!x) { valid = false; break; }
+      const who = x[1] || 'a', bits = (x[3].includes('r') ? 4 : 0) | (x[3].includes('w') ? 2 : 0) | (x[3].includes('x') ? 1 : 0);
+      for (const w of who === 'a' ? 'ugo' : who) {
+        const sh = { u: 6, g: 3, o: 0 }[w]; let mask = bits << sh;
+        const sp = (x[3].includes('s') ? (w === 'u' ? 0o4000 : w === 'g' ? 0o2000 : 0) : 0) | (x[3].includes('t') && w === 'o' ? 0o1000 : 0);
+        if (x[2] === '+') m |= mask | sp; else if (x[2] === '-') m &= ~(mask | sp); else { m = (m & ~(7 << sh)) | mask | sp; }
+      }
+    }
+    if (!valid) return bad(`chmod: invalid mode: '${mode}'\n`);
+    n.m = m;
+  }
+  return { o: '', e, c: e ? 1 : 0 };
+};
+C.chown = (args, i, S) => {
+  const { rest } = opts(args); if (rest.length < 2) return bad('chown: missing operand\n');
+  const [ug, ...fs] = rest, [u, g] = ug.split(':'); let e = '';
+  if (u && !(u in S.users)) return bad(`chown: invalid user: '${ug}'\n`);
+  for (const p of fs) {
+    const r = look(S, p); if (!r || !r.n) { e += `chown: cannot access '${p}': ${ENOENT}\n`; continue; }
+    if (S.euid !== 'root') { e += `chown: changing ownership of '${p}': Operation not permitted\n`; continue; }
+    if (u) r.n.o = u; if (g) r.n.g = g;
+  }
+  return { o: '', e, c: e ? 1 : 0 };
+};
+C.ln = (args, i, S) => {
+  const { f, rest } = opts(args); if (rest.length < 2) return bad('ln: missing file operand\n');
+  const [t, l] = rest; let d = look(S, l), name, dir;
+  if (d && d.n && d.n.t === 'd') { dir = d.n; name = norm(S, t).pop(); }
+  else if (d && d.miss) { dir = d.dir; name = d.name; } else if (d && d.n) return bad(`ln: failed to create ${f.has('s') ? 'symbolic' : 'hard'} link '${l}': File exists\n`);
+  else return bad(`ln: failed to create link '${l}': ${ENOENT}\n`);
+  if (!can(S, dir, 2)) return bad(`ln: failed to create link '${l}': Permission denied\n`);
+  if (f.has('s')) { dir.k[name] = node('l', { m: 0o777, to: t, o: S.euid, g: S.euid, d: NOW }); return ok(); }
+  const s = look(S, t, false); if (!s || !s.n) return bad(`ln: failed to access '${t}': ${ENOENT}\n`);
+  if (s.n.t === 'd') return bad(`ln: ${t}: hard link not allowed for directory\n`);
+  dir.k[name] = s.n; s.n.n++; return ok();
+};
+C.whoami = (a, i, S) => ok(S.euid + '\n');
+C.id = (a, i, S) => ok(S.euid === 'root' ? 'uid=0(root) gid=0(root) groups=0(root)\n' : `uid=${S.users[S.euid]}(${S.euid}) gid=${S.users[S.euid]}(${S.euid}) groups=${S.users[S.euid]}(${S.euid}),27(sudo)\n`);
+C.date = () => ok('Sat Dec 12 10:00:00 -03 2026\n');
+C.hostname = () => ok('debian\n');
+C.uname = (a) => ok(a.includes('-a') ? 'Linux debian 6.1.0-18-amd64 #1 SMP Debian x86_64 GNU/Linux\n' : 'Linux\n');
+C.umask = (a, i, S) => { if (!a.length) return ok('0' + S.umask.toString(8).padStart(3, '0') + '\n'); if (!/^[0-7]{3,4}$/.test(a[0])) return bad(`bash: umask: ${a[0]}: octal number out of range\n`); S.umask = parseInt(a[0], 8); return ok(); };
+C.ps = (a, i, S) => {
+  const aux = a.join('').includes('a') || a.join('').includes('e');
+  const all = [{ pid: 901, name: 'bash', o: 'alumno', nice: 0 }].concat(S.procs).sort((x, y) => x.pid - y.pid);
+  return ok(aux ? 'USER         PID %CPU %MEM COMMAND\n' + all.map(p => p.o.padEnd(10) + String(p.pid).padStart(6) + '  0.1  1.2 ' + p.name).join('\n') + '\n'
+    : '    PID TTY          TIME CMD\n' + all.filter(p => p.o === S.euid || S.euid === 'root').map(p => String(p.pid).padStart(7) + ' pts/0    00:00:01 ' + p.name).join('\n') + '\n');
+};
+C.kill = (args, i, S) => {
+  const ids = args.filter(x => /^\d+$/.test(x)); let e = '';
+  if (!ids.length) return bad('kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]\n');
+  for (const id of ids) {
+    const k = S.procs.findIndex(p => p.pid === +id);
+    if (k < 0) { e += `bash: kill: (${id}) - No such process\n`; continue; }
+    if (S.procs[k].o !== S.euid && S.euid !== 'root') { e += `bash: kill: (${id}) - Operation not permitted\n`; continue; }
+    S.procs.splice(k, 1);
+  }
+  return { o: '', e, c: e ? 1 : 0 };
+};
+C.pkill = C.killall = (args, i, S) => { const n = args.filter(x => x[0] !== '-')[0]; const k = S.procs.findIndex(p => p.name === n && (p.o === S.euid || S.euid === 'root')); if (k < 0) return bad(`${n}: no process found\n`); S.procs.splice(k, 1); return ok(); };
+C.renice = (args, i, S) => {
+  const nums = args.filter(x => /^-?\d+$/.test(x)); const nice = parseInt(nums[0], 10), pid = parseInt(nums[nums.length - 1], 10);
+  if (nums.length < 2) return bad('Usage: renice [-n] <priority> [-p|--pid] <pid>...\n');
+  const p = S.procs.find(x => x.pid === pid); if (!p) return bad(`renice: failed to get priority for ${pid} (process ID): No such process\n`);
+  if (S.euid !== 'root' && (nice < p.nice || p.o !== S.euid)) return bad(`renice: failed to set priority for ${pid} (process ID): ${nice < p.nice ? 'Permission denied' : 'Operation not permitted'}\n`);
+  const old = p.nice; p.nice = nice; return ok(`${pid} (process ID) old priority ${old}, new priority ${nice}\n`);
+};
+const REPO = ['tree', 'htop', 'apache2', 'openssh-server', 'vim', 'curl', 'git', 'net-tools', 'tcpdump', 'nano', 'mariadb-server', 'php'];
+C.apt = C['apt-get'] = (args, i, S) => {
+  const { rest } = opts(args), sub = rest[0], pk = rest.slice(1);
+  if (!sub) return ok('apt 2.6.1 (amd64)\nUsage: apt [options] command\n');
+  if (S.euid !== 'root') return bad('E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)\nE: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?\n', 100);
+  if (sub === 'update') { S.aptUpd = true; return ok('Hit:1 http://deb.debian.org/debian bookworm InRelease\nGet:2 http://security.debian.org/debian-security bookworm-security InRelease [48.0 kB]\nFetched 48.0 kB in 1s (52.1 kB/s)\nReading package lists... Done\nBuilding dependency tree... Done\n3 packages can be upgraded. Run \'apt list --upgradable\' to see them.\n'); }
+  if (sub === 'upgrade' || sub === 'full-upgrade') { S.upgraded = true; return ok('Reading package lists... Done\nCalculating upgrade... Done\nThe following packages will be upgraded:\n  libc6 openssl tzdata\n3 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.\nSetting up libc6 ...\nSetting up openssl ...\nSetting up tzdata ...\n'); }
+  if (!['install', 'remove', 'purge', 'autoremove'].includes(sub)) return bad(`E: Invalid operation ${sub}\n`, 100);
+  let o = '', e = '';
+  for (const p of pk) {
+    if (sub === 'install') {
+      if (!REPO.includes(p)) { e += `E: Unable to locate package ${p}\n`; continue; }
+      if (S.pkgs.has(p)) { o += `${p} is already the newest version.\n`; continue; }
+      S.pkgs.add(p); S.conf.add(p); o += `Reading package lists... Done\nThe following NEW packages will be installed:\n  ${p}\nSetting up ${p} ...\n`;
+    } else {
+      if (!S.pkgs.has(p) && !(sub === 'purge' && S.conf.has(p))) { e += `Package '${p}' is not installed, so not removed\n`; continue; }
+      S.pkgs.delete(p); o += `Removing ${p} ...\n`;
+      if (sub === 'purge') { S.conf.delete(p); o += `Purging configuration files for ${p} ...\n`; }
+    }
+  }
+  return { o, e, c: e ? 100 : 0 };
+};
+C.tree = (a, i, S) => {
+  if (!S.pkgs.has('tree')) return bad('bash: tree: command not found\n', 127);
+  const d = dirOf(S, a[0] || '.'); if (!d) return bad(`${a[0]} [error opening dir]\n`);
+  const ks = Object.keys(d.k).filter(k => k[0] !== '.').sort();
+  return ok('.\n' + ks.map((k, n) => (n === ks.length - 1 ? '└── ' : '├── ') + k).join('\n') + '\n\n' + ks.filter(k => d.k[k].t === 'd').length + ' directories, ' + ks.filter(k => d.k[k].t !== 'd').length + ' files\n');
+};
+C.useradd = (args, i, S) => {
+  const { f, rest } = opts(args); const u = rest[0];
+  if (S.euid !== 'root') return bad('useradd: Permission denied.\nuseradd: cannot lock /etc/passwd; try again later.\n', 1);
+  if (!u) return bad('Usage: useradd [options] LOGIN\n', 2);
+  if (u in S.users) return bad(`useradd: user '${u}' already exists\n`, 9);
+  const id = S.nextUid++; S.users[u] = id;
+  const pw = look(S, '/etc/passwd').n; pw.c += `${u}:x:${id}:${id}::/home/${u}:/bin/sh\n`;
+  if (f.has('m')) look(S, '/home').n.k[u] = node('d', { o: u, g: u, d: NOW });
+  return ok();
+};
+C.passwd = (a, i, S) => S.euid !== 'root' && a[0] && a[0] !== S.user ? bad(`passwd: You may not view or modify password information for ${a[0]}.\n`) : ok('passwd: password updated successfully\n');
+C.history = (a, i, S) => ok(S.hist.map((h, n) => String(n + 1).padStart(5) + '  ' + h).join('\n') + '\n');
+C.clear = () => ({ o: '', e: '', c: 0, clear: true });
+C.help = () => ok('Comandos disponibles en esta simulación:\n  pwd cd ls mkdir touch rm rmdir cp mv cat echo head tail wc sort uniq grep cut tee\n  chmod chown ln umask whoami id date hostname uname ps kill renice\n  apt useradd passwd sudo bash ./script history clear\n  Pipes (|), redirecciones (> >> 2> 2>&1), && y ;\nEs una simulación: no ejecuta nada real.\n');
+function runScript(S, text, argv) {
+  let o = '', e = '';
+  for (const raw of lines(text)) {
+    const l = raw.trim(); if (!l || l[0] === '#') continue;
+    const r = runLine(S, l.replace(/\$USER/g, S.euid).replace(/\$0/g, argv[0]).replace(/\$1/g, argv[1] || '').replace(/\$#/g, String(argv.length - 1)), true);
+    o += r.o; e += r.e;
+  }
+  return { o, e, c: 0 };
+}
+C.bash = C.sh = (args, i, S) => {
+  if (!args.length) return ok();
+  const r = readFile(S, args[0], 'bash'); if (r.e) return bad(r.e, 127);
+  return runScript(S, r.t, args);
+};
+function execPath(S, cmd, args) {
+  const r = look(S, cmd);
+  if (!r || r.miss || r.denied) return bad(`bash: ${cmd}: ${ENOENT}\n`, 127);
+  if (r.n.t === 'd') return bad(`bash: ${cmd}: Is a directory\n`, 126);
+  if (!can(S, r.n, 1) || !(r.n.m & 0o111)) return bad(`bash: ${cmd}: Permission denied\n`, 126);
+  return runScript(S, r.n.c, [cmd].concat(args));
+}
+
+// ---------------------------------------------------------------- intérprete
+function tokenize(line, S) {
+  const out = []; let cur = null, i = 0;
+  const push = () => { if (cur) { out.push(cur); cur = null; } };
+  const add = (c, g) => { if (!cur) cur = { v: '', g: false }; cur.v += c; if (g) cur.g = true; };
+  while (i < line.length) {
+    const c = line[i];
+    if (c === ' ' || c === '\t') { push(); i++; continue; }
+    if (c === "'") { const j = line.indexOf("'", i + 1); if (j < 0) return { err: "bash: unexpected EOF while looking for matching `''" }; if (!cur) cur = { v: '', g: false }; cur.v += line.slice(i + 1, j); i = j + 1; continue; }
+    if (c === '"') { let j = i + 1, s = ''; while (j < line.length && line[j] !== '"') { s += line[j]; j++; } if (j >= line.length) return { err: 'bash: unexpected EOF while looking for matching `"\'' }; if (!cur) cur = { v: '', g: false }; cur.v += s.replace(/\$USER|\$\{USER\}/g, S.euid).replace(/\$HOME/g, HOME); i = j + 1; continue; }
+    if (c === '|' || c === ';' || c === '&' && line[i + 1] === '&') { push(); const op = c === '&' ? '&&' : c; out.push({ op }); i += op.length; continue; }
+    if (c === '>' || (c === '2' && line[i + 1] === '>' && !cur)) {
+      push(); let fd = '';
+      if (c === '2') { fd = '2'; i++; }
+      i++;
+      let ap = false; if (line[i] === '>') { ap = true; i++; }
+      if (fd && !ap && line[i] === '&' && line[i + 1] === '1') { out.push({ op: '2>&1' }); i += 2; continue; }
+      out.push({ op: fd + (ap ? '>>' : '>') }); continue;
+    }
+    if (c === '$') { const m = /^\$(\{?)(USER|HOME)\}?/.exec(line.slice(i)); if (m) { add(m[2] === 'USER' ? S.euid : HOME); i += m[0].length; continue; } }
+    add(c, c === '*' || c === '?'); i++;
+  }
+  push(); return { toks: out };
+}
+function runSimple(S, args) {
+  if (!args.length) return ok();
+  let sudo = false;
+  if (args[0] === 'sudo') { sudo = true; args = args.slice(1); if (!args.length) return bad('usage: sudo command\n'); }
+  const cmd = args[0], rest = args.slice(1), save = S.euid;
+  if (sudo) S.euid = 'root';
+  try {
+    if (cmd.includes('/')) return execPath(S, cmd, rest);
+    if (C[cmd]) return C[cmd](rest, S.stdin || '', S);
+    return bad(`bash: ${cmd}: command not found\n`, 127);
+  } finally { S.euid = save; }
+}
+function runLine(S, line, quiet) {
+  const t = tokenize(line, S); if (t.err) return bad(t.err + '\n', 2);
+  const seq = []; let pipe = [[]];
+  for (const x of t.toks) {
+    if (x.op === '|') pipe.push([]);
+    else if (x.op === ';' || x.op === '&&') { seq.push([pipe, x.op]); pipe = [[]]; }
+    else pipe[pipe.length - 1].push(x);
+  }
+  seq.push([pipe, null]);
+  let O = '', E = '', code = 0;
+  for (const [pl, con] of seq) {
+    let inp = '', last = { o: '', e: '', c: 0 };
+    pl.forEach((seg, si) => {
+      const args = [], red = {};
+      for (let k = 0; k < seg.length; k++) {
+        const x = seg[k];
+        if (x.op) {
+          if (x.op === '2>&1') { red.e2o = true; continue; }
+          const tgt = seg[++k]; if (!tgt || tgt.op) { red.syntax = true; continue; }
+          red[x.op] = tgt.v;
+        } else globExpand(S, x).forEach(v => args.push(v));
+      }
+      if (red.syntax) { last = bad("bash: syntax error near unexpected token `newline'\n", 2); return; }
+      S.stdin = inp; last = runSimple(S, args); S.stdin = '';
+      if (last.clear) { last.o = ''; S.clearFlag = true; }
+      if (red.e2o) { last.o += last.e; last.e = ''; }
+      for (const k of ['>', '>>']) if (red[k] != null) { const err = writeFile(S, red[k], last.o, k === '>>', true); if (err) { last.e += err + '\n'; last.c = 1; } last.o = ''; }
+      for (const k of ['2>', '2>>']) if (red[k] != null) { const err = writeFile(S, red[k], last.e, k === '2>>', true); if (err) last.e += err + '\n'; else last.e = ''; }
+      if (si < pl.length - 1) { inp = last.o; E += last.e; last.o = ''; last.e = ''; }
+    });
+    O += last.o; E += last.e; code = last.c;
+    if (con === '&&' && code !== 0) break;
+  }
+  return { o: O, e: E, c: code };
+}
+function exec(S, line) {
+  S.hist.push(line);
+  const r = runLine(S, line);
+  S.lastCode = r.c; S.lastOut = r.e + r.o;
+  return S.lastOut;
+}
+
+// ---------------------------------------------------------------- consignas
+const T = [];
+function task(o) { T.push(o); }
+const F = (S, p) => { const r = look(Object.assign({}, S, { euid: 'root' }), p, false); return r && r.n ? r.n : null; };
+const ran = (h, re) => h.cmds.some(c => re.test(c));
+task({ id: 'pwd', mod: 2, q: 'Mostrá en qué carpeta estás con un comando y después andá a <code>/var/log<\/code>.',
+  hint: 'Un comando muestra la ruta actual y otro te mueve.', sol: ['pwd', 'cd /var/log'],
+  check: (S, h) => S.cwd === '/var/log' && ran(h, /^pwd\b/),
+  ok: '<code>pwd<\/code> imprime la ruta actual y <code>cd<\/code> te mueve. <code>/var<\/code> guarda lo que cambia: los logs.' });
+task({ id: 'mkdirp', mod: 2, q: 'Creá las carpetas <code>proyectos/2026<\/code> de una sola vez (la primera no existe) y dentro de <code>2026<\/code> un archivo vacío llamado <code>notas.txt<\/code>.',
+  hint: 'mkdir necesita una opción para crear también las carpetas intermedias. touch crea archivos vacíos.', sol: ['mkdir -p proyectos/2026', 'touch proyectos/2026/notas.txt'],
+  check: S => { const f = F(S, '~/proyectos/2026/notas.txt'); return !!f && f.t === 'f' && f.c === ''; },
+  trap: (S, h) => /mkdir/.test(h.last) && /No such file/.test(h.out) ? 'Sin <code>-p<\/code> mkdir no crea la carpeta intermedia: falla si <code>proyectos<\/code> no existe.' : null,
+  ok: '<code>mkdir -p<\/code> crea toda la ruta de una vez. <code>touch<\/code> crea el archivo vacío (o actualiza la fecha si ya existe).' });
+task({ id: 'lsal', mod: 2, q: 'Listá <b>todos<\/b> los archivos de tu carpeta personal, incluidos los ocultos, y con detalle (permisos, dueño, tamaño).',
+  hint: 'Dos opciones de ls: una por los ocultos y otra por el formato largo.', sol: ['ls -la'],
+  check: (S, h) => { const fl = (h.last.match(/\s-[a-z]+/g) || []).join(''); return /^ls\b/.test(h.last) && /a/.test(fl) && /l/.test(fl) && /\.bashrc/.test(h.out); },
+  ok: '<code>-a<\/code> muestra los ocultos (empiezan con punto) y <code>-l<\/code> el formato largo: tipo, permisos, dueño, grupo, tamaño y fecha.' });
+task({ id: 'rm', mod: 2, q: 'Borrá la carpeta vacía <code>vieja<\/code> y después la carpeta <code>basura<\/code>, que tiene archivos adentro.',
+  hint: 'Una de las dos no se borra con rmdir.', sol: ['rmdir vieja', 'rm -r basura'],
+  check: (S, h) => !F(S, '~/vieja') && !F(S, '~/basura') && h.cmds.length > 0,
+  trap: (S, h) => /rmdir/.test(h.last) && /not empty/.test(h.out) ? '<code>rmdir<\/code> solo borra directorios <b>vacíos<\/b>. Con contenido hace falta <code>rm -r<\/code>.' : null,
+  ok: '<code>rmdir<\/code> solo borra directorios vacíos. Para uno con contenido: <code>rm -r<\/code>. Cuidado: no pregunta ni hay papelera.' });
+task({ id: 'cpmv', mod: 2, q: 'Copiá <code>notas.txt<\/code> a <code>/tmp/notas-backup.txt<\/code> y renombrá <code>lista.txt<\/code> como <code>compras.txt<\/code>.',
+  hint: 'cp copia y deja el original. mv, con el mismo directorio, renombra.', sol: ['cp notas.txt /tmp/notas-backup.txt', 'mv lista.txt compras.txt'],
+  check: S => { const a = F(S, '/tmp/notas-backup.txt'), b = F(S, '~/notas.txt'), c = F(S, '~/compras.txt'); return !!a && !!b && a.c === b.c && !!c && !F(S, '~/lista.txt'); },
+  ok: '<code>cp<\/code> duplica y <code>mv<\/code> mueve. Renombrar es mover a otro nombre en la misma carpeta.' });
+task({ id: 'redir', mod: 3, q: 'Guardá la palabra <code>hola<\/code> en <code>saludo.txt<\/code> y después agregá <code>chau<\/code> en la línea siguiente, <b>sin perder<\/b> el hola.',
+  hint: 'Un símbolo pisa el archivo; el otro agrega al final.', sol: ['echo hola > saludo.txt', 'echo chau >> saludo.txt'],
+  check: S => { const f = F(S, '~/saludo.txt'); return !!f && f.c === 'hola\nchau\n'; },
+  trap: S => { const f = F(S, '~/saludo.txt'); return f && f.c === 'chau\n' ? 'Quedó solo <code>chau<\/code>: <code>&gt;<\/code> <b>pisa<\/b> el archivo. Para agregar al final es <code>&gt;&gt;<\/code>.' : null; },
+  ok: '<code>&gt;<\/code> pisa el archivo; <code>&gt;&gt;<\/code> agrega al final. Es una de las confusiones que más puntos cuesta.' });
+task({ id: 'cut', mod: 3, q: 'Mostrá solo los <b>nombres de usuario<\/b> de <code>/etc/passwd<\/code> (el primer campo), ordenados alfabéticamente.',
+  hint: 'Los campos están separados por dos puntos. cut elige campos; sort ordena; el pipe los une.', sol: ['cut -d: -f1 /etc/passwd | sort'],
+  check: (S, h) => { const exp = lines(F(S, '/etc/passwd').c).map(l => l.split(':')[0]).sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1); return h.out === unl(exp) && /\|/.test(h.last); },
+  ok: '<code>cut -d: -f1<\/code> toma el campo 1 usando <code>:<\/code> como separador y <code>|<\/code> pasa la salida a <code>sort<\/code>.' });
+task({ id: 'grep', mod: 3, q: 'Mostrá del archivo <code>/var/log/syslog<\/code> solo las líneas que contengan «error», sin importar mayúsculas o minúsculas.',
+  hint: 'grep tiene una opción para ignorar la diferencia entre mayúsculas y minúsculas.', sol: ['grep -i error /var/log/syslog'],
+  check: (S, h) => { const exp = lines(F(S, '/var/log/syslog').c).filter(l => /error/i.test(l)); return h.out === unl(exp) && /grep/.test(h.last); },
+  trap: (S, h) => /grep\s+error/.test(h.last) ? 'Así solo encuentra «error» en minúscula. Sumá <code>-i<\/code> para no distinguir.' : null,
+  ok: '<code>grep -i<\/code> ignora mayúsculas. Sin <code>-i<\/code> se pierden «ERROR» y «Error».' });
+task({ id: 'tail', mod: 3, q: 'Mostrá las <b>últimas 3 líneas<\/b> de <code>/var/log/syslog<\/code>.',
+  hint: 'tail muestra el final; por defecto son 10, y hay una opción para cambiar la cantidad.', sol: ['tail -n 3 /var/log/syslog'],
+  check: (S, h) => h.out === unl(lines(F(S, '/var/log/syslog').c).slice(-3)) && /tail/.test(h.last),
+  ok: '<code>tail -n 3<\/code> (o <code>-3<\/code>). Por defecto muestra 10. <code>tail -f<\/code> sigue el log en vivo.' });
+task({ id: 'err', mod: 3, q: 'Listá una carpeta que <b>no existe<\/b> (por ejemplo <code>/noexiste<\/code>) y guardá el mensaje de error en <code>errores.txt<\/code>, para que no salga por pantalla.',
+  hint: 'Los errores salen por el descriptor 2. Redirigí ese.', sol: ['ls /noexiste 2> errores.txt'],
+  check: (S, h) => { const f = F(S, '~/errores.txt'); return !!f && /No such file/.test(f.c) && h.out === '' && /2>/.test(h.last); },
+  trap: (S, h) => /ls\s+\/noexiste\s*>\s*errores/.test(h.last) ? 'Un <code>&gt;<\/code> solo redirige la salida normal (1). Los errores son el descriptor <b>2<\/b>: <code>2&gt;<\/code>.' : null,
+  ok: '0 es la entrada, 1 la salida, 2 el error. <code>2&gt;<\/code> manda el error al archivo.' });
+task({ id: 'wcpipe', mod: 3, q: 'Contá cuántas líneas tiene <code>/etc/passwd<\/code> usando un <b>pipe<\/b> (mostrá solo el número).',
+  hint: 'cat saca el contenido, wc cuenta; con -l cuenta líneas.', sol: ['cat /etc/passwd | wc -l'],
+  check: (S, h) => /\|/.test(h.last) && h.out.trim() === String(lines(F(S, '/etc/passwd').c).length),
+  ok: 'El pipe conecta la salida de <code>cat<\/code> con la entrada de <code>wc -l<\/code>, que cuenta líneas.' });
+task({ id: 'aptupd', mod: 3, q: 'Actualizá <b>solo la lista<\/b> de paquetes disponibles (no los programas instalados).',
+  hint: 'Cambiar el sistema necesita ser root. Y hay dos comandos parecidos: uno trae la lista, el otro actualiza programas.', sol: ['sudo apt update'],
+  check: (S, h) => S.aptUpd && ran(h, /^sudo\s+apt(-get)?\s+update/),
+  trap: (S, h) => /apt(-get)?\s+upgrade/.test(h.last) ? '<code>upgrade<\/code> actualiza los <b>programas<\/b>, no la lista. Pedían la lista: <code>update<\/code>.' : /apt/.test(h.last) && /are you root/.test(h.out) ? 'Tocar el sistema requiere root: anteponé <code>sudo<\/code>.' : null,
+  ok: '<code>update<\/code> trae la lista nueva y <code>upgrade<\/code> actualiza los programas. Confundirlos costó casi toda la pregunta en un final.' });
+task({ id: 'aptins', mod: 3, q: 'Instalá el programa <code>tree<\/code> y comprobá que funciona ejecutándolo.',
+  hint: 'sudo apt install y el nombre.', sol: ['sudo apt install tree', 'tree'],
+  check: (S, h) => S.pkgs.has('tree') && ran(h, /^tree\b/) && /directories/.test(h.out),
+  trap: (S, h) => /tree/.test(h.last) && /command not found/.test(h.out) ? 'Todavía no está instalado: primero <code>sudo apt install tree<\/code>.' : null,
+  ok: '<code>apt install<\/code> descarga e instala. Sin sudo no tenés permiso para tocar el sistema.' });
+task({ id: 'purge', mod: 3, q: 'Desinstalá <code>htop<\/code> <b>y borrá también su configuración<\/b>.',
+  hint: 'Dos formas de desinstalar: una deja la configuración y la otra no.', sol: ['sudo apt purge htop'],
+  check: (S, h) => !S.pkgs.has('htop') && !S.conf.has('htop') && ran(h, /apt(-get)?\s+purge/),
+  trap: (S, h) => /apt(-get)?\s+remove/.test(h.last) && !S.pkgs.has('htop') ? '<code>remove<\/code> deja la configuración. Para borrarla es <code>purge<\/code> (con espacio: <code>apt purge<\/code>, no «apt-purge»).' : null,
+  ok: '<code>remove<\/code> deja los archivos de configuración; <code>purge<\/code> los borra también.' });
+task({ id: 'useradd', mod: 5, q: 'Creá el usuario <code>ana<\/code> <b>con su carpeta personal<\/b> <code>/home/ana<\/code>.',
+  hint: 'Hace falta sudo y una opción de useradd para crear el home.', sol: ['sudo useradd -m ana'],
+  check: S => !!F(S, '/home/ana') && /^ana:/m.test(F(S, '/etc/passwd').c),
+  trap: (S, h) => /useradd/.test(h.last) && /Permission denied/.test(h.out) ? 'Crear usuarios es cosa de root: usá <code>sudo<\/code>.' : /useradd/.test(h.last) && F(S, '/etc/passwd') && /^ana:/m.test(F(S, '/etc/passwd').c) && !F(S, '/home/ana') ? 'El usuario existe pero sin <code>/home/ana<\/code>: faltó <code>-m<\/code>.' : null,
+  ok: '<code>useradd -m<\/code> crea el usuario <b>y<\/b> su home. Sin <code>-m<\/code> queda sin carpeta personal.' });
+task({ id: 'chmod754', mod: 6, q: '<code>script.sh<\/code> tiene permisos 644. Dejalo en <b>754<\/b>: el dueño todo, el grupo leer y ejecutar, y otros solo leer.',
+  hint: 'r = 4, w = 2, x = 1. Se suman por cada grupo: dueño, grupo, otros.', sol: ['chmod 754 script.sh'],
+  check: S => F(S, '~/script.sh').m === 0o754,
+  ok: '7 = 4+2+1 (rwx), 5 = 4+1 (r-x), 4 = r--. Se escribe dueño, grupo, otros.' });
+task({ id: 'chmodsym', mod: 6, q: 'Con notación <b>simbólica<\/b>: dale permiso de ejecución al dueño de <code>datos.txt<\/code> y sacale todos los permisos a «otros».',
+  hint: 'u+x suma ejecución al dueño. Para otros, o- o o= .', sol: ['chmod u+x,o-r datos.txt'],
+  check: (S, h) => F(S, '~/datos.txt').m === 0o760 && /chmod/.test(h.last),
+  ok: 'En simbólico: quién (<code>u g o a<\/code>), operación (<code>+ - =<\/code>) y permiso (<code>r w x<\/code>). Podés encadenar con coma.' });
+task({ id: 'chmod600', mod: 6, q: '<code>secreto.txt<\/code> debe poder leerlo y modificarlo <b>solo su dueño<\/b> (<code>-rw-------<\/code>).',
+  hint: 'Dueño 6 (rw-), grupo 0, otros 0.', sol: ['chmod 600 secreto.txt'],
+  check: S => F(S, '~/secreto.txt').m === 0o600, ok: '600 = <code>rw-------<\/code>. Típico de claves privadas SSH: si tienen más permisos, SSH las rechaza.' });
+task({ id: 'chown', mod: 6, q: 'Cambiá el dueño de <code>informe.txt<\/code> (hoy es tuyo) a <code>root<\/code>.',
+  hint: 'Cambiar de dueño solo lo puede hacer root.', sol: ['sudo chown root informe.txt'],
+  check: S => F(S, '~/informe.txt').o === 'root',
+  trap: (S, h) => /chown/.test(h.last) && /not permitted/.test(h.out) ? 'Ni siquiera el dueño puede regalar su archivo: <code>chown<\/code> necesita root. Usá <code>sudo<\/code>.' : null,
+  ok: '<code>chown<\/code> cambia dueño (y grupo con <code>usuario:grupo<\/code>), solo con root.' });
+task({ id: 'umask', mod: 6, q: 'Configurá <code>umask 027<\/code> y creá un archivo vacío <code>nuevo.txt<\/code>. ¿Con qué permisos queda? Comprobalo con <code>ls -l<\/code>.',
+  hint: 'Los archivos arrancan en 666 y a eso se le resta la umask.', sol: ['umask 027', 'touch nuevo.txt', 'ls -l nuevo.txt'],
+  check: (S, h) => S.umask === 0o027 && F(S, '~/nuevo.txt') && F(S, '~/nuevo.txt').m === 0o640 && ran(h, /^ls\s+-l/),
+  ok: '666 − 027 = <b>640<\/b> para archivos. Los directorios parten de 777: 777 − 027 = 750.' });
+task({ id: 'ln', mod: 7, q: 'Creá un <b>link simbólico<\/b> llamado <code>host<\/code> en tu carpeta que apunte a <code>/etc/hostname<\/code>.',
+  hint: 'ln con una opción para que sea simbólico. Primero el destino, después el nombre del link.', sol: ['ln -s /etc/hostname host'],
+  check: S => { const l = F(S, '~/host'); return !!l && l.t === 'l' && l.to === '/etc/hostname'; },
+  trap: S => { const l = F(S, '~/host'); return l && l.t === 'f' ? 'Eso es un <b>hard link<\/b>. Para el simbólico hace falta <code>-s<\/code>.' : null; },
+  ok: '<code>ln -s destino nombre<\/code>. Un soft link es un atajo: si borrás el destino queda roto.' });
+task({ id: 'hard', mod: 7, q: 'Creá un <b>hard link<\/b> <code>copia.txt<\/code> de <code>notas.txt<\/code> y comprobá con <code>ls -li<\/code> que comparten inodo.',
+  hint: 'ln sin opciones hace hard link. ls con -i muestra el número de inodo.', sol: ['ln notas.txt copia.txt', 'ls -li'],
+  check: (S, h) => { const a = F(S, '~/notas.txt'), b = F(S, '~/copia.txt'); return !!a && !!b && a.ino === b.ino && ran(h, /^ls\s+.*-[a-z]*i/); },
+  ok: 'Un hard link es otro nombre para el <b>mismo inodo<\/b>: borrar uno no borra los datos. Un soft link tiene su propio inodo.' });
+task({ id: 'kill', mod: 8, q: 'Listá los procesos y <b>terminá<\/b> el de <code>firefox<\/code>.',
+  hint: 'ps muestra el PID. kill recibe el PID.', sol: ['ps', 'kill 1342'],
+  check: (S, h) => !S.procs.some(p => p.name === 'firefox') && ran(h, /^ps\b/),
+  ok: '<code>kill PID<\/code> manda SIGTERM (15), que pide terminar. <code>kill -9<\/code> manda SIGKILL, que no se puede ignorar.' });
+task({ id: 'renice', mod: 8, q: 'Bajá la prioridad del proceso <code>code<\/code> (PID 2210) a <b>nice 10<\/b>.',
+  hint: 'Para un proceso que ya corre se usa renice, no nice.', sol: ['renice -n 10 2210'],
+  check: S => S.procs.find(p => p.pid === 2210).nice === 10,
+  ok: '<code>renice<\/code> cambia un proceso que ya corre; <code>nice<\/code> lanza uno nuevo. Va de −20 (más prioridad) a 19. Subirle prioridad requiere root.' });
+task({ id: 'fstab', mod: 7, q: 'Agregá al <b>final<\/b> de <code>/etc/fstab<\/code> la línea que monta <code>/dev/sdb1<\/code> en <code>/datos<\/code>, tipo <code>ext4<\/code>, opciones <code>defaults<\/code>, dump <code>0<\/code> y pass <code>2<\/code>.',
+  hint: 'El archivo es de root. Con sudo echo >> falla: la redirección la hace tu shell, no sudo. Probá con tee -a.', sol: ['echo "/dev/sdb1 /datos ext4 defaults 0 2" | sudo tee -a /etc/fstab'],
+  check: S => { const l = lines(F(S, '/etc/fstab').c); return /^\/dev\/sdb1\s+\/datos\s+ext4\s+defaults\s+0\s+2$/.test(l[l.length - 1]) && l.length === 4; },
+  trap: (S, h) => /Permission denied/.test(h.out) && />>?\s*\/etc\/fstab/.test(h.last) ? 'Con <code>sudo echo ... &gt;&gt; archivo<\/code> el sudo solo afecta a echo; la redirección la hace <b>tu<\/b> shell sin permisos. Usá <code>| sudo tee -a archivo<\/code>.' : null,
+  ok: 'Campos de fstab: dispositivo, punto de montaje, tipo, opciones, dump (0 = sin backup) y pass (orden de fsck). <code>tee -a<\/code> agrega con los permisos de sudo.' });
+task({ id: 'script', mod: 10, q: '<code>saludo.sh<\/code> no se puede ejecutar con <code>./saludo.sh<\/code>. Hacelo ejecutable y corrélo.',
+  hint: 'Le falta el permiso de ejecución.', sol: ['chmod +x saludo.sh', './saludo.sh'],
+  check: (S, h) => (F(S, '~/saludo.sh').m & 0o100) && ran(h, /^\.\/saludo\.sh/) && /Hola, alumno/.test(h.out),
+  trap: (S, h) => /\.\/saludo\.sh/.test(h.last) && /Permission denied/.test(h.out) ? 'Sin permiso <code>x<\/code> no corre con <code>./<\/code>. Dáselo con <code>chmod +x<\/code>. (<code>bash saludo.sh<\/code> sí andaría sin ese permiso.)' : null,
+  ok: '<code>chmod +x<\/code> y <code>./script.sh<\/code>. Alternativa: <code>bash script.sh<\/code>, que no necesita el bit de ejecución.' });
+
+const API = { fresh, exec, TASKS: T, HOME };
+if (typeof module !== 'undefined') module.exports = API;
+if (typeof document === 'undefined') return;
+
+// ---------------------------------------------------------------- interfaz
+const $ = id => document.getElementById(id);
+const KEY = 'lab-ca';
+let S = fresh(), cur = 0, startH = 0, hist = [], hp = 0, done = {};
+try { done = JSON.parse(localStorage.getItem(KEY + '-done') || '{}'); cur = +(localStorage.getItem(KEY + '-cur') || 0); } catch (x) {}
+if (!(cur >= 0 && cur < T.length)) cur = 0;
+const out = $('lab-out'), inp = $('lab-in'), term = $('lab-term');
+const ps = () => { const p = S.cwd === HOME ? '~' : S.cwd.startsWith(HOME + '/') ? '~' + S.cwd.slice(HOME.length) : S.cwd; return (S.euid === 'root' ? 'root' : S.user) + '@debian:' + p + '$ '; };
+function line(t, cls) { const d = document.createElement('div'); d.className = 'l ' + (cls || ''); d.textContent = t; out.appendChild(d); term.scrollTop = term.scrollHeight; }
+function renderPs() { $('lab-ps').textContent = ps(); }
+function save() { try { localStorage.setItem(KEY + '-done', JSON.stringify(done)); localStorage.setItem(KEY + '-cur', String(cur)); } catch (x) {} }
+function showTask() {
+  const t = T[cur]; S.cwd = HOME; startH = S.hist.length;
+  $('lab-n').textContent = 'Consigna ' + (cur + 1) + ' de ' + T.length; $('lab-mod').textContent = 'Módulo ' + t.mod;
+  $('lab-q').innerHTML = t.q; $('lab-fb').hidden = true; $('lab-fb').className = 'lab-fb'; $('lab-sol').hidden = true;
+  $('lab-dots').innerHTML = T.map((x, i) => `<button type="button" class="${done[x.id] ? 'ok' : ''}${i === cur ? ' cur' : ''}" data-i="${i}" aria-label="Consigna ${i + 1}${done[x.id] ? ' resuelta' : ''}"><\/button>`).join('');
+  $('lab-count').textContent = Object.keys(done).length + ' de ' + T.length + ' resueltas';
+  $('lab-prev').disabled = cur === 0; $('lab-next').disabled = cur === T.length - 1;
+  line('— Consigna ' + (cur + 1) + ': empezás en ~ —', 'dim'); renderPs(); save();
+}
+function fb(html, kind) { const f = $('lab-fb'); f.innerHTML = html; f.className = 'lab-fb ' + kind; f.hidden = false; }
+function run(cmd) {
+  line(ps() + cmd, 'cmd');
+  if (!cmd.trim()) return;
+  const o = exec(S, cmd);
+  if (S.clearFlag) { out.innerHTML = ''; S.clearFlag = false; }
+  if (o) line(o.replace(/\n$/, ''), S.lastCode ? 'err' : '');
+  renderPs();
+  const t = T[cur], h = { cmds: S.hist.slice(startH), last: cmd, out: o };
+  let pass = false; try { pass = !!t.check(S, h); } catch (x) { pass = false; }
+  if (pass) { const first = !done[t.id]; done[t.id] = 1; save(); $('lab-count').textContent = Object.keys(done).length + ' de ' + T.length + ' resueltas';
+    $('lab-dots').querySelector('[data-i="' + cur + '"]').classList.add('ok'); fb('<b>✓ Correcto.<\/b> ' + t.ok + (first && Object.keys(done).length === T.length ? ' <b>Terminaste todas.<\/b>' : ''), 'ok'); }
+  else { const m = t.trap && t.trap(S, h); if (m) fb('<b>Casi.<\/b> ' + m, 'warn'); }
+}
+$('lab-form').addEventListener('submit', e => { e.preventDefault(); const v = inp.value; inp.value = ''; if (v.trim()) { hist.push(v); hp = hist.length; } run(v); });
+inp.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' && hist.length) { e.preventDefault(); hp = Math.max(0, hp - 1); inp.value = hist[hp]; }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); hp = Math.min(hist.length, hp + 1); inp.value = hist[hp] || ''; }
+});
+term.addEventListener('click', e => { if (!window.getSelection().toString()) inp.focus(); });
+$('lab-keys').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = inp.selectionStart || inp.value.length; inp.value = inp.value.slice(0, s) + b.dataset.k + inp.value.slice(inp.selectionEnd || s); inp.focus(); const p = s + b.dataset.k.length; inp.setSelectionRange(p, p); });
+$('lab-hint').addEventListener('click', () => fb('<b>Pista:<\/b> ' + T[cur].hint, 'hint'));
+$('lab-show').addEventListener('click', () => { const s = $('lab-sol'); s.hidden = !s.hidden; s.textContent = T[cur].sol.join('\n'); $('lab-show').setAttribute('aria-expanded', String(!s.hidden)); });
+$('lab-prev').addEventListener('click', () => { if (cur > 0) { cur--; showTask(); } });
+$('lab-next').addEventListener('click', () => { if (cur < T.length - 1) { cur++; showTask(); } });
+$('lab-dots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { cur = +b.dataset.i; showTask(); } });
+$('lab-reset').addEventListener('click', () => { S = fresh(); out.innerHTML = ''; line('Entorno reiniciado: archivos, usuarios y procesos como al principio.', 'dim'); showTask(); });
+$('lab-clear').addEventListener('click', () => { done = {}; cur = 0; save(); S = fresh(); out.innerHTML = ''; showTask(); });
+line('Debian simulado. Tecleá help para ver los comandos. Sos «alumno» y podés usar sudo.', 'dim');
+showTask();
+})();
+</script>
+</div></section>
 <section class="big-section" id="prac" aria-labelledby="prac-h"><div class="unit-head"><span class="lbl">Ejercicios del Drive</span><h2 id="prac-h">Práctica</h2></div><p class="intro">Los ocho scripts del TP, el TP integrador 2026 y el firewall del TP 2023.</p><section class="mod prac" id="p-scr" style="--uc:var(--carbon)"><header class="mod-head"><span class="mod-num" aria-hidden="true">$_</span><div><h3>Los ocho scripts del TP</h3><p class="gist">Escribilos vos primero. Los enunciados los reconstruí a partir de las soluciones que están en el Drive.</p></div></header><details class="dev" data-id="px1"><summary><span class="q">1. Mostrar los números del 1 al 5.</span></summary><div class="ans"><pre class="code"><i class="c">#!/bin/bash</i>
 for ((i=1; i&lt;=5; i++)); do
   echo $i
